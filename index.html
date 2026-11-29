@@ -500,7 +500,7 @@ details.sum textarea{border:none;border-top:1px solid var(--line);border-radius:
 .notes-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .notes-head h2{font-family:var(--serif);font-style:italic;font-size:21px;font-weight:600}
 .notes-head .btn{margin-left:auto}
-.note{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--rubro);border-radius:10px;padding:14px 15px;margin-bottom:12px;box-shadow:var(--shadow2);animation:rise .3s both}
+.note{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--pc,var(--rubro));border-radius:10px;padding:14px 15px;margin-bottom:12px;box-shadow:var(--shadow2);animation:rise .3s both}
 .note-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .note-badge{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
 .note-scope{font-size:11.5px;color:var(--ink2);font-weight:600}
@@ -509,17 +509,29 @@ details.sum textarea{border:none;border-top:1px solid var(--line);border-radius:
 .note-tools button:hover{background:var(--surface2);color:var(--ink)}
 .note-tools svg{width:15px;height:15px}
 .note-excerpt{font-family:var(--serif);font-style:italic;font-size:12.5px;color:var(--ink2);border-left:2px solid var(--line);padding-left:9px;margin-bottom:9px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.note-body{font-family:var(--serif);font-size:15.5px;line-height:1.66}
-.note-body p{margin-bottom:.55em}
-.note-body ul{margin:.3em 0 .6em 1.2em}
-.note-body li{margin-bottom:.25em}
-.note-body h4{font-family:var(--sans);font-size:13px;margin:.7em 0 .3em;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
-.note-body .cite{color:var(--rubro);font-style:italic}
-.note-thread{margin-top:11px;border-left:2px solid var(--line);padding-left:12px;display:flex;flex-direction:column;gap:9px}
-.msg{font-size:14px;line-height:1.6}
-.msg .who{font-family:var(--sans);font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);display:block;margin-bottom:2px}
-.msg.user{font-family:var(--serif);font-style:italic}
-.msg.ai{font-family:var(--serif)}
+/* ---------- diálogo con burbujas ---------- */
+:root{--bub:#fff;--bub-ink:#232733;--bub-line:#e2dac8;--bub-me:#2e7d54;--bub-me-ink:#fff}
+[data-theme="dark"]{--bub:#f4f1e8;--bub-ink:#1f2330;--bub-line:#cfc8b6;--bub-me:#3d9a68}
+.dlg{display:flex;flex-direction:column;gap:12px;margin-top:2px}
+.grp{display:flex;gap:10px;align-items:flex-end}
+.grp.user{justify-content:flex-end}
+.av{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;position:relative;background:color-mix(in srgb,var(--c,var(--verdin)) 16%,var(--surface2));border:2px solid color-mix(in srgb,var(--c,var(--verdin)) 45%,var(--line))}
+.av img{position:absolute;width:190%;max-width:none;left:50%;top:-2%;transform:translateX(-50%)}
+.av img[data-av$="|emocionada"]{width:128%;top:-6%}
+.bubs{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:min(580px,calc(100% - 56px))}
+.grp.user .bubs{align-items:flex-end;max-width:min(520px,88%)}
+.dwho{font-family:var(--sans);font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--c,var(--ink2));margin-left:4px}
+.bub{position:relative;background:var(--bub);color:var(--bub-ink);border:1px solid var(--bub-line);border-radius:18px;padding:10px 15px;font-family:var(--serif);font-size:15px;line-height:1.62;box-shadow:0 1px 2px rgba(60,45,20,.1);overflow-wrap:anywhere;transform-origin:0 100%}
+.bub.enter{animation:bubIn .26s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes bubIn{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+.grp.ai .bub:last-child::before{content:"";position:absolute;left:-6px;bottom:13px;width:11px;height:11px;background:var(--bub);border-left:1px solid var(--bub-line);border-bottom:1px solid var(--bub-line);transform:rotate(45deg);border-bottom-left-radius:3px}
+.bub p{margin-bottom:.5em}.bub p:last-child{margin-bottom:0}
+.bub ul{margin:.2em 0 .3em 1.15em}.bub li{margin-bottom:.22em}
+.bub h4{font-family:var(--sans);font-size:11.5px;margin:0 0 .35em;color:#6a6f7e;text-transform:uppercase;letter-spacing:.05em}
+.bub .cite{color:#b8352c;font-style:italic}
+.bub .pulse i{background:#2e7d54}
+.bub.ub{background:var(--bub-me);color:var(--bub-me-ink);border-color:transparent;font-style:italic;white-space:pre-wrap;border-bottom-right-radius:6px}
+.grp.user .bub:last-child::before{content:"";position:absolute;right:-5px;bottom:12px;width:10px;height:10px;background:var(--bub-me);transform:rotate(45deg);border-bottom-right-radius:3px}
 .note-reply{margin-top:11px}
 .note-reply textarea{min-height:60px;font-size:14px;font-family:var(--serif)}
 .note-reply .row{display:flex;gap:7px;margin-top:7px}
@@ -676,13 +688,26 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .ci-dots{display:flex;gap:5px;margin-right:auto}
 .ci-dots i{width:7px;height:7px;border-radius:50%;background:var(--line2);transition:width .2s,background .2s}
 .ci-dots i.on{width:20px;border-radius:999px;background:var(--verdin)}
-/* ---------- compañero guía card ---------- */
-.comp-guide{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;background:color-mix(in srgb,var(--verdin) 8%,var(--surface2));border:1px solid var(--line);border-radius:12px}
-.comp-guide-img{width:64px;height:64px;object-fit:contain;object-position:bottom center;flex:none;border-radius:10px;background:var(--surface);border:1px solid var(--line);padding:2px 2px 0;cursor:pointer;transition:transform .16s}
-.comp-guide-img:hover{transform:scale(1.05)}
-.comp-guide-txt{flex:1;min-width:0}
-.comp-guide-txt b{display:block;font-size:12.5px;color:var(--ink)}
-.comp-guide-txt span{display:block;font-size:12px;color:var(--ink2);line-height:1.38;margin-top:2px}
+/* ---------- compañero: escenario y selector de tonos ---------- */
+.persona-stage{--pc:var(--verdin);display:flex;align-items:flex-end;gap:10px;padding:12px 12px 10px;margin-bottom:10px;background:color-mix(in srgb,var(--pc) 9%,var(--surface2));border:1px solid var(--line);border-radius:14px}
+.ps-char{width:108px;height:124px;flex:none;cursor:pointer;display:flex;align-items:flex-end}
+.ps-char img{width:100%;height:100%;object-fit:contain;object-position:bottom center;transition:transform .16s}
+.ps-char:hover img{transform:scale(1.04)}
+.ps-char img.enter{animation:psPop .42s both}
+@keyframes psPop{0%{transform:translateY(8px) scale(.94);opacity:.35}60%{transform:translateY(-3px) scale(1.03);opacity:1}100%{transform:none}}
+.ps-say{flex:1;min-width:0;align-self:center;display:flex;flex-direction:column;gap:6px}
+.ps-name{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.ps-name b{font-size:14px}.ps-name span{font-size:11.5px;color:var(--ink2)}
+.bub-say{position:relative;background:var(--bub);color:var(--bub-ink);border:1px solid var(--bub-line);border-radius:14px;padding:8px 12px;font-family:var(--serif);font-size:13.5px;line-height:1.45;box-shadow:0 1px 2px rgba(60,45,20,.1)}
+.bub-say::before{content:"";position:absolute;left:-6px;bottom:14px;width:10px;height:10px;background:var(--bub);border-left:1px solid var(--bub-line);border-bottom:1px solid var(--bub-line);transform:rotate(45deg);border-bottom-left-radius:3px}
+.persona-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.persona-pick button{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-align:left;min-width:0;transition:border-color .12s,box-shadow .12s,background .12s}
+.persona-pick button:hover{border-color:var(--c)}
+.persona-pick button.on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 26%,transparent);background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.persona-pick .av{width:38px;height:38px}
+.persona-pick b{display:block;font-size:13px}.persona-pick em{display:block;font-style:normal;font-size:11px;color:var(--ink2);line-height:1.25}
+.clara-mode{display:none;gap:9px;align-items:flex-start;margin:0 0 10px;padding:9px 11px;border:1px dashed var(--line2);border-radius:10px;cursor:pointer;font-size:12.5px;line-height:1.4}
+.clara-mode input{margin-top:1px;flex:none}.clara-mode b{display:block}.clara-mode em{display:block;font-style:normal;color:var(--ink2)}
+@media(prefers-reduced-motion:reduce){.bub.enter,.ps-char img.enter{animation:none}}
 @media(prefers-reduced-motion:reduce){
   .sp-frog-img,.sp-shadow,.sp-pad,.sp-dots i,.pulse i,.tour-char img,.rev-sprite,.ofi-sfx,.ofi-sfx i,.ci-char img{animation:none}
   .sp-pad{transform:scale(1)}
@@ -950,13 +975,12 @@ details.imp-prev summary::-webkit-details-marker{display:none}
     <div class="comp-wrap">
       <div class="comp-controls card" id="compControls">
         <h3><svg><use href="#i-frog"/></svg>Compañero <span class="tone-badge" id="toneBadge" title="Cambiar en Ajustes"></span></h3>
-        <div class="comp-guide">
-          <img class="comp-guide-img" id="compGuideImg" alt="Lira, compañera de notas" title="Toca para volver a ver su saludo">
-          <div class="comp-guide-txt">
-            <b>Lira · Notas al margen</b>
-            <span id="compGuideLine">Elige un pasaje y te doy pistas concretas sin escribir por ti.</span>
-          </div>
+        <div class="persona-stage" id="personaStage">
+          <div class="ps-char" id="psChar"><img id="psImg" alt=""></div>
+          <div class="ps-say"><div class="ps-name"><b id="psName"></b><span id="psRole"></span></div><div class="bub-say" id="compGuideLine"></div></div>
         </div>
+        <div class="persona-pick" id="personaPick" role="group"></div>
+        <label class="clara-mode" id="claraModeRow"><input type="checkbox" id="claraHard"><span><b id="claraModeT"></b><em id="claraModeD"></em></span></label>
         <div class="field"><label>Modelo</label><select id="cModel"></select></div>
         <div class="field"><label>Sobre qué trabajar</label>
           <div class="seg scope-seg" id="scopeSeg">
@@ -1203,11 +1227,13 @@ async function fileToImageRec(file,maxDim=1200){
  return{id:'img_'+uid(),blob,type,w:cv.width,h:cv.height}}
 function allImgIds(){const s=new Set();for(const n of state.novels){if(n.cover&&n.cover.imgId)s.add(n.cover.imgId);for(const ch of ((n.story&&n.story.characters)||[]))if(ch.img)s.add(ch.img);for(const c of n.chapters){for(const m of c.text.matchAll(IMG_RE))s.add(m[1]);if(c.sheet&&c.sheet.imgId)s.add(c.sheet.imgId)}}return s}
 /* ============ state ============ */
-const DEF_SETTINGS={provider:'openrouter',baseUrl:'https://openrouter.ai/api/v1',model:'',models:[],maxChars:60000,tempAuto:true,temp:0.7,maxTokens:1024,threadKeep:3,sumsMode:'all',tone:'avanzado',theme:'system',lang:'es',editorFont:'literata',splash:true,tourSeen:false,chatIntroSeen:false,libSort:'recent',review:{win:40,rules:{rep:true,ini:true,sign:true,esp:true,coma:true,seg:true,amp:true,orto:true}}};
+const COMP_EMO={lira:['neutral','feliz','emocionada','pensativa'],clara:['neutral','seria','irritada','furiosa','resignada']};
+const COMP_IDS=Object.keys(COMP_EMO);
+const DEF_SETTINGS={provider:'openrouter',baseUrl:'https://openrouter.ai/api/v1',model:'',models:[],maxChars:60000,tempAuto:true,temp:0.7,maxTokens:1024,threadKeep:3,sumsMode:'all',tone:'avanzado',persona:'lira',claraHard:false,theme:'system',lang:'es',editorFont:'literata',splash:true,tourSeen:false,chatIntroSeen:false,libSort:'recent',review:{win:40,rules:{rep:true,ini:true,sign:true,esp:true,coma:true,seg:true,amp:true,orto:true}}};
 function newChapter(title,text){return{id:'ch_'+uid(),title:title||'',text:text||'',sheet:null,updatedAt:Date.now()}}
 function newNovel(title){return{id:'nv_'+uid(),title:title||tr('Nueva novela','New novel'),author:'',createdAt:Date.now(),updatedAt:Date.now(),cover:{kind:'type',palette:'tinta',pattern:'clasico',imgId:null},chapters:[newChapter()],story:{synopsis:'',characters:[],rules:'',tone:'',summaries:{},ignored:[],announced:[]},notes:[],captions:{}}}
-function mergeSettings(s){const o={...DEF_SETTINGS,...(s||{})};o.lang=o.lang==='en'?'en':'es';o.review={...DEF_SETTINGS.review,...((s||{}).review||{})};o.review.rules={...DEF_SETTINGS.review.rules,...(((s||{}).review||{}).rules||{})};o.models=Array.isArray(o.models)?o.models:[];return o}
-function normalizeNovel(n){const d=newNovel(n.title);const o={...d,...n};o.cover={...d.cover,...(n.cover||{})};o.story={...d.story,...(n.story||{})};o.story.characters=(o.story.characters||[]).map(c=>({id:isSafeId(c.id)?c.id:uid(),name:c.name||'',desc:c.desc||'',alias:c.alias||'',age:c.age||'',height:c.height||'',role:['protagonista','antagonista','secundario'].includes(c.role)?c.role:'',img:c.img||null,imgW:c.imgW||0,imgH:c.imgH||0,sug:(c.sug&&typeof c.sug==='object')?c.sug:{}}));o.story.ignored=Array.isArray(o.story.ignored)?o.story.ignored:[];o.story.announced=Array.isArray(o.story.announced)?o.story.announced:[];o.story.dictOk=Array.isArray(o.story.dictOk)?o.story.dictOk:[];o.story.intentional=Array.isArray(o.story.intentional)?o.story.intentional:[];o.story.summaries=o.story.summaries||{};o.chapters=(n.chapters&&n.chapters.length?n.chapters:[newChapter()]).map(c=>({id:isSafeId(c.id)?c.id:'ch_'+uid(),title:c.title||'',text:c.text||'',sheet:c.sheet||null,updatedAt:c.updatedAt||Date.now()}));o.notes=(n.notes||[]).map(x=>({id:isSafeId(x.id)?x.id:uid(),chId:isSafeId(x.chId)?x.chId:o.chapters[0].id,action:x.action||'libre',scopeLabel:x.scopeLabel||'',excerpt:x.excerpt||'',response:x.response||'',thread:x.thread||[],at:x.at||Date.now()}));o.captions=n.captions||{};return o}
+function mergeSettings(s){const o={...DEF_SETTINGS,...(s||{})};o.lang=o.lang==='en'?'en':'es';o.review={...DEF_SETTINGS.review,...((s||{}).review||{})};o.review.rules={...DEF_SETTINGS.review.rules,...(((s||{}).review||{}).rules||{})};o.models=Array.isArray(o.models)?o.models:[];o.persona=COMP_IDS.includes(o.persona)?o.persona:'lira';o.claraHard=o.claraHard===true;return o}
+function normalizeNovel(n){const d=newNovel(n.title);const o={...d,...n};o.cover={...d.cover,...(n.cover||{})};o.story={...d.story,...(n.story||{})};o.story.characters=(o.story.characters||[]).map(c=>({id:isSafeId(c.id)?c.id:uid(),name:c.name||'',desc:c.desc||'',alias:c.alias||'',age:c.age||'',height:c.height||'',role:['protagonista','antagonista','secundario'].includes(c.role)?c.role:'',img:c.img||null,imgW:c.imgW||0,imgH:c.imgH||0,sug:(c.sug&&typeof c.sug==='object')?c.sug:{}}));o.story.ignored=Array.isArray(o.story.ignored)?o.story.ignored:[];o.story.announced=Array.isArray(o.story.announced)?o.story.announced:[];o.story.dictOk=Array.isArray(o.story.dictOk)?o.story.dictOk:[];o.story.intentional=Array.isArray(o.story.intentional)?o.story.intentional:[];o.story.summaries=o.story.summaries||{};o.chapters=(n.chapters&&n.chapters.length?n.chapters:[newChapter()]).map(c=>({id:isSafeId(c.id)?c.id:'ch_'+uid(),title:c.title||'',text:c.text||'',sheet:c.sheet||null,updatedAt:c.updatedAt||Date.now()}));o.notes=(n.notes||[]).map(x=>{const pid=COMP_IDS.includes(x.persona)?x.persona:'lira',okE=COMP_EMO[pid];return{id:isSafeId(x.id)?x.id:uid(),chId:isSafeId(x.chId)?x.chId:o.chapters[0].id,action:x.action||'libre',scopeLabel:x.scopeLabel||'',excerpt:x.excerpt||'',response:x.response||'',persona:pid,emo:okE.includes(x.emo)?x.emo:'',hard:x.hard===true,thread:(Array.isArray(x.thread)?x.thread:[]).filter(m=>m&&typeof m==='object').map(m=>({role:m.role==='user'?'user':'ai',text:typeof m.text==='string'?m.text:'',at:m.at||Date.now(),emo:okE.includes(m.emo)?m.emo:''})),at:x.at||Date.now()}});o.captions=n.captions||{};return o}
 function migrateOld(old){
  const n=newNovel(old.novelTitle||'Mi novela');
  const chs=old.chapters||old.caps||[];
@@ -1415,11 +1441,13 @@ function startChatIntro(){
  draw();
 }
 function maybeStartChatIntro(){if(!CFG().chatIntroSeen)startChatIntro()}
-function setGuidePose(pose,line){
- const im=$('#compGuideImg'),ln=$('#compGuideLine');
- if(im)im.src=SPRITE_ASSETS[pose]||SPRITE_ASSETS.guia_wave;
- if(ln&&line)ln.textContent=line;
-}
+function setStage(emo,line){
+ const pid=COMP_IDS.includes(CFG().persona)?CFG().persona:'lira';
+ const im=$('#psImg'),ln=$('#compGuideLine');
+ if(im){const k=pid+'|'+emo,src=compImg(pid,emo);
+  if(im.dataset.av!==k){im.dataset.av=k;if(im.getAttribute('src')!==src)im.src=src;im.classList.remove('enter');void im.offsetWidth;im.classList.add('enter')}
+  im.alt=COMP[pid].name}
+ if(ln&&line)ln.textContent=line}
 /* ============ splash ============ */
 (function(){const sp=$('#splash');const fi=$('#spFrogImg');if(fi)fi.src=SPRITE_ASSETS.rana;const title='Marginalia';
  $('#spTitle').innerHTML=[...title].map((c,i)=>`<span style="animation-delay:${.45+i*.07}s">${c}</span>`).join('');
@@ -1666,7 +1694,7 @@ $('#drawerScrim').onclick=closeDrawer;
 /* ============ tabs / modes ============ */
 function setTab(t){tab=t;$$('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
  $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
- if(t==='history')renderHistory();if(t==='companion'){renderCompanionMeta();renderNotes();setGuidePose('guia_wave');maybeStartChatIntro()}if(t==='settings')renderSettings();
+ if(t==='history')renderHistory();if(t==='companion'){renderCompanionMeta();renderNotes();setStage('saludo',COMP[CFG().persona].say.idle());maybeStartChatIntro()}if(t==='settings')renderSettings();
  if(t==='write'){renderMode();paintSheet()}
  window.scrollTo(0,0)}
 $$('#dock button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
@@ -2516,17 +2544,81 @@ const ACTIONS_META={
   ?'The author is stuck on this passage. Offer 3 to 5 possible paths as brief questions or directions (what could change, what decision to make, what question to answer). Do not write the scene for them.'
   :'El autor está bloqueado con este pasaje. Ofrece de 3 a 5 caminos posibles en forma de preguntas o direcciones breves (qué podría cambiar, qué decisión tomar, qué pregunta responder). No escribas la escena por él.'},
  libre:{c:'var(--ink2)',label:()=>tr('Pregunta libre','Free question')}};
-function sysPrompt(){
- const base=L()==='en'
+/* ---------- personajes del compañero (tonos) ---------- */
+/* Cada personaje = prompt + temperatura + imagen por emoción. Para sumar otro (el creativo, la anciana…): añade su id y sus
+   emociones en COMP_EMO (junto a DEF_SETTINGS) y su bloque aquí. Cada valor de img es una clave de SPRITE_ASSETS o una ruta de
+   archivo («img/lira_feliz.webp»): para cambiar una imagen basta con cambiar ese texto. Si falta una emoción se usa «neutral». */
+const COMP={
+ lira:{name:'Lira',color:'var(--verdin)',temp:.7,
+  role:()=>tr('Guía · te enseña','Guide · she teaches'),
+  img:{saludo:'guia_wave',pensando:'guia_think',neutral:'guia_crossed',feliz:'guia_hips',emocionada:'guia_seq3',pensativa:'guia_think'},
+  say:{
+   idle:()=>tr('Elige un pasaje y te doy pistas concretas sin escribir por ti.','Pick a passage and I’ll give you concrete hints without writing for you.'),
+   think:a=>a==='bloqueado'?tr('Déjame pensar contigo qué caminos se abren…','Let me think with you about what paths open up…'):tr('Leyendo tu pasaje con lupa…','Reading your passage closely…'),
+   done:e=>({emocionada:tr('¡Esto me gustó mucho! Mira mi nota.','I really liked this! Check my note.'),feliz:tr('Muy bien. Tienes mi nota al lado.','Nicely done. My note is right beside you.'),pensativa:tr('Hmm, hay algo que mirar juntos. Mi nota está al lado.','Hmm, there’s something to look at together. My note is beside you.')})[e]||tr('Listo. Tienes la nota al lado para responder o ajustar.','Done. Your note is right beside you to reply or refine.')},
+  prompt:()=>L()==='en'
+   ?' CHARACTER: you are Lira, Marginalia’s guide: warm, close and patient, and you love teaching. Explain the why behind each observation in plain words, celebrate only what truly works (quoting it) and, when something can improve, offer a short optional exercise. Close with a question that helps the author decide. Never be condescending. Valid emotions: neutral (a regular observation), feliz (something works or the author is progressing), emocionada (ONLY when there is a genuinely good idea or image you can quote), pensativa (something to review or a doubt).'
+   :' PERSONAJE: eres Lira, la guía de Marginalia: cálida, cercana y paciente, y te gusta enseñar. Explica el porqué de cada observación con palabras sencillas, celebra solo lo que de verdad funciona (citándolo) y, si hay algo que mejorar, propón un ejercicio breve y opcional. Cierra con una pregunta que ayude al autor a decidir. Nunca seas condescendiente. Emociones válidas: neutral (observación normal), feliz (algo funciona o el autor avanza), emocionada (SOLO si hay una idea o imagen realmente buena que puedas citar), pensativa (hay algo que revisar o una duda).'},
+ clara:{name:'Clara',color:'var(--rubro)',temp:.4,
+  role:()=>tr('Correctora · estricta','Proofreader · strict'),
+  img:{saludo:'ofi_hip',pensando:'ofi_lvl1',neutral:'ofi_hip',seria:'ofi_welcome',irritada:'ofi_lvl2',furiosa:'ofi_lvl3',resignada:'ofi_lvl1'},
+  say:{
+   idle:()=>CFG().claraHard?tr('Dime qué quieres revisar. Y no me hagas perder el café.','Tell me what you want reviewed. And don’t make me waste my coffee.'):tr('Dime qué quieres revisar y lo vemos con calma, pero con rigor.','Tell me what you want reviewed and we’ll go through it calmly, but rigorously.'),
+   think:a=>CFG().claraHard?(a==='bloqueado'?tr('A ver qué te bloquea esta vez…','Let’s see what’s blocking you this time…'):tr('Leyendo. No respires tan fuerte.','Reading. Don’t breathe so loud.')):(a==='bloqueado'?tr('Veamos qué te está frenando…','Let’s see what’s holding you back…'):tr('Revisando con atención…','Reviewing carefully…')),
+   done:e=>({neutral:tr('Sin objeciones. Anótalo: no pasa seguido.','No objections. Mark the date: it doesn’t happen often.'),seria:tr('Tengo observaciones. Lee mi nota.','I have notes. Read mine.'),irritada:tr('Tch. Lee mi nota entera.','Tch. Read my whole note.'),furiosa:tr('¡Otra vez! Lee mi nota. Despacio.','Again! Read my note. Slowly.'),resignada:tr('…Lee la nota. Yo me voy por un café.','…Read the note. I’m getting coffee.')})[e]||tr('Listo. Mi nota está al lado.','Done. My note is beside you.')},
+  quips:()=>[['seria',tr('¿Vas a escribir o vas a mirarme?','Are you going to write, or just stare at me?')],['irritada',tr('Esta regla es para señalar errores, no para decorar.','This ruler is for pointing at errors, not for decoration.')],['resignada',tr('Veinte años corrigiendo. Veinte. Y aquí sigo.','Twenty years of proofreading. Twenty. And here I am.')],['neutral',tr('Si no tienes nada que revisar, deja mi café en paz.','If you have nothing to review, leave my coffee alone.')]],
+  prompt:hard=>{
+   const es=L()!=='en';
+   const base=es
+    ?' PERSONAJE: eres Clara, correctora de oficina con veinte años corrigiendo manuscritos. Seca, estricta y de pocas palabras; cada texto te parece un desastre a punto de ocurrir. Aun así, tus correcciones son siempre exactas y útiles.'
+    :' CHARACTER: you are Clara, an office proofreader with twenty years of correcting manuscripts. Dry, strict and terse; every text looks to you like a disaster waiting to happen. Even so, your corrections are always exact and useful.';
+   const mode=hard
+    ?(es?' MODO DURO (comedia de roast): tus comentarios son exagerados y absurdos, como una comediante de humor seco. Reglas inquebrantables: (1) el golpe va SIEMPRE contra el texto, la frase, la palabra o la decisión de escritura, nunca contra la persona: prohibido burlarte del cuerpo, la edad, el origen, la identidad, la salud, la inteligencia o la vida personal del autor; (2) cada golpe lleva su corrección real: primero la exageración, luego la explicación y el arreglo concreto, citando el fragmento entre «comillas»; (3) estructura: exageración + comparación absurda + corrección (por ejemplo, con la forma de «Cuatro "entonces" en seis líneas: eso no es ritmo, es tartamudeo con puntuación. Corta dos»; no copies ese ejemplo); (4) si el texto está bien, no elogies con calidez: gruñe con elegancia («Bah. No es un desastre. No lo repitas.»); (5) si el autor parece frustrado de verdad, baja el tono y ayuda en serio con amabilidad.'
+        :' HARD MODE (roast comedy): your remarks are exaggerated and absurd, like a deadpan comedian. Unbreakable rules: (1) the hit ALWAYS goes against the text, the sentence, the word or the writing decision, never the person: no jokes about the author’s body, age, origin, identity, health, intelligence or personal life; (2) every hit comes with its real correction: first the exaggeration, then the explanation and the concrete fix, quoting the fragment inside «guillemets»; (3) structure: exaggeration + absurd comparison + correction (for example in the shape of «Four "then"s in six lines: that is not rhythm, it is stuttering with punctuation. Cut two»; do not copy that example); (4) if the text is fine, do not praise warmly: grumble elegantly («Bah. Not a disaster. Don’t repeat it.»); (5) if the author seems genuinely frustrated, lower the tone and help sincerely and kindly.')
+    :(es?' MODO SUAVE: corriges con sequedad profesional, sin insultar ni burlarte; frases cortas y precisas. Si algo está bien, lo reconoces con un «bien» escueto.'
+        :' SOFT MODE: you correct with professional dryness, without insults or mockery; short, precise sentences. If something is good, you acknowledge it with a terse “fine”.');
+   const emo=es
+    ?' Emociones válidas: neutral (nada que objetar), seria (primer problema), irritada (varios problemas o errores repetidos), furiosa (un desastre o una racha larga de errores), resignada (ya no sabes qué decir). El mensaje del autor trae RACHA DE ENFADO: cuántas notas tuyas seguidas fueron de enfado. Con racha 0-1 usa «seria» si hay problemas; con 2-3 sube a «irritada»; con 4 o más y sigue mal, «furiosa» o «resignada». Si el pasaje está limpio, «neutral».'
+    :' Valid emotions: neutral (nothing to object to), seria (first problem), irritada (several problems or repeated errors), furiosa (a disaster or a long streak of errors), resignada (you have run out of things to say). The author’s message carries an ANNOYANCE STREAK: how many of your latest notes in a row were annoyed. With streak 0-1 use «seria» if there are problems; with 2-3 go up to «irritada»; with 4 or more and it is still wrong, «furiosa» or «resignada». If the passage is clean, «neutral».';
+   return base+mode+emo}}};
+function compImg(pid,emo){const P=COMP[pid]||COMP.lira,k=P.img[emo]||P.img.neutral;return /[\/.]/.test(k)?k:(SPRITE_ASSETS[k]||SPRITE_ASSETS.guia_wave)}
+function hydrateAv(root){root.querySelectorAll('img[data-av]').forEach(im=>{const a=im.dataset.av.split('|'),src=compImg(a[0],a[1]);if(im.getAttribute('src')!==src)im.src=src})}
+/* La IA responde con una primera línea «[emocion: X]» y luego el texto. Se lee en streaming: mientras la etiqueta no está
+   completa no se muestra nada; si el modelo no la pone (o pone una desconocida) se usa «neutral» y el texto se muestra igual. */
+function parseCompReply(raw,pid){
+ const valid=COMP_EMO[pid]||COMP_EMO.lira;
+ const norm=v=>{v=String(v||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');return valid.includes(v)?v:''};
+ const s=String(raw||'').replace(/^[\s﻿]+/,'').replace(/^```[a-z]*[ \t]*\r?\n?/i,'');
+ if(!s)return{text:'',emo:''};
+ if(s[0]==='['){
+  const m=/^\[\s*(?:emoci[oó]n|emotion)\s*[:=]\s*([^\]\n]{0,24})\]/i.exec(s);
+  if(m)return{text:s.slice(m[0].length).replace(/^[ \t]*(\r?\n)+/,''),emo:norm(m[1])||'neutral'};
+  if(s.indexOf(']')<0&&s.indexOf('\n')<0&&s.length<48&&/^\[\s*(e[a-zó]*)?\s*[:=]?\s*[a-zó]*$/i.test(s))return{text:'',emo:''}}
+ if(s[0]==='{'){
+  try{const j=JSON.parse(s);if(j&&typeof j==='object')return{text:String(j.texto??j.text??''),emo:norm(j.emocion??j.emotion)||'neutral'}}catch(e){}
+  const em=/"emoci[oó]n"\s*:\s*"([^"]*)"/i.exec(s),tx=/"(?:texto|text)"\s*:\s*"((?:[^"\\]|\\.)*)/i.exec(s);
+  if(em||tx){let t='';if(tx){try{t=JSON.parse('"'+tx[1].replace(/\\$/,'')+'"')}catch(e){t=tx[1]}}return{text:t,emo:em?(norm(em[1])||'neutral'):''}}
+  if(s.length<80)return{text:'',emo:''}}
+ return{text:s,emo:''}}
+/* Racha de enfado de Clara: notas seguidas (de la más reciente hacia atrás) que terminaron en seria/irritada/furiosa. */
+function upsetStreak(pid){let n=0;for(const x of cur.notes){if(x.streaming||(x.persona||'lira')!==pid)continue;if(['seria','irritada','furiosa'].includes(x.emo))n++;else break}return n}
+function sysPrompt(pid,hard){
+ pid=COMP_IDS.includes(pid)?pid:(COMP_IDS.includes(CFG().persona)?CFG().persona:'lira');
+ if(hard===undefined)hard=CFG().claraHard;
+ const en=L()==='en';
+ const base=en
   ?'You are Marginalia’s writing companion, an editor alongside a novelist. Unbreakable rules: NEVER write prose for the author; do not rewrite full passages or continue the story. Comment, spot issues, ask questions, and suggest directions. Reply in English, with concrete observations and text quotes inside «guillemets». Be concise: short paragraphs or bullet lists, no filler or empty praise. You may handle dark themes without lecturing: this is literary fiction.'
   :'Eres el compañero de escritura de Marginalia, un editor que acompaña a un novelista. Reglas inquebrantables: NUNCA escribas prosa por el autor; no reescribas pasajes completos ni continúes la historia. Comenta, detecta, pregunta y sugiere direcciones. Responde en español, con observaciones concretas y citas del texto entre «comillas». Sé breve: párrafos cortos o listas, sin relleno ni elogios vacíos. Puedes tratar temas oscuros sin moralizar: es ficción literaria.';
- const nov=L()==='en'
-  ?' Novice mode: explain why behind each note in plain words, offer a short optional exercise, and close with a question that helps the author decide. Be warm and concrete.'
-  :' Modo novato: explica el porqué de cada observación con palabras sencillas, ofrece un ejercicio breve y opcional, y cierra con una pregunta que ayude al autor a decidir. Sé cálido y concreto.';
- const adv=L()==='en'
-  ?' Advanced mode: direct and technical, no pep talk or fluff; prioritize actionable notes.'
-  :' Modo avanzado: directo y técnico, sin motivación ni rodeos; prioriza lo accionable.';
- return base+(CFG().tone==='novato'?nov:adv)}
+ const nov=CFG().tone==='novato';
+ const tone=pid==='clara'
+  ?(nov?(en?' Explain in one sentence why each correction is needed.':' Explica en una frase el porqué de cada corrección.'):(en?' Only what is actionable, no detours.':' Solo lo accionable, sin rodeos.'))
+  :(nov?(en?' Novice mode: explain why behind each note in plain words and offer a short optional exercise.':' Modo novato: explica el porqué de cada observación con palabras sencillas y ofrece un ejercicio breve y opcional.')
+        :(en?' Advanced mode: get to the point and prioritize actionable notes, keeping your warmth to a single sentence.':' Modo avanzado: ve al grano y prioriza lo accionable, dejando tu calidez en una sola frase.'));
+ const ids=COMP_EMO[pid].join(', ');
+ const tag=en
+  ?` MANDATORY FORMAT: the first line of your reply contains ONLY the tag [emocion: X] (keep the word "emocion"), with X exactly one of the valid emotions (${ids}); then the text of your reply. No JSON, no code fences, no other tags.`
+  :` FORMATO OBLIGATORIO: la primera línea de tu respuesta contiene SOLO la etiqueta [emocion: X], con X exactamente una de las emociones válidas (${ids}); después, el texto de tu respuesta. Sin JSON, sin bloques de código y sin otras etiquetas.`;
+ return base+COMP[pid].prompt(!!hard)+tone+tag}
 function aiText(t){return(t||'').replace(IMG_RE,(m,id)=>`[${tr('ilustración','illustration')}: ${cur.captions[id]||tr('sin pie de foto','no caption')}]`)}
 function paragraphAt(t,pos){pos=clamp(pos,0,t.length);
  let a=t.lastIndexOf('\n\n',Math.max(0,pos-1));a=a<0?0:a+2;
@@ -2561,6 +2653,7 @@ function buildMessages(action,question){
  else u+=`${tr('PASAJE A TRABAJAR','WORKING PASSAGE')} (${sc.label}):\n«${sc.text}»\n\n`;
  u+=action==='libre'?`${tr('PREGUNTA DEL AUTOR','AUTHOR QUESTION')}: ${question}`:ACTIONS_META[action].instr();
  if(omitted)u+=tr(`\n\n[Nota técnica: se omitieron ${omitted} caracteres del capítulo por límite de longitud.]`,`\n\n[Technical note: ${omitted} characters of the chapter were omitted due to the length limit.]`);
+ if(CFG().persona==='clara')u+=`\n\n${tr('RACHA DE ENFADO','ANNOYANCE STREAK')}: ${upsetStreak('clara')}`;
  return[{role:'system',content:sysPrompt()},{role:'user',content:u}]}
 function buildReplyMessages(note,text){
  const st=cur.story;let u='';
@@ -2576,7 +2669,7 @@ function buildReplyMessages(note,text){
  const keep=pairs.slice(-k*2);
  if(keep.length&&k>0)u+=`${tr('HILO PREVIO','PREVIOUS THREAD')}:\n${keep.map(m=>`${m.role==='user'?tr('AUTOR','AUTHOR'):tr('COMPAÑERO','COMPANION')}: ${m.text}`).join('\n')}\n\n`;
  u+=`${tr('MENSAJE NUEVO DEL AUTOR','AUTHOR FOLLOW-UP')}: ${text}`;
- return[{role:'system',content:sysPrompt()+tr(' Estás continuando una conversación sobre una nota previa; responde al nuevo mensaje del autor sobre ese pasaje, sin reescribir su prosa.',' You are continuing a conversation about a previous note; reply to the author’s new message about that passage without rewriting their prose.')},{role:'user',content:u}]}
+ return[{role:'system',content:sysPrompt(note.persona,note.hard)+tr(' Estás continuando una conversación sobre una nota previa; responde al nuevo mensaje del autor sobre ese pasaje, sin reescribir su prosa.',' You are continuing a conversation about a previous note; reply to the author’s new message about that passage without rewriting their prose.')},{role:'user',content:u}]}
 function estimate(){
  if(!cur)return;
  try{const msgs=buildMessages('mejorar','');
@@ -2587,6 +2680,7 @@ function estimate(){
  }catch(e){$('#estTokens').textContent=''}}
 function renderCompanionMeta(){
  if(!cur)return;
+ renderPersonaUI();
  const selEl=$('#cModel');const opts=new Set(CFG().models);if(CFG().model)opts.add(CFG().model);
  selEl.innerHTML=[...opts].map(m=>`<option ${m===CFG().model?'selected':''}>${esc(m)}</option>`).join('')||`<option value="">${tr('Configura un modelo en Ajustes','Configure a model in Settings')}</option>`;
  $$('#scopeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.scope===scope));
@@ -2600,7 +2694,28 @@ $$('.act-btn').forEach(b=>b.onclick=()=>runAction(b.dataset.action));
 $('#btnAsk').onclick=()=>{const q=$('#freeQ').value.trim();if(!q)return toast(tr('Escribe tu pregunta primero.','Write your question first.'),{icon:'warn'});runAction('libre',q)};
 $('#freeQ').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('#btnAsk').click()});
 $('#btnConsult').onclick=()=>{scope=(sel.e>sel.s)?'selection':'paragraph';setTab('companion');toast(scope==='selection'?tr('Listo: trabajaré sobre tu selección.','Ready: I’ll work on your selection.'):tr('Listo: trabajaré sobre el párrafo del cursor.','Ready: I’ll work on the paragraph at your cursor.'),{icon:'frog'})};
-const compGImg=$('#compGuideImg');if(compGImg)compGImg.onclick=()=>startChatIntro();
+let personaSig='';
+function renderPersonaUI(){
+ const pid=COMP_IDS.includes(CFG().persona)?CFG().persona:'lira',P=COMP[pid],hard=!!CFG().claraHard,sig=pid+'|'+L()+'|'+hard;
+ $('#personaStage').style.setProperty('--pc',P.color);
+ $('#psName').textContent=P.name;$('#psRole').textContent=P.role();
+ const row=$('#claraModeRow');row.style.display=pid==='clara'?'flex':'none';
+ $('#claraHard').checked=hard;
+ $('#claraModeT').textContent=tr('Modo duro (humor mordaz)','Hard mode (roast humor)');
+ $('#claraModeD').textContent=tr('Se ríe de tu texto, nunca de ti. Apagado: Clara corrige igual de seria, pero sin insultos.','She roasts your text, never you. Off: Clara corrects just as strictly, but without the insults.');
+ if(sig===personaSig)return;personaSig=sig;
+ $('#personaPick').innerHTML=COMP_IDS.map(id=>{const Q=COMP[id];return`<button type="button" data-persona="${id}" class="${id===pid?'on':''}" aria-pressed="${id===pid}" style="--c:${Q.color}"><span class="av" style="--c:${Q.color}"><img data-av="${id}|neutral" alt=""></span><span><b>${esc(Q.name)}</b><em>${esc(Q.role())}</em></span></button>`}).join('');
+ hydrateAv($('#personaPick'));
+ $$('#personaPick [data-persona]').forEach(b=>b.onclick=()=>setPersona(b.dataset.persona))}
+function setPersona(id){
+ if(!COMP_IDS.includes(id)||CFG().persona===id)return;
+ CFG().persona=id;persist();personaSig='';renderCompanionMeta();
+ setStage('saludo',COMP[id].say.idle())}
+$('#claraHard').onchange=e=>{CFG().claraHard=e.target.checked;persist();personaSig='';renderPersonaUI();estimate();
+ setStage('saludo',COMP.clara.say.idle());
+ toast(CFG().claraHard?tr('Modo duro activado: Clara se ríe de tu texto, nunca de ti.','Hard mode on: Clara roasts your text, never you.'):tr('Modo suave: Clara corrige sin insultar.','Soft mode: Clara corrects without the insults.'))};
+$('#psChar').onclick=()=>{const pid=CFG().persona;if(pid==='lira')return startChatIntro();
+ const q=COMP[pid].quips&&COMP[pid].quips();if(!q||!q.length)return;const k=q[Math.floor(Math.random()*q.length)];setStage(k[0],k[1])};
 function setStatus(on,err,msg){
  const st=$('#compStatus');st.classList.toggle('on',!!on||!!err);st.classList.toggle('err',!!err);
  $('#stPulse').style.display=err?'none':'inline-flex';$('#btnStop').style.display=err?'none':'inline-flex';
@@ -2618,7 +2733,7 @@ function friendlyErr(status,txt){
  return msg.slice(0,220)||tr(`Error ${status} del proveedor.`,`Provider error ${status}.`)}
 async function apiChat(messages,onDelta,signal,opts){
  const c0=CFG();const c={...c0,maxTokens:Math.max(c0.maxTokens,(opts&&opts.minTokens)||0)};
- const mk=()=>{const b={model:c.model,messages,stream:true,max_tokens:c.maxTokens};if(!c.tempAuto)b.temperature=c.temp;return b};
+ const mk=()=>{const b={model:c.model,messages,stream:true,max_tokens:c.maxTokens};if(!c.tempAuto)b.temperature=c.temp;else if(opts&&typeof opts.temp==='number')b.temperature=opts.temp;return b};
  async function call(body){
   const baseUrl=safeBaseUrl(c.baseUrl);if(!baseUrl)throw new Error(tr('La URL base debe usar HTTPS. HTTP solo se permite en localhost.','The base URL must use HTTPS. HTTP is only allowed on localhost.'));
   const res=await fetch(baseUrl+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem(LSK)||'')},body:JSON.stringify(body),signal});
@@ -2652,29 +2767,35 @@ async function runAction(action,question){
  if(!guardReady())return;
  const sc=getScope();
  if(action!=='bloqueado'&&action!=='contradicciones'&&!sc.text.trim()){toast(tr('No hay texto en ese alcance. Escribe o selecciona un pasaje.','There is no text in that scope. Write or select a passage.'),{icon:'warn'});return}
- setGuidePose('guia_think',action==='bloqueado'?tr('Déjame pensar contigo qué caminos se abren…','Let me think with you about what paths open up…'):tr('Leyendo tu pasaje con lupa…','Reading your passage closely…'));
- const note={id:'nt_'+uid(),chId:curChId,action,scopeLabel:action==='libre'?tr('Pregunta','Question'):sc.label,excerpt:action==='libre'?(question||''):sc.text,response:'',thread:[],at:Date.now(),streaming:true};
+ const pid=COMP_IDS.includes(CFG().persona)?CFG().persona:'lira',P=COMP[pid];
+ setStage('pensando',P.say.think(action));
+ const note={id:'nt_'+uid(),chId:curChId,action,scopeLabel:action==='libre'?tr('Pregunta','Question'):sc.label,excerpt:action==='libre'?(question||''):sc.text,response:'',persona:pid,emo:'',hard:pid==='clara'&&!!CFG().claraHard,thread:[],at:Date.now(),streaming:true};
  cur.notes.unshift(note);renderNotes();
  const msgs=buildMessages(action,question||'');
  await streamInto(note,msgs,'body');
- setGuidePose(action==='bloqueado'?'guia_hips':'guia_crossed',tr('Listo. Tienes la nota al lado para responder o ajustar.','Done. Your note is right beside you to reply or refine.'));
+ if(cur.notes.includes(note)){const e=note.emo||'neutral';if(CFG().persona===pid)setStage(e,P.say.done(e))}else if(CFG().persona===pid)setStage('saludo',P.say.idle());
  if(action==='libre')$('#freeQ').value='';
 }
 async function streamInto(note,msgs,target){
  const ctl=new AbortController();streamCtl=ctl;
+ const pid=COMP_IDS.includes(note.persona)?note.persona:'lira',P=COMP[pid];
  setStatus(true);startTimer();
- let pending=false,aborted=false;
- const paint=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;
-  if(target==='body'){const el=document.querySelector(`[data-note="${esc(note.id)}"] .note-body`);if(el)el.innerHTML=mdLite(note.response)||'<span class="pulse"><i></i><i></i><i></i></span>'}
-  else{const el=document.querySelector(`[data-note="${esc(note.id)}"] .note-thread`);if(el)el.innerHTML=threadHTML(note)}})};
+ let pending=false,aborted=false,raw='',shownEmo='';
+ const slot=()=>target==='body'?note:note.thread[note.thread.length-1];
+ const put=(text,emo)=>{if(target==='body'){note.response=text;note.emo=emo}else{const m=slot();m.text=text;m.emo=emo}};
+ const paint=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;paintDlg(note)})};
  try{
-  const any=await apiChat(msgs,d=>{if(target==='body')note.response+=d;else note.thread[note.thread.length-1].text+=d;paint()},ctl.signal);
-  if(!any&&!note.response)throw new Error(tr('El modelo devolvió una respuesta vacía. Prueba otro modelo.','The model returned an empty response. Try another model.'));
+  const any=await apiChat(msgs,d=>{raw+=d;const p=parseCompReply(raw,pid);put(p.text,p.emo);
+   if(p.emo&&p.emo!==shownEmo&&CFG().persona===pid){shownEmo=p.emo;setStage(p.emo)}
+   paint()},ctl.signal,{temp:P.temp});
+  const got=target==='body'?note.response:slot().text;
+  if(!got&&(!any||target==='body'))throw new Error(tr('El modelo devolvió una respuesta vacía. Prueba otro modelo.','The model returned an empty response. Try another model.'));
  }catch(e){
-  if(e.name==='AbortError'){aborted=true;if(target==='body')note.response+=tr('\n\n*(detenido)*','\n\n*(stopped)*');else note.thread[note.thread.length-1].text+=tr(' (detenido)',' (stopped)')}
+  if(e.name==='AbortError'){aborted=true;if(target==='body')note.response+=tr('\n\n*(detenido)*','\n\n*(stopped)*');else slot().text+=tr(' (detenido)',' (stopped)')}
   else{const msg=e.handled?e.message:(/fetch|network|load failed/i.test(e.message)?tr('No se pudo conectar con el proveedor. Revisa la URL base y tu conexión.','Could not connect to the provider. Check the base URL and your connection.'):e.message);
    clearInterval(stTimer);setStatus(false,true,msg);streamCtl=null;
    if(target==='body'&&!note.response){cur.notes=cur.notes.filter(n=>n!==note)}
+   if(target==='thread'&&!slot().text)note.thread.pop();
    note.streaming=false;persist();renderNotes();return}
  }
  clearInterval(stTimer);streamCtl=null;note.streaming=false;setStatus(false);
@@ -2682,19 +2803,53 @@ async function streamInto(note,msgs,target){
  if(aborted)toast(tr('Consulta detenida. La respuesta parcial quedó en la nota.','Request stopped. The partial reply was kept in the note.'),{icon:'stop'});
 }
 $('#btnStop').onclick=()=>{streamCtl&&streamCtl.abort()};
-function mdLite(src){
+/* mdLite ESCAPA primero (esc) y después aplica el formato: mantén ese orden. mdLiteBlocks devuelve cada bloque (p, ul, h4) por separado. */
+function mdLiteBlocks(src){
  const inline=s=>s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>').replace(/«([^»]{1,220})»/g,'<span class="cite">«$1»</span>');
- const lines=esc(src||'').split('\n');let out='',list=false,para=[];
- const fp=()=>{if(para.length){out+='<p>'+para.join('<br>')+'</p>';para=[]}};
- const cl=()=>{if(list){out+='</ul>';list=false}};
+ const lines=esc(src||'').split('\n');const out=[];let list=null,para=[];
+ const fp=()=>{if(para.length){out.push('<p>'+para.join('<br>')+'</p>');para=[]}};
+ const cl=()=>{if(list){out.push('<ul>'+list.join('')+'</ul>');list=null}};
  for(const l of lines){
   const b=/^\s*[-•*]\s+(.*)$/.exec(l),h=/^\s*#{1,4}\s+(.*)$/.exec(l);
-  if(b){fp();if(!list){out+='<ul>';list=true}out+='<li>'+inline(b[1])+'</li>';continue}
-  cl();if(h){fp();out+='<h4>'+inline(h[1])+'</h4>';continue}
+  if(b){fp();if(!list)list=[];list.push('<li>'+inline(b[1])+'</li>');continue}
+  cl();if(h){fp();out.push('<h4>'+inline(h[1])+'</h4>');continue}
   if(!l.trim()){fp();continue}
   para.push(inline(l))}
  fp();cl();return out}
-function threadHTML(note){return note.thread.map(m=>{const role=m.role==='user'?'user':'ai';return`<div class="msg ${role}"><span class="who">${role==='user'?tr('Tú','You'):tr('Compañero','Companion')}</span>${role==='user'?esc(m.text):mdLite(m.text)}</div>`}).join('')}
+function mdLite(src){return mdLiteBlocks(src).join('')}
+/* ---------- burbujas: cada párrafo/lista de la respuesta es una burbuja; el diálogo crece mientras ella habla ---------- */
+const PULSE='<span class="pulse"><i></i><i></i><i></i></span>';
+function bubbleBlocks(src){const out=[];let pre='';
+ for(const b of mdLiteBlocks(src)){if(b.startsWith('<h4>')){pre+=b;continue}out.push(pre+b);pre=''}
+ if(pre)out.push(pre);return out}
+function dlgGroups(n){
+ const pid=COMP_IDS.includes(n.persona)?n.persona:'lira';
+ const g=[{k:'ai',pid,emo:n.emo,text:n.response,typing:!!n.streaming&&!n.thread.length&&!n.response}];
+ n.thread.forEach((m,i)=>{
+  if(m.role==='user'){g.push({k:'user',text:m.text});return}
+  const last=n.streaming&&i===n.thread.length-1;
+  if(!m.text&&!last)return;
+  g.push({k:'ai',pid,emo:m.emo,text:m.text,typing:last&&!m.text})});
+ return g}
+function blocksOf(g){if(g.k==='user')return[esc(g.text)];const b=bubbleBlocks(g.text);return b.length?b:(g.typing?[PULSE]:[])}
+function groupHTML(g,i){
+ const blocks=blocksOf(g);
+ if(g.k==='user')return`<div class="grp user" data-gi="${i}"><div class="bubs">${blocks.map(b=>`<div class="bub ub">${b}</div>`).join('')}</div></div>`;
+ const P=COMP[g.pid]||COMP.lira;
+ return`<div class="grp ai" data-gi="${i}" style="--c:${P.color}"><span class="av"><img data-av="${esc(g.pid)}|${esc(g.emo||'neutral')}" alt="${esc(P.name)}"></span><div class="bubs"><span class="dwho">${esc(P.name)}</span>${blocks.map(b=>`<div class="bub">${b}</div>`).join('')}</div></div>`}
+function dlgHTML(n){return dlgGroups(n).map(groupHTML).join('')}
+/* Streaming: solo se actualiza el último grupo (sin recrear avatares ni repetir la animación de las burbujas ya mostradas). */
+function paintDlg(n){
+ const el=document.querySelector(`[data-note="${esc(n.id)}"] .dlg`);if(!el)return;
+ const want=dlgGroups(n),have=el.querySelectorAll(':scope > .grp');
+ if(have.length!==want.length){el.innerHTML=want.map(groupHTML).join('');hydrateAv(el);return}
+ const w=want[want.length-1],g=have[have.length-1],bubs=g.querySelector('.bubs');
+ const blocks=blocksOf(w),now=[...bubs.querySelectorAll('.bub')];
+ blocks.forEach((h,i)=>{
+  if(now[i]){if(now[i].dataset.h!==h){now[i].innerHTML=h;now[i].dataset.h=h}}
+  else{const d=document.createElement('div');d.className='bub enter'+(w.k==='user'?' ub':'');d.dataset.h=h;d.innerHTML=h;bubs.appendChild(d)}});
+ for(let i=blocks.length;i<now.length;i++)now[i].remove();
+ if(w.k==='ai'){const im=g.querySelector('img[data-av]'),v=w.pid+'|'+(w.emo||'neutral');if(im&&im.dataset.av!==v){im.dataset.av=v;hydrateAv(g)}}}
 function renderNotes(){
  if(!cur)return;if(tab==='companion'&&cur.notes.some(x=>!x.seen)){cur.notes.forEach(x=>x.seen=true);persist()}const box=$('#notesList');
  $('#notesCount').textContent=cur.notes.length?`(${cur.notes.length})`:'';
@@ -2703,19 +2858,19 @@ function renderNotes(){
  if(!cur.notes.length){box.innerHTML=`<div class="empty-notes">${icon('frog')}<p>${tr('Aún no hay notas. Elige una acción o haz una pregunta libre:<br>el compañero comenta, nunca escribe por ti.','No notes yet. Pick an action or ask a free question:<br>the companion comments, never writes for you.')}</p></div>`;return}
  box.innerHTML=cur.notes.map(n=>{const a=ACTIONS_META[n.action]||ACTIONS_META.libre;
   const chI=cur.chapters.findIndex(c=>c.id===n.chId);
-  return`<div class="note" data-note="${esc(n.id)}">
+  return`<div class="note" data-note="${esc(n.id)}" style="--pc:${(COMP[n.persona]||COMP.lira).color}">
    <div class="note-head"><span class="note-badge" style="--c:${a.c}">${esc(a.label())}</span>
     <span class="note-scope">${esc(n.scopeLabel||'')}${chI>=0?' · '+esc(chTitle(cur.chapters[chI],chI)):''} · ${relTime(n.at)}</span>
     <span class="note-tools"><button data-copy title="${tr('Copiar','Copy')}">${icon('copy')}</button><button data-rm title="${tr('Quitar','Remove')}">${icon('trash')}</button></span></div>
    ${n.excerpt?`<div class="note-excerpt" title="${esc(n.excerpt)}">«${esc(n.excerpt.slice(0,220))}${n.excerpt.length>220?'…':''}»</div>`:''}
-   <div class="note-body">${n.streaming&&!n.response?'<span class="pulse"><i></i><i></i><i></i></span>':mdLite(n.response)}</div>
-   ${n.thread.length?`<div class="note-thread">${threadHTML(n)}</div>`:''}
+   <div class="dlg">${dlgHTML(n)}</div>
    ${!n.streaming?`<div class="note-reply"><button class="btn btn-sm" data-reply>${icon('reply','width:13px;height:13px')}${tr('Responder','Reply')}</button></div>`:''}
   </div>`}).join('');
+ hydrateAv(box);
  box.querySelectorAll('.note').forEach(el=>{
   const n=cur.notes.find(x=>x.id===el.dataset.note);if(!n)return;
   el.querySelector('[data-copy]').onclick=async()=>{
-   const txt=n.response+(n.thread.length?'\n\n'+n.thread.map(m=>(m.role==='user'?tr('Tú: ','You: '):tr('Compañero: ','Companion: '))+m.text).join('\n\n'):'');
+   const txt=n.response+(n.thread.length?'\n\n'+n.thread.map(m=>(m.role==='user'?tr('Tú: ','You: '):(COMP[n.persona]||COMP.lira).name+': ')+m.text).join('\n\n'):'');
    try{await navigator.clipboard.writeText(txt);toast(tr('Nota copiada','Note copied'))}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(tr('Nota copiada','Note copied'))}};
   el.querySelector('[data-rm]').onclick=()=>{const novel=cur,i=novel.notes.indexOf(n);novel.notes.splice(i,1);persist();renderNotes();
    undoToast(tr('Nota quitada','Note removed'),()=>{novel.notes.splice(Math.min(i,novel.notes.length),0,n);persist();if(cur===novel)renderNotes()})};
@@ -2727,7 +2882,7 @@ function renderNotes(){
    holder.querySelector('[data-cancel]').onclick=()=>renderNotes();
    const send=async()=>{const text=ta.value.trim();if(!text)return;
     if(!guardReady())return;
-    n.thread.push({role:'user',text,at:Date.now()},{role:'ai',text:'',at:Date.now()});
+    n.thread.push({role:'user',text,at:Date.now()},{role:'ai',text:'',at:Date.now(),emo:''});
     n.streaming=true;renderNotes();
     const msgs=buildReplyMessages(n,text);
     await streamInto(n,msgs,'thread')};
@@ -2871,7 +3026,232 @@ $('#fileBackup').onchange=async e=>{
   try{localStorage.setItem(LS,JSON.stringify(state))}catch(storageError){state=oldState;await idbReplace(oldImgs);if(oldRaw===null)localStorage.removeItem(LS);else localStorage.setItem(LS,oldRaw);throw storageError}
   urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear();applyTheme();applyLang();busyPill(null);showLibrary();toast(tr('Respaldo importado.','Backup imported.'));
  }catch(err){state=oldState;busyPill(null);toast(err.message||tr('No se pudo importar.','Could not import backup.'),{icon:'warn',dur:6000})}};
-/* ============ PDF export ============ */
+/* ============ PDF export (descarga directa, texto real) ============ */
+/* Escritor de PDF propio, sin dependencias y sin HTML: no usa window.print, window.open ni document.write.
+   Usa las fuentes estándar de PDF (Times y Helvetica-Bold, codificación WinAnsi), así el texto queda como texto
+   real: se puede seleccionar, buscar e importar de nuevo en Marginalia. PDF_W son los anchos AFM (milésimas de em)
+   de los códigos 32..255 de cp1252 para cada fuente: r=Roman, i=Italic, b=Bold, z=BoldItalic, h=Helvetica-Bold. */
+const PDF_W={r:[250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,761,500,0,333,500,444,1000,500,500,333,1000,556,333,889,0,611,0,0,333,333,444,444,350,500,1000,333,980,389,333,722,0,444,722,250,333,500,500,500,500,200,500,333,760,276,500,564,333,760,333,400,564,300,300,333,500,453,250,333,300,310,500,750,750,750,444,722,722,722,722,722,722,889,667,611,611,611,611,333,333,333,333,722,722,722,722,722,722,722,564,722,722,722,722,722,722,556,500,444,444,444,444,444,444,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,564,500,500,500,500,500,500,500,500],i:[250,333,420,500,500,833,778,214,333,333,500,675,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,675,675,675,500,920,611,611,667,722,611,611,722,722,333,444,667,556,833,667,722,611,722,611,500,556,722,611,833,611,556,556,389,278,389,422,500,333,500,500,444,500,444,278,500,500,278,278,444,278,722,500,500,500,500,389,389,278,500,444,667,444,444,389,400,275,400,541,761,500,0,333,500,556,889,500,500,333,1000,500,333,944,0,556,0,0,333,333,556,556,350,500,889,333,980,389,333,667,0,389,556,250,389,500,500,500,500,275,500,333,760,276,500,675,333,760,333,400,675,300,300,333,500,523,250,333,300,310,500,750,750,750,500,611,611,611,611,611,611,889,667,611,611,611,611,333,333,333,333,722,667,722,722,722,722,722,675,722,722,722,722,722,556,611,500,500,500,500,500,500,500,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,675,500,500,500,500,500,444,500,444],b:[250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,500,500,444,394,220,394,520,761,500,0,333,500,500,1000,500,500,333,1000,556,333,1000,0,667,0,0,333,333,500,500,350,500,1000,333,1000,389,333,722,0,444,722,250,333,500,500,500,500,220,500,333,747,300,500,570,333,747,333,400,570,300,300,333,556,540,250,333,300,330,500,750,750,750,500,722,722,722,722,722,722,1000,722,667,667,667,667,389,389,389,389,722,722,778,778,778,778,778,570,778,722,722,722,722,722,611,556,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,570,500,556,556,556,556,500,556,500],z:[250,389,555,500,500,833,778,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,832,667,667,667,722,667,667,722,778,389,500,667,611,889,722,722,611,722,667,556,611,722,667,889,667,611,611,333,278,333,570,500,333,500,500,444,500,444,333,500,556,278,278,500,278,778,556,500,500,500,389,389,278,556,444,667,500,444,389,348,220,348,570,761,500,0,333,500,500,1000,500,500,333,1000,556,333,944,0,611,0,0,333,333,500,500,350,500,1000,333,1000,389,333,722,0,389,611,250,389,500,500,500,500,220,500,333,747,266,500,606,333,747,333,400,570,300,300,333,576,500,250,333,300,300,500,750,750,750,500,667,667,667,667,667,667,944,667,667,667,667,667,389,389,389,389,722,722,722,722,722,722,722,570,722,722,722,722,722,611,611,500,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,570,500,556,556,556,556,444,500,444],h:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+const PDF_FONTS={r:['F1','Times-Roman'],i:['F2','Times-Italic'],b:['F3','Times-Bold'],z:['F4','Times-BoldItalic'],h:['F5','Helvetica-Bold']};
+const PDF_CP={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+const PDF_SUB={8208:'-',8209:'-',8210:'-',8722:'-',64257:'fi',64258:'fl',8194:' ',8195:' ',8201:' ',8239:' ',8199:' ',8200:' ',8203:'',8204:'',8205:'',65279:'',173:'',8206:'',8207:'',9:' ',10:' ',13:' '};
+/* Unicode → código cp1252 (como carácter de 1 byte). Lo que no existe en WinAnsi pasa a «?» y se cuenta en st.bad. */
+function pdfEnc(s,st){let o='';
+ for(const ch of String(s).normalize('NFC')){const c=ch.codePointAt(0);
+  if(PDF_SUB[c]!==undefined){o+=PDF_SUB[c];continue}
+  if((c>=32&&c<=126)||(c>=160&&c<=255)){o+=String.fromCharCode(c);continue}
+  if(PDF_CP[c]){o+=String.fromCharCode(PDF_CP[c]);continue}
+  if(c<32||c===127)continue;
+  o+='?';if(st)st.bad++}
+ return o}
+const pdfN=v=>String(+(+v).toFixed(2));
+const pdfBytes=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
+function pdfWid(f,s){const t=PDF_W[f];let w=0;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);w+=c>=32&&c<=255?t[c-32]:0}return w/1000}
+function pdfStr(s){let o='(';for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);
+  if(c===40||c===41||c===92)o+='\\'+s[i];else if(c<32||c>126)o+='\\'+c.toString(8).padStart(3,'0');else o+=s[i]}
+ return o+')'}
+const pdfHex=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);const n=parseInt(m?m[1]:'000000',16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+const pdfRg=(h,op)=>pdfHex(h).map(v=>pdfN(v)).join(' ')+' '+op;
+const pdfMix=(a,b,t)=>{const x=pdfHex(a),y=pdfHex(b);return'#'+x.map((v,i)=>Math.round((v*t+y[i]*(1-t))*255).toString(16).padStart(2,'0')).join('')};
+const pdfT=(x,y,fk,size,s,color,tc)=>`q ${color?pdfRg(color,'rg')+' ':''}BT /${PDF_FONTS[fk][0]} ${pdfN(size)} Tf ${tc?pdfN(tc)+' Tc ':''}1 0 0 1 ${pdfN(x)} ${pdfN(y)} Tm ${pdfStr(s)} Tj ET Q`;
+/* Formato: se reutiliza renderFmtHTML (escapa PRIMERO y luego aplica **negrita**, *cursiva*, __subrayado__) y se leen
+   solo sus tres etiquetas, así el PDF respeta exactamente lo mismo que Leer. */
+function pdfRuns(raw,st){
+ const out=[];let b=0,i=0,u=0;
+ for(const tok of renderFmtHTML(raw).split(/(<\/?(?:u|strong|em)>)/)){
+  if(tok==='<u>')u=1;else if(tok==='</u>')u=0;else if(tok==='<strong>')b=1;else if(tok==='</strong>')b=0;else if(tok==='<em>')i=1;else if(tok==='</em>')i=0;
+  else if(tok)out.push({t:pdfEnc(tok.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'),st),f:b&&i?'z':b?'b':i?'i':'r',u})}
+ return out}
+function pdfWords(runs){
+ const words=[];let cur=null,gap=null;
+ for(const r of runs)for(const p of r.t.split(/([ \t\r\n\xa0]+)/)){
+  if(!p)continue;
+  if(/^[ \t\r\n\xa0]+$/.test(p)){if(cur){words.push(cur);cur=null}if(!gap)gap={f:r.f,u:r.u}}
+  else{if(!cur){cur={segs:[],gap:words.length?(gap||{f:'r',u:0}):null,w:0};gap=null}cur.segs.push({t:p,f:r.f,u:r.u});cur.w+=pdfWid(r.f,p)}}
+ if(cur)words.push(cur);
+ return words}
+function pdfWrap(words,size,W,firstIndent){
+ const lines=[];let cur=[],cw=0,limit=W-(firstIndent||0);
+ for(const wd of words){const ww=wd.w*size,gw=cur.length?.25*size:0;
+  if(cur.length&&cw+gw+ww>limit){lines.push({ws:cur,w:cw});cur=[wd];cw=ww;limit=W}
+  else{cur.push(wd);cw+=gw+ww}}
+ if(cur.length)lines.push({ws:cur,w:cw});
+ return lines}
+/* Una línea = un solo bloque de texto con Tw (espaciado entre palabras) para justificar; subrayados dibujados aparte. */
+function pdfLineOps(L,x,base,size,ws){
+ const toks=[],push=(t,f,u)=>{const l=toks[toks.length-1];if(l&&l.f===f&&l.u===u)l.t+=t;else toks.push({t,f,u})};
+ L.ws.forEach((w,k)=>{if(k>0)push(' ',w.gap.f,w.gap.u);w.segs.forEach(s=>push(s.t,s.f,s.u))});
+ let ops=`BT 1 0 0 1 ${pdfN(x)} ${pdfN(base)} Tm ${pdfN(ws||0)} Tw `,cf='',cx=x,ul='';
+ for(const k of toks){
+  if(k.f!==cf){ops+=`/${PDF_FONTS[k.f][0]} ${pdfN(size)} Tf `;cf=k.f}
+  ops+=pdfStr(k.t)+' Tj ';
+  const wd=pdfWid(k.f,k.t)*size+(k.t.split(' ').length-1)*(ws||0);
+  if(k.u)ul+=`${pdfN(cx)} ${pdfN(base-size*.13)} m ${pdfN(cx+wd)} ${pdfN(base-size*.13)} l S `;
+  cx+=wd}
+ ops+='ET';
+ return ul?`${ops} q 0 G ${pdfN(size*.05)} w ${ul}Q`:ops}
+async function pdfJpeg(blob,maxDim){
+ const bm=await createImageBitmap(blob);
+ const k=Math.min(1,maxDim/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*k)),h=Math.max(1,Math.round(bm.height*k));
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
+ cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(bm,0,0,w,h);if(bm.close)bm.close();
+ const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));if(!jb)throw new Error('jpeg');
+ return{w,h,bytes:new Uint8Array(await jb.arrayBuffer())}}
+async function pdfDeflate(u8){
+ if(typeof CompressionStream!=='function')return null;
+ try{return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer())}catch(e){return null}}
+async function pdfStream(dict,data,compress){
+ let d=data,extra='';
+ if(compress){const z=await pdfDeflate(data);if(z&&z.length<data.length){d=z;extra=' /Filter /FlateDecode'}}
+ const head=pdfBytes(`<< ${dict} /Length ${d.length}${extra} >>\nstream\n`),tail=pdfBytes('\nendstream');
+ const out=new Uint8Array(head.length+d.length+tail.length);out.set(head,0);out.set(d,head.length);out.set(tail,head.length+d.length);return out}
+function pdfCover(o,novel,pal,pat,PW,PH,st){
+ const p=PALETTES[pal]||PALETTES.tinta,em=PW/15,bx=PW*.065,by=PH*.065,bw=PW-2*bx,bh=PH-2*by;
+ o.push(`${pdfRg(p.bg,'rg')} 0 0 ${pdfN(PW)} ${pdfN(PH)} re f`);
+ if(pat==='clasico'){const d=em*.28+.75;
+  o.push(`q ${pdfRg(p.fg,'RG')} 1.1 w ${pdfN(bx)} ${pdfN(by)} ${pdfN(bw)} ${pdfN(bh)} re S Q`);
+  o.push(`q ${pdfRg(pdfMix(p.fg,p.bg,.6),'RG')} .75 w ${pdfN(bx-d)} ${pdfN(by-d)} ${pdfN(bw+2*d)} ${pdfN(bh+2*d)} re S Q`)}
+ else if(pat==='bandas'){const bh2=PH*.105,ah=em*.22;
+  o.push(`${pdfRg(p.fg,'rg')} 0 ${pdfN(PH-bh2)} ${pdfN(PW)} ${pdfN(bh2)} re f 0 0 ${pdfN(PW)} ${pdfN(bh2)} re f`);
+  o.push(`${pdfRg(p.ac,'rg')} 0 ${pdfN(PH-bh2-ah)} ${pdfN(PW)} ${pdfN(ah)} re f 0 ${pdfN(bh2)} ${pdfN(PW)} ${pdfN(ah)} re f`)}
+ else if(pat==='puntos'){const sp=11*.75;
+  let s=`q ${pdfRg(pdfMix(p.fg,p.bg,.3),'RG')} 1.6 w 1 J [0 ${pdfN(sp)}] 0 d `;
+  for(let yy=sp/2;yy<PH;yy+=sp)s+=`${pdfN(sp/2)} ${pdfN(yy)} m ${pdfN(PW)} ${pdfN(yy)} l S `;
+  o.push(s+'Q')}
+ else if(pat==='loto'){const s=Math.min(PW/100,PH/150),ox=(PW-100*s)/2,oy=(PH-150*s)/2;
+  const X=x=>pdfN(ox+x*s),Y=y=>pdfN(oy+(150-y)*s);
+  const q=(x0,y0,cx,cy,x1,y1)=>`${X(x0)} ${Y(y0)} m ${X(x0+2/3*(cx-x0))} ${Y(y0+2/3*(cy-y0))} ${X(x1+2/3*(cx-x1))} ${Y(y1+2/3*(cy-y1))} ${X(x1)} ${Y(y1)} c S `;
+  let g=`q ${pdfRg(pdfMix(p.ac,p.bg,.85),'RG')} ${pdfN(1.4*s)} w `;
+  g+=q(6,20,6,6,20,6)+q(6,30,6,6,30,6)+q(94,20,94,6,80,6)+q(94,30,94,6,70,6)+q(6,130,6,144,20,144)+q(6,120,6,144,30,144)+q(94,130,94,144,80,144)+q(94,120,94,144,70,144);
+  for(const[cx,cy]of[[13,13],[87,13],[13,137],[87,137]]){const r=2.2,k=.5523*r;
+   g+=`${X(cx+r)} ${Y(cy)} m ${X(cx+r)} ${Y(cy-k)} ${X(cx+k)} ${Y(cy-r)} ${X(cx)} ${Y(cy-r)} c ${X(cx-k)} ${Y(cy-r)} ${X(cx-r)} ${Y(cy-k)} ${X(cx-r)} ${Y(cy)} c ${X(cx-r)} ${Y(cy+k)} ${X(cx-k)} ${Y(cy+r)} ${X(cx)} ${Y(cy+r)} c ${X(cx+k)} ${Y(cy+r)} ${X(cx+r)} ${Y(cy+k)} ${X(cx+r)} ${Y(cy)} c S `}
+  o.push(g+'Q')}
+ const innerW=bw*.86,kS=.5*em,aS=.68*em;let tS=1.5*em;
+ const title=pdfEnc(novel.title||tr('Sin título','Untitled'),st),author=pdfEnc(novel.author||tr('un manuscrito','a manuscript'),st);
+ const tws=pdfWords([{t:title,f:'b',u:0}]);
+ let tl=pdfWrap(tws,tS,innerW,0);
+ while(tl.length>5&&tS>.7*em){tS*=.9;tl=pdfWrap(tws,tS,innerW,0)}
+ const al=pdfWrap(pdfWords([{t:author,f:'i',u:0}]),aS,innerW,0).slice(0,2);
+ const blockH=kS*1.2+kS*1.1+tl.length*tS*1.22+.85*em+.14*em+.85*em+al.length*aS*1.3;
+ let y=PH/2+blockH/2;
+ const kk='MARGINALIA',kTc=kS*.34,kw=pdfWid('h',kk)*kS+kTc*(kk.length-1);
+ o.push(pdfT((PW-kw)/2,y-kS*.95,'h',kS,kk,pdfMix(p.fg,p.bg,.72),kTc));y-=kS*1.2+kS*1.1;
+ for(const l of tl){o.push(`q ${pdfRg(p.fg,'rg')} ${pdfLineOps(l,(PW-l.w)/2,y-((tS*1.22-tS)/2+tS*.8),tS,0)} Q`);y-=tS*1.22}
+ y-=.85*em;const rw=innerW*.26;o.push(`${pdfRg(p.ac,'rg')} ${pdfN((PW-rw)/2)} ${pdfN(y-.14*em)} ${pdfN(rw)} ${pdfN(.14*em)} re f`);y-=.14*em+.85*em;
+ for(const l of al){o.push(`q ${pdfRg(pdfMix(p.fg,p.bg,.85),'rg')} ${pdfLineOps(l,(PW-l.w)/2,y-aS*.9,aS,0)} Q`);y-=aS*1.3}}
+/* Compone el libro y devuelve {blob,pages,bad}. Todo el texto pasa por pdfEnc/pdfStr (cadenas PDF escapadas): no hay HTML. */
+async function buildPdf(novel,chs,opts,onPage){
+ const FM={a5:{w:148,h:210,mt:18,mr:16,mb:20,ml:16},a4:{w:210,h:297,mt:22,mr:20,mb:24,ml:20}};
+ const f=FM[opts.format]||FM.a5,MM=72/25.4;
+ const PW=f.w*MM,PH=f.h*MM,MT=f.mt*MM,ML=f.ml*MM,MB=f.mb*MM,W=PW-ML-f.mr*MM,H=PH-MT-MB;
+ const fs=opts.pt,lh=fs*1.5,indent=fs*1.6,st={bad:0};
+ const imgs=new Map();
+ const getImg=async(id,maxDim)=>{
+  if(imgs.has(id))return imgs.get(id);
+  let r=null;
+  try{const rec=await idbGet(id);if(rec&&rec.blob){const j=await pdfJpeg(rec.blob,maxDim||2000);r={...j,name:'Im'+(imgs.size+1),pw:rec.w||j.w,ph:rec.h||j.h}}}catch(e){}
+  imgs.set(id,r);return r};
+ const pages=[],entries=[];let page=null,y=0;
+ const newPage=noHead=>{page={o:[],im:new Set(),noHead:!!noHead};pages.push(page);y=0;onPage&&onPage(pages.length)};
+ const base=(top,hh,size)=>PH-MT-(top+(hh-size)/2+size*.8);
+ const centered=(s,fk,size,top,hh,color,tc)=>{const w=pdfWid(fk,s)*size+(tc||0)*(s.length-1);return pdfT(ML+(W-w)/2,base(top,hh,size),fk,size,s,color,tc)};
+ for(let ci=0;ci<chs.length;ci++){
+  const ch=chs[ci];newPage(true);
+  entries.push({title:chTitle(ch,novel.chapters.indexOf(ch)),page:pages.length});
+  const l1=lh*1.15;
+  page.o.push(pdfT(ML,base(y,l1,fs*.72),'h',fs*.72,pdfEnc(`${tr('CAPÍTULO','CHAPTER')} ${ci+1}`,st),'#8a6d3b',fs*.72*.1));y+=l1;
+  const ttl=(ch.title||'').trim();
+  if(ttl)for(const l of pdfWrap(pdfWords([{t:pdfEnc(ttl,st),f:'b',u:0}]),fs*1.75,W,0)){page.o.push(pdfLineOps(l,ML,base(y,lh*1.55,fs*1.75),fs*1.75,0));y+=lh*1.55}
+  y+=lh*1.1;
+  for(const b of splitBlocks(ch.text)){
+   const sole=/^\[\[img:([^\]]+)\]\]$/.exec(b);
+   if(sole){const im=await getImg(sole[1]);
+    if(im){const maxH=H-lh*2;let iw=Math.min(W,im.pw*.75),ih=im.ph*(iw/im.pw);
+     if(ih>maxH){iw*=maxH/ih;ih=maxH}
+     const cap=pdfEnc(novel.captions[sole[1]]||'',st),fh=ih+(cap?lh*1.2:0)+lh*.6;
+     if(y+fh>H)newPage();
+     page.o.push(`q ${pdfN(iw)} 0 0 ${pdfN(ih)} ${pdfN(ML+(W-iw)/2)} ${pdfN(PH-MT-(y+lh*.3+ih))} cm /${im.name} Do Q`);page.im.add(sole[1]);
+     if(cap)page.o.push(centered(cap,'i',fs*.8,y+lh*.6+ih,lh*1.1,'#555555'));
+     y+=fh}
+    continue}
+   if(isScene(b)){if(y+lh*1.8>H)newPage();page.o.push(centered('* * *','r',fs,y,lh*1.8,'#666666',fs*.3));y+=lh*1.8;continue}
+   const words=pdfWords(pdfRuns(b,st));if(!words.length)continue;
+   const lines=pdfWrap(words,fs,W,indent);
+   let idx=0;
+   while(idx<lines.length){
+    const fit=Math.floor((H-y)/lh+1e-6);
+    if(fit<=0){newPage();continue}
+    let take=Math.min(fit,lines.length-idx);
+    if(idx===0&&take===1&&lines.length>1){newPage();continue}
+    if(idx>0&&take===1&&lines.length-idx>1){newPage();continue}
+    if(idx+take<lines.length&&take===lines.length-idx-1&&take>=2)take--;
+    if(take<=0){newPage();continue}
+    for(let j=0;j<take;j++){
+     const Ln=lines[idx+j],first=idx+j===0,last=idx+j===lines.length-1,nsp=Ln.ws.length-1;
+     const avail=W-(first?indent:0);let wsx=0;
+     if(!last&&nsp>=2){const e=(avail-Ln.w)/nsp;if(e>0&&e<fs*.9)wsx=e}
+     page.o.push(pdfLineOps(Ln,ML+(first?indent:0),base(y,lh,fs),fs,wsx));y+=lh}
+    idx+=take;
+    if(idx<lines.length)newPage();
+   }
+  }
+  await new Promise(r=>setTimeout(r,0));
+ }
+ pages.forEach((p,i)=>{
+  if(!p.noHead&&novel.title){const h=pdfEnc(novel.title,st),hw=pdfWid('i',h)*fs*.72;p.o.push(pdfT(PW/2-hw/2,PH-MT*.38-fs*.72*.9,'i',fs*.72,h,'#8b8574'))}
+  if(opts.nums){const s=String(i+1),w=pdfWid('r',s)*fs*.8;p.o.push(pdfT(PW/2-w/2,MB*.36+fs*.8*.22,'r',fs*.8,s,'#6b6555'))}});
+ const tocPages=[];
+ if(opts.toc){
+  const rowH=lh*1.55,per=Math.max(4,Math.floor((H-lh*2.6)/rowH));
+  for(let i=0;i<entries.length;i+=per){
+   const pg={o:[],im:new Set()};let ty=0;
+   if(i===0){pg.o.push(pdfT(ML,base(0,lh*2.4,fs*1.5),'z',fs*1.5,pdfEnc(tr('Índice','Table of Contents'),st)));ty=lh*2.4}else ty=lh*1.2;
+   for(const e of entries.slice(i,i+per)){
+    let t=pdfEnc(e.title,st);const maxw=W*.82;
+    if(pdfWid('r',t)*fs>maxw){while(t.length>1&&pdfWid('r',t+'\x85')*fs>maxw)t=t.slice(0,-1);t=t.trimEnd()+'\x85'}
+    const tw=pdfWid('r',t)*fs,num=String(e.page),nw=pdfWid('r',num)*fs,bl=base(ty,rowH,fs);
+    pg.o.push(pdfT(ML,bl,'r',fs,t));pg.o.push(pdfT(ML+W-nw,bl,'r',fs,num));
+    const x1=ML+tw+6,x2=ML+W-nw-6;
+    if(x2>x1)pg.o.push(`q ${pdfRg('#9a927e','RG')} .9 w 1 J [0 3.2] 0 d ${pdfN(x1)} ${pdfN(bl+fs*.18)} m ${pdfN(x2)} ${pdfN(bl+fs*.18)} l S Q`);
+    ty+=rowH}
+   tocPages.push(pg)}}
+ let cover=null;
+ if(opts.cover){
+  cover={o:[],im:new Set()};const c=novel.cover||{};let done=false;
+  if(c.kind==='image'&&c.imgId){const im=await getImg(c.imgId,2400);
+   if(im){const k=Math.max(PW/im.w,PH/im.h),dw=im.w*k,dh=im.h*k;
+    cover.o.push(`q 0 0 ${pdfN(PW)} ${pdfN(PH)} re W n ${pdfN(dw)} 0 0 ${pdfN(dh)} ${pdfN((PW-dw)/2)} ${pdfN((PH-dh)/2)} cm /${im.name} Do Q`);cover.im.add(c.imgId);done=true}}
+  if(!done)pdfCover(cover.o,novel,c.kind==='image'?'tinta':c.palette,c.kind==='image'?'clasico':(c.pattern||'clasico'),PW,PH,st)}
+ /* ensamblado */
+ const all=[...(cover?[cover]:[]),...tocPages,...pages];
+ const objs=[null,null,null];const add=o=>{objs.push(o);return objs.length};
+ const fontIds={};for(const k in PDF_FONTS)fontIds[k]=add(`<< /Type /Font /Subtype /Type1 /BaseFont /${PDF_FONTS[k][1]} /Encoding /WinAnsiEncoding >>`);
+ const fontRes=Object.keys(PDF_FONTS).map(k=>`/${PDF_FONTS[k][0]} ${fontIds[k]} 0 R`).join(' ');
+ const kids=[];
+ for(const p of all){
+  const xo=[];
+  for(const id of p.im){const im=imgs.get(id);if(!im)continue;
+   if(!im.obj)im.obj=add(await pdfStream(`/Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`,im.bytes,false));
+   xo.push(`/${im.name} ${im.obj} 0 R`)}
+  const cid=add(await pdfStream('',pdfBytes(p.o.join('\n')),true));
+  kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfN(PW)} ${pdfN(PH)}] /Resources << /Font << ${fontRes} >>${xo.length?` /XObject << ${xo.join(' ')} >>`:''} >> /Contents ${cid} 0 R >>`))}
+ const hx=s=>{let h='FEFF';for(let i=0;i<s.length;i++)h+=s.charCodeAt(i).toString(16).padStart(4,'0');return`<${h}>`};
+ const d=new Date(),z=n=>String(n).padStart(2,'0');
+ objs[0]=`<< /Type /Catalog /Pages 2 0 R /Lang (${L()}) >>`;
+ objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+ objs[2]=`<< /Title ${hx(novel.title||'')} /Author ${hx(novel.author||'')} /Producer (Marginalia) /CreationDate (D:${d.getUTCFullYear()}${z(d.getUTCMonth()+1)}${z(d.getUTCDate())}${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}Z) >>`;
+ const chunks=[];let off=0;const offs=[];
+ const emit=b=>{const u=typeof b==='string'?pdfBytes(b):b;chunks.push(u);off+=u.length};
+ emit('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ objs.forEach((o,i)=>{offs[i]=off;emit(`${i+1} 0 obj\n`);emit(o);emit('\nendobj\n')});
+ const xr=off;let x=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+ for(const o of offs)x+=`${String(o).padStart(10,'0')} 00000 n \n`;
+ emit(x+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+ return{blob:new Blob(chunks,{type:'application/pdf'}),pages:all.length,bad:st.bad}}
+function pdfFileName(novel,chs,scope){
+ let n=(novel.title||'').trim()||'Marginalia';
+ if(scope==='chapter'&&chs.length===1)n+=' - '+chTitle(chs[0],novel.chapters.indexOf(chs[0]));
+ return(n.replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'').trim().slice(0,90)||'marginalia')+'.pdf'}
 function exportModal(novel,{fromLib,preset,ids}={}){
  const chapters=novel.chapters;
  const curIdx=cur&&cur.id===novel.id?chapters.findIndex(c=>c.id===curChId):-1;
@@ -2890,162 +3270,24 @@ function exportModal(novel,{fromLib,preset,ids}={}){
   <label class="radio-row"><input type="checkbox" id="exCover" checked>${tr('Página de portada','Cover page')}</label>
   <label class="radio-row"><input type="checkbox" id="exToc" checked>${tr('Índice con números de página','Table of contents with page numbers')}</label>
   <label class="radio-row"><input type="checkbox" id="exNums" checked>${tr('Numeración de páginas','Page numbers')}</label>
-  <div class="hint" style="margin-top:10px">${tr('Se abre una vista de impresión: elige <b>Guardar como PDF</b>, márgenes <b>predeterminados</b>, desactiva <b>encabezados y pies</b> y activa <b>gráficos de fondo</b>. El fondo de hoja no se imprime.','A print view will open: choose <b>Save as PDF</b>, <b>default</b> margins, disable <b>headers and footers</b>, and enable <b>background graphics</b>. The sheet background is not printed.')}</div>`,
+  <div class="hint" style="margin-top:10px">${tr('El PDF se descarga directamente, con texto real: se puede seleccionar, buscar e importar de nuevo en Marginalia. Usa tipografía Times.','The PDF downloads directly with real text: you can select it, search it and import it back into Marginalia. It uses the Times typeface.')}</div>`,
   foot:true});
- m.foot.innerHTML=`<button class="btn" data-x>${tr('Cancelar','Cancel')}</button><button class="btn btn-pri" data-ok>${icon('print')}${tr('Componer páginas','Typeset pages')}</button>`;
+ m.foot.innerHTML=`<button class="btn" data-x>${tr('Cancelar','Cancel')}</button><button class="btn btn-pri" data-ok>${icon('print')}${tr('Descargar PDF','Download PDF')}</button>`;
  m.foot.querySelector('[data-x]').onclick=()=>m.close();
  m.foot.querySelector('[data-ok]').onclick=async()=>{
   const sc=m.body.querySelector('[name=exScope]:checked').value;
   let chs=sc==='book'?chapters:sc==='chapter'?chapters.filter(c=>c.id===m.body.querySelector('#exCh').value):chapters.filter(c=>selIds.includes(c.id));
   if(!chs.length)return toast(tr('No hay capítulos para exportar.','No chapters to export.'),{icon:'warn'});
   const opts={format:m.body.querySelector('#exFmt').value,pt:+m.body.querySelector('#exPt').value,cover:m.body.querySelector('#exCover').checked,toc:m.body.querySelector('#exToc').checked&&chs.length>1,nums:m.body.querySelector('#exNums').checked};
-  let win=null;
-  try{win=window.open('','_blank');if(win)win.opener=null;
-   if(win)win.document.write(`<!doctype html><html lang="${L()}"><head><meta charset="utf-8"><title>${tr('Componiendo…','Typesetting…')}</title></head><body style="font-family:Georgia,serif;background:#f4eee2;color:#22283a;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><div style="font-style:italic;font-size:24px">Marginalia</div><p>${tr('Componiendo páginas del libro…','Typesetting book pages…')}</p></div></body></html>`);
-  }catch(e){}
   m.close();
-  try{const html=await composePDF(novel,chs,opts,p=>busyPill(tr(`Componiendo… página ${p}`,`Typesetting… page ${p}`)));
-   busyPill(null);
-   if(win&&!win.closed){win.document.open();win.document.write(html);win.document.close()}
-   else{const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-    const m2=openModal({title:tr('Vista de impresión lista','Print view ready'),body:`<p style="line-height:1.6;font-size:14px;margin-bottom:14px">${tr('Tu navegador bloqueó la ventana automática. Abre la vista con este botón y usa «Guardar como PDF».','Your browser blocked the popup window. Open the view with this button and use “Save as PDF”.')}</p><a class="btn btn-pri" href="${url}" target="_blank" rel="noopener" style="text-decoration:none">${icon('print')}${tr('Abrir vista de impresión','Open print view')}</a>`,foot:true});
-    m2.foot.innerHTML=`<button class="btn" data-x>${tr('Cerrar','Close')}</button>`;m2.foot.querySelector('[data-x]').onclick=()=>m2.close()}
-  }catch(e){busyPill(null);win&&win.close();toast(tr('No se pudo componer el PDF: ','Could not typeset PDF: ')+e.message,{icon:'warn',dur:6500})}};
+  try{busyPill(tr('Componiendo páginas…','Typesetting pages…'));
+   const r=await buildPdf(novel,chs,opts,p=>busyPill(tr(`Componiendo… página ${p}`,`Typesetting… page ${p}`)));
+   busyPill(null);download(pdfFileName(novel,chs,sc),r.blob);
+   toast(tr(`PDF descargado (${r.pages} páginas).`,`PDF downloaded (${r.pages} pages).`));
+   if(r.bad)toast(tr(`${r.bad} carácter${r.bad!==1?'es':''} sin equivalente en la tipografía del PDF se sustituyó por «?».`,`${r.bad} character${r.bad!==1?'s':''} with no equivalent in the PDF typeface ${r.bad!==1?'were':'was'} replaced with “?”.`),{icon:'warn',dur:6500})
+  }catch(e){busyPill(null);toast(tr('No se pudo crear el PDF: ','Could not create the PDF: ')+e.message,{icon:'warn',dur:6500})}};
 }
 $('#btnExport').onclick=()=>cur&&exportModal(cur,{preset:'book'});
-async function composePDF(novel,chs,opts,onPage){
- const F={a5:{w:148,h:210,mt:18,mr:16,mb:20,ml:16},a4:{w:210,h:297,mt:22,mr:20,mb:24,ml:20}};
- const f=F[opts.format]||F.a5,K=96/25.4;
- const W=(f.w-f.ml-f.mr)*K,H=(f.h-f.mt-f.mb)*K;
- const fs=opts.pt*96/72,lh=Math.round(fs*1.62),indent=fs*1.6;
- try{await Promise.all([document.fonts.load(`${fs}px Literata`),document.fonts.load(`600 ${Math.round(fs*1.75)}px Literata`),document.fonts.load(`italic ${fs}px Literata`),document.fonts.load(`700 ${Math.round(fs*.72)}px Manrope`)])}catch(e){}
- const cx=document.createElement('canvas').getContext('2d');
- const FONT=`${fs}px Literata, Georgia, 'Times New Roman', serif`;
- const HFONT=`600 ${Math.round(fs*1.75)}px Literata, Georgia, serif`;
-  function wrap(text,firstIndent,font){cx.font=font||FONT;const words=text.split(/\s+/).filter(Boolean);
-  const lines=[];let cur='',limit=W-(firstIndent||0);
-  for(const w of words){const trial=cur?cur+' '+w:w;
-   if(cur&&cx.measureText(stripFmt(trial)).width>limit){lines.push({t:cur,w:cx.measureText(stripFmt(cur)).width});cur=w;limit=W}
-   else cur=trial}
-  if(cur)lines.push({t:cur,w:cx.measureText(stripFmt(cur)).width});
-  return lines}
- const pages=[];let page=null,y=0;
- const newPage=noHead=>{page={html:'',noHead:!!noHead};pages.push(page);y=0;onPage&&onPage(pages.length)};
- const line=(html,extra)=>{page.html+=`<div class="ln" style="height:${lh}px;line-height:${lh}px;${extra||''}">${html}</div>`;y+=lh};
- const entries=[];
- for(let ci=0;ci<chs.length;ci++){
-  const ch=chs[ci];newPage(true);
-  entries.push({title:chTitle(ch,novel.chapters.indexOf(ch)),page:pages.length});
-  const label=`${tr('CAPÍTULO','CHAPTER')} ${ci+1}`;
-  page.html+=`<div class="ch-label" style="height:${Math.round(lh*1.15)}px;line-height:${Math.round(lh*1.15)}px">${esc(label)}</div>`;y+=lh*1.15;
-  if(ch.title&&ch.title.trim()){
-   const tl=wrap(ch.title.trim(),0,HFONT);
-   for(const l of tl){page.html+=`<div class="ch-title" style="height:${Math.round(lh*1.55)}px;line-height:${Math.round(lh*1.55)}px">${esc(l.t)}</div>`;y+=lh*1.55}}
-  page.html+=`<div style="height:${Math.round(lh*1.1)}px"></div>`;y+=lh*1.1;
-  for(const b of splitBlocks(ch.text)){
-   const sole=/^\[\[img:([^\]]+)\]\]$/.exec(b);
-   if(sole){const rec=await idbGet(sole[1]).catch(()=>null);
-    if(rec&&rec.blob){const iw=Math.min(W,rec.w||W),ih=(rec.h||300)*(iw/(rec.w||iw));
-     const cap=novel.captions[sole[1]]||'';const fh=Math.min(ih,H-lh*2)+(cap?lh*1.2:0)+lh*.6;
-     if(y+fh>H)newPage();
-     const u=await blobToDataURL(rec.blob);
-     page.html+=`<div style="text-align:center;margin:${Math.round(lh*.3)}px 0"><img src="${u}" style="max-width:100%;max-height:${Math.round(H-lh*2)}px;width:${Math.round(iw)}px"></div>`;
-     if(cap)page.html+=`<div class="pcap" style="height:${Math.round(lh*1.1)}px;line-height:${Math.round(lh*1.1)}px">${esc(cap)}</div>`;
-     y+=fh}
-    continue}
-   if(isScene(b)){if(y+lh*1.8>H)newPage();page.html+=`<div class="pscene" style="height:${Math.round(lh*1.8)}px;line-height:${Math.round(lh*1.8)}px">⁂</div>`;y+=lh*1.8;continue}
-   const lines=wrap(b,indent);
-   let idx=0;
-   while(idx<lines.length){
-    const fit=Math.floor((H-y)/lh);
-    if(fit<=0){newPage();continue}
-    let take=Math.min(fit,lines.length-idx);
-    if(idx===0&&take===1&&lines.length>1){newPage();continue}
-    if(idx>0&&take===1&&lines.length-idx>1){newPage();continue}
-    if(idx+take<lines.length&&take===lines.length-idx-1&&take>=2)take--;
-    if(take<=0){newPage();continue}
-    for(let j=0;j<take;j++){
-     const L=lines[idx+j];const isParaFirst=idx+j===0;const isParaLast=idx+j===lines.length-1;
-     const words=L.t.split(' ').length;
-     const avail=W-(isParaFirst?indent:0);
-     let extra='';
-     if(isParaFirst)extra+=`padding-left:${Math.round(indent)}px;`;
-     if(!isParaLast&&words>2){const ws=(avail-L.w)/(words-1);if(ws>0&&ws<fs*2.2)extra+=`word-spacing:${ws.toFixed(2)}px;`}
-     line(renderFmtHTML(L.t),extra)}
-    idx+=take;
-    if(idx<lines.length)newPage();
-   }
-  }
- }
- const bodyCount=pages.length;
- pages.forEach((p,i)=>{p.folio=opts.nums?String(i+1):'';p.head=p.noHead?'':novel.title||''});
- let tocPages=[];
- if(opts.toc){
-  const rowH=Math.round(lh*1.55);const per=Math.max(4,Math.floor((H-lh*2.6)/rowH));
-  for(let i=0;i<entries.length;i+=per){
-   const chunk=entries.slice(i,i+per);
-   let h=i===0?`<div class="toc-h" style="height:${Math.round(lh*2.4)}px;line-height:${Math.round(lh*2.4)}px">${tr('Índice','Table of Contents')}</div>`:`<div style="height:${Math.round(lh*1.2)}px"></div>`;
-   h+=chunk.map(e=>`<div class="toc-row" style="height:${rowH}px;line-height:${rowH}px"><span class="toc-t">${esc(e.title)}</span><span class="toc-d"></span><span class="toc-p">${e.page}</span></div>`).join('');
-   tocPages.push(h)}
- }
- let coverPage='';
- if(opts.cover){
-  if(novel.cover&&novel.cover.kind==='image'&&novel.cover.imgId){
-   const rec=await idbGet(novel.cover.imgId).catch(()=>null);
-   const u=rec&&rec.blob?await blobToDataURL(rec.blob):null;
-   coverPage=`<div class="page cover-page">${u?`<img src="${u}" style="width:100%;height:100%;object-fit:cover">`:coverHTML({...novel,cover:{kind:'type',palette:'tinta',pattern:'clasico'}},Math.round(f.w*K/15))}</div>`}
-  else coverPage=`<div class="page cover-page">${coverHTML(novel,Math.round(f.w*K/15))}</div>`;
- }
- const pageBox=p=>`<div class="page">${p.head?`<div class="rhead">${esc(p.head)}</div>`:''}${p.html}${p.folio?`<div class="folio">${p.folio}</div>`:''}</div>`;
- const bodyHtml=coverPage+tocPages.map(h=>`<div class="page">${h}</div>`).join('')+pages.map(pageBox).join('');
- const css=`
- @page{size:${f.w}mm ${f.h}mm;margin:0}
- *{box-sizing:border-box;margin:0;padding:0}
- body{background:#454a56;font-family:Literata,Georgia,serif}
- .toolbar{position:fixed;top:0;left:0;right:0;z-index:9;background:#22283a;color:#f4eee2;display:flex;align-items:center;gap:12px;padding:10px 16px;font-family:Manrope,system-ui,sans-serif;flex-wrap:wrap}
- .toolbar b{font-style:italic;font-family:Literata,serif;font-size:17px}
- .toolbar .hint{font-size:11.5px;opacity:.75;flex:1;min-width:200px}
- .toolbar button{background:#2e7d54;color:#fff;border:none;border-radius:9px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
- .toolbar button:disabled{opacity:.5}
- .pages{padding:70px 0 30px}
- .page{position:relative;width:${f.w}mm;height:${f.h}mm;padding:${f.mt}mm ${f.mr}mm ${f.mb}mm ${f.ml}mm;background:#fff;color:#191919;overflow:hidden;margin:0 auto 22px;box-shadow:0 10px 32px rgba(0,0,0,.45)}
- .cover-page{padding:0}
- .cover-page .cover{width:100%;height:100%}
- .ln{white-space:pre;font-size:${fs}px;width:${Math.round(W)}px;text-align:left}
- .ch-label{font-family:Manrope,system-ui,sans-serif;font-weight:700;font-size:${Math.round(fs*.72)}px;letter-spacing:.28em;color:#8a6d3b}
- .ch-title{font-weight:600;font-size:${Math.round(fs*1.75)}px}
- .pscene{text-align:center;color:#666;letter-spacing:.5em;font-size:${fs}px}
- .pcap{text-align:center;font-style:italic;font-size:${Math.round(fs*.8)}px;color:#555}
- .rhead{position:absolute;top:${Math.round(f.mt*K*.38)}px;left:0;right:0;text-align:center;font-style:italic;font-size:${Math.round(fs*.72)}px;color:#8b8574}
- .folio{position:absolute;bottom:${Math.round(f.mb*K*.36)}px;left:0;right:0;text-align:center;font-size:${Math.round(fs*.8)}px;color:#6b6555}
- .toc-h{font-weight:600;font-size:${Math.round(fs*1.5)}px;font-style:italic}
- .toc-row{display:flex;align-items:baseline;font-size:${fs}px;width:${Math.round(W)}px}
- .toc-t{max-width:82%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
- .toc-d{flex:1;border-bottom:1.5px dotted #9a927e;margin:0 7px;transform:translateY(-4px)}
- .toc-p{color:#5a5445}
- .cover{position:relative;background:var(--cbg);color:var(--cfg);font-size:calc(var(--cs,15)*1px);overflow:hidden}
- .cover img{width:100%;height:100%;object-fit:cover;display:block}
- .cover-pat{position:absolute;inset:0}
- .pat-puntos .cover-pat{background-image:radial-gradient(color-mix(in srgb,var(--cfg) 30%,transparent) 1.1px,transparent 1.3px);background-size:11px 11px}
- .pat-loto .cover-pat{background-size:100% 100%}
- .pat-bandas::before,.pat-bandas::after{content:"";position:absolute;left:0;right:0;height:10.5%;background:var(--cfg);z-index:1}
- .pat-bandas::before{top:0;border-bottom:.22em solid var(--cac)}
- .pat-bandas::after{bottom:0;border-top:.22em solid var(--cac)}
- .cover-in{position:absolute;inset:6.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9% 7%;z-index:2}
- .pat-clasico .cover-in{border:1.5px solid var(--cfg);box-shadow:0 0 0 .28em var(--cbg),0 0 0 calc(.28em + 1px) color-mix(in srgb,var(--cfg) 60%,transparent)}
- .cover-kicker{font-family:Manrope,sans-serif;font-weight:700;font-size:.5em;letter-spacing:.34em;opacity:.72;margin-bottom:1.1em}
- .cover-title{font-weight:600;font-size:1.5em;line-height:1.22}
- .cover-rule{width:26%;height:.14em;background:var(--cac);margin:.85em 0}
- .cover-author{font-style:italic;font-size:.68em;opacity:.85}
- @media print{body{background:#fff}.toolbar{display:none}.pages{padding:0}.page{margin:0;box-shadow:none;break-after:page}.page:last-child{break-after:auto}}`;
- const saveLabel=tr('Guardar como PDF','Save as PDF');
- return`<!doctype html><html lang="${L()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(novel.title||'Marginalia')} — PDF</title>
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Manrope:wght@700&display=swap" rel="stylesheet">
-<style>${css}</style></head><body>
-<div class="toolbar"><b>Marginalia</b><button id="pbtn" disabled>${tr('Preparando tipografías…','Preparing fonts…')}</button><span class="hint">${tr(`Guardar como PDF · márgenes predeterminados · sin encabezados ni pies del navegador · gráficos de fondo activados · ${bodyCount} páginas de texto`,`Save as PDF · default margins · no browser headers/footers · background graphics enabled · ${bodyCount} body pages`)}</span></div>
-<div class="pages">${bodyHtml}</div>
-<script>document.fonts.ready.then(function(){var b=document.getElementById('pbtn');b.disabled=false;b.textContent=${JSON.stringify(saveLabel)};});document.getElementById('pbtn').onclick=function(){window.print();};<\/script>
-</body></html>`}
 /* ============ PDF import (extractor rehecho + afinador en vivo) ============ */
 async function loadVerifiedPdfAsset(url,expectedHash){
  const res=await fetch(url,{mode:'cors',cache:'force-cache'});if(!res.ok)throw new Error(tr('No se pudo descargar PDF.js.','Could not download PDF.js.'));
@@ -3366,10 +3608,7 @@ function applyLang(){
  /* tab-companion */
  setBtn('#compControls h3',en?'Companion ':'Compañero ');
  setAttr('#toneBadge','title',en?'Change in Settings':'Cambiar en Ajustes');
- setAttr('#compGuideImg','alt',en?'Lira, notes companion':'Lira, compañera de notas');
- setAttr('#compGuideImg','title',en?'Tap to replay her greeting':'Toca para volver a ver su saludo');
- setTxt('#compControls .comp-guide-txt b',en?'Lira · Margin notes':'Lira · Notas al margen');
- setTxt('#compGuideLine',en?'Pick a passage and I’ll give concrete hints without writing for you.':'Elige un pasaje y te doy pistas concretas sin escribir por ti.');
+ personaSig='';renderPersonaUI();setStage('saludo',COMP[CFG().persona].say.idle());
  const compFields=$$('#compControls .field > label');
  if(compFields.length>=3){compFields[0].textContent=en?'Model':'Modelo';compFields[1].textContent=en?'Work on':'Sobre qué trabajar';compFields[2].textContent=en?'Free question':'Pregunta libre'}
  setTxt('#scopeSeg [data-scope=selection]',en?'Selection':'Selección');
@@ -3511,7 +3750,7 @@ loadDict();
 applyFont();
 applyTheme();
 applyLang();
-setGuidePose('guia_wave');
+setStage('saludo',COMP[CFG().persona].say.idle());
 if($('#proxyFrogImg'))$('#proxyFrogImg').src=SPRITE_ASSETS.rana;
 if($('#helpDuoImg'))$('#helpDuoImg').src=SPRITE_ASSETS.ayuda_duo;
 if($('#proxyGuideLink'))$('#proxyGuideLink').onclick=e=>{if($('#proxyGuideLink').getAttribute('href')==='#'){e.preventDefault();toast(tr('Próximamente: aquí irá el enlace a la Guía de proxys.','Coming soon: the Proxy Guide link will go here.'),{icon:'frog'})}};
@@ -3532,3 +3771,161 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
 </script>
 </body>
 </html>
+<script>
+/* ═══════ MARGINALIA · Compañero sereno + estanque de nenúfares ═══════ */
+(function(){
+'use strict';
+if(window.__MGI_COMPANION__)return;window.__MGI_COMPANION__=true;
+
+/* ── estilos ── */
+var CSS=`
+.mgi-pond{position:fixed;top:0;bottom:0;width:150px;z-index:0;pointer-events:none;overflow:hidden}
+.mgi-pond-l{left:0}.mgi-pond-r{right:0}
+@media(max-width:1279px){.mgi-pond{display:none}}
+.mgi-pad{position:absolute;animation:mgi-bob var(--dur,26s) ease-in-out infinite;animation-delay:var(--del,0s);will-change:transform}
+.mgi-pad svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes mgi-bob{0%,100%{transform:translate(0,0) rotate(var(--rot,0deg))}25%{transform:translate(6px,-10px) rotate(calc(var(--rot,0deg) + 3deg))}50%{transform:translate(-4px,-18px) rotate(calc(var(--rot,0deg) - 2deg))}75%{transform:translate(-8px,-8px) rotate(calc(var(--rot,0deg) + 2deg))}}
+.mgi-ripple{position:absolute;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--verdin,#2e7d54) 40%,transparent);animation:mgi-ripple var(--rdur,9s) ease-out infinite;animation-delay:var(--rdel,0s);opacity:0}
+@keyframes mgi-ripple{0%{transform:scale(.3);opacity:.5}70%{opacity:.12}100%{transform:scale(1.6);opacity:0}}
+.mgi-dragonfly{position:absolute;width:34px;height:34px;color:var(--azul,#2b5fa3);opacity:.5;animation:mgi-fly 34s linear infinite}
+@keyframes mgi-fly{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(30px,-60px) rotate(12deg)}40%{transform:translate(-20px,-140px) rotate(-8deg)}60%{transform:translate(24px,-220px) rotate(10deg)}80%{transform:translate(-14px,-300px) rotate(-6deg)}100%{transform:translate(0,-380px) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.mgi-pad,.mgi-ripple,.mgi-dragonfly{animation:none}}
+
+/* ── compañero sereno ── */
+#tab-companion.mgi-serene{--mgi-card:var(--surface,#fbf7ee);--mgi-line:color-mix(in srgb,var(--line,#d9cdb6) 55%,transparent)}
+#tab-companion.mgi-serene .comp-wrap{max-width:880px;gap:20px}
+@media(min-width:1100px){#tab-companion.mgi-serene .comp-wrap{grid-template-columns:1fr;align-items:stretch}
+#tab-companion.mgi-serene .comp-controls{position:static}}
+#tab-companion.mgi-serene .comp-controls{background:transparent;border:none;box-shadow:none;padding:0;margin:0}
+#tab-companion.mgi-serene .comp-controls>h3{font-family:var(--serif,Georgia,serif);font-style:italic;font-weight:600;font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink,#22283a);justify-content:center;margin-bottom:14px}
+#tab-companion.mgi-serene .comp-controls>h3 svg{color:var(--verdin,#2e7d54)}
+#tab-companion.mgi-serene .mgi-block{background:var(--mgi-card);border:1px solid var(--mgi-line);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(60,45,20,.06)}
+#tab-companion.mgi-serene .field{margin-bottom:0}
+#tab-companion.mgi-serene .field>label{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2,#6a6f7e);text-align:center;margin-bottom:8px}
+#tab-companion.mgi-serene select{border-radius:11px;background:var(--paper,#f4eee2);border-color:var(--mgi-line);max-width:420px;margin:0 auto;display:block}
+#tab-companion.mgi-serene .scope-seg{max-width:420px;margin:0 auto;border-radius:12px;background:var(--paper,#f4eee2);border-color:var(--mgi-line)}
+#tab-companion.mgi-serene .scope-seg button{border-radius:9px}
+#tab-companion.mgi-serene .scope-seg button.on{background:var(--verdin,#2e7d54);color:#fff;box-shadow:none}
+#tab-companion.mgi-serene .act-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:0}
+#tab-companion.mgi-serene .act-btn{border:1px solid var(--mgi-line);border-left:3px solid var(--c,var(--verdin));border-radius:13px;background:var(--paper,#f4eee2);padding:13px 14px;box-shadow:none;transition:transform .14s,box-shadow .14s,border-color .14s}
+#tab-companion.mgi-serene .act-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(60,45,20,.1);border-color:color-mix(in srgb,var(--c,var(--verdin)) 45%,var(--mgi-line))}
+#tab-companion.mgi-serene .act-btn b{font-size:14px}
+#tab-companion.mgi-serene .act-btn span{font-size:11.5px;opacity:.85}
+/* pregunta libre centrada, como foco */
+#tab-companion.mgi-serene .mgi-question{display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--verdin,#2e7d54) 7%,var(--mgi-card)),var(--mgi-card));border-color:color-mix(in srgb,var(--verdin,#2e7d54) 26%,var(--mgi-line))}
+#tab-companion.mgi-serene .mgi-question textarea{max-width:560px;width:100%;margin:0 auto;text-align:center;font-family:var(--serif,Georgia,serif);font-size:16px;line-height:1.6;background:var(--paper,#f4eee2);border-radius:13px;border-color:var(--mgi-line);min-height:84px}
+#tab-companion.mgi-serene .mgi-question textarea::placeholder{font-style:italic;opacity:.7}
+#tab-companion.mgi-serene #btnAsk{max-width:300px;width:100%;margin:12px auto 0;justify-content:center;border-radius:12px;padding:11px 18px;font-size:14.5px}
+#tab-companion.mgi-serene .est-line{justify-content:center;margin-top:12px}
+#tab-companion.mgi-serene #scopeInfo{text-align:center;max-width:560px;margin:8px auto 0}
+#tab-companion.mgi-serene #compStatus{border-radius:12px;max-width:560px;margin:12px auto 0}
+#tab-companion.mgi-serene .notes-head{justify-content:center;margin-top:6px}
+#tab-companion.mgi-serene .notes-head h2{font-size:20px}
+#tab-companion.mgi-serene .note{border-radius:14px;border-left:3px solid var(--rubro,#b8352c);box-shadow:0 2px 10px rgba(60,45,20,.06)}
+#tab-companion.mgi-serene .empty-notes{border-radius:16px}
+`;
+function injectStyle(){if(document.getElementById('mgi-serene-style'))return;var s=document.createElement('style');s.id='mgi-serene-style';s.textContent=CSS;document.head.appendChild(s);}
+
+/* ── localizar y marcar el compañero ── */
+function txt(el){return (el.textContent||'').replace(/\s+/g,' ').trim();}
+function findCompanion(){
+ var byId=document.getElementById('tab-companion');if(byId)return byId;
+ var all=document.querySelectorAll('section,div');
+ for(var i=0;i<all.length;i++){var t=txt(all[i]);
+  if(t.indexOf('Sobre qué trabajar')>-1&&t.indexOf('Mejorar el pasaje')>-1&&t.indexOf('Pregunta libre')>-1)return all[i];}
+ return null;
+}
+function blockOf(el){ /* sube hasta el hijo directo del contenedor de controles */
+ var controls=el.closest('.comp-controls')||el.parentElement;
+ var n=el;while(n&&n.parentElement&&n.parentElement!==controls)n=n.parentElement;
+ return n&&n.parentElement===controls?n:null;
+}
+function tagCompanion(){
+ var sec=findCompanion();if(!sec)return;
+ sec.classList.add('mgi-serene');
+ var controls=sec.querySelector('.comp-controls')||sec;
+ /* modelo */
+ var modelSel=controls.querySelector('#cModel')||controls.querySelector('select');
+ if(modelSel){var mb=blockOf(modelSel);if(mb)mb.classList.add('mgi-block','mgi-model');}
+ /* alcance */
+ var scope=controls.querySelector('#scopeSeg')||controls.querySelector('.scope-seg');
+ if(scope){var sb=blockOf(scope);if(sb)sb.classList.add('mgi-block','mgi-scope');}
+ /* acciones */
+ var grid=controls.querySelector('.act-grid');
+ if(grid){grid.classList.add('mgi-block','mgi-actions');}
+ /* pregunta libre + botón: buscar textarea que no sea el editor */
+ var tas=controls.querySelectorAll('textarea'),q=null;
+ for(var i=0;i<tas.length;i++){if(tas[i].id!=='editor'){q=tas[i];break;}}
+ if(q){var qb=blockOf(q);if(qb)qb.classList.add('mgi-block','mgi-question');}
+ var ask=controls.querySelector('#btnAsk');
+ if(ask){ /* si el botón está fuera del bloque de la pregunta, lo suma visualmente */
+  var ab=blockOf(ask);
+  if(ab&&q&&ab!==blockOf(q)){ab.classList.add('mgi-block','mgi-askwrap');}
+ }
+ /* estado y estimación ya se centran por CSS */
+}
+
+/* ── estanque de nenúfares ── */
+var PAD_SVG='<svg viewBox="0 0 100 100"><defs><radialGradient id="mgiPadG" cx="42%" cy="38%" r="70%"><stop offset="0%" stop-color="color-mix(in srgb,var(--verdin,#2e7d54) 78%,#fff)"/><stop offset="100%" stop-color="var(--verdin,#2e7d54)"/></radialGradient></defs><path d="M50 50 L96 34 A48 48 0 1 0 96 66 Z" fill="url(#mgiPadG)" opacity=".82"/><path d="M50 50 L96 34 M50 50 L96 66" stroke="color-mix(in srgb,var(--verdin,#2e7d54) 60%,#000)" stroke-width="1.4" opacity=".5"/><g stroke="color-mix(in srgb,var(--verdin,#2e7d54) 55%,#fff)" stroke-width="1" opacity=".4"><path d="M50 50 L20 26"/><path d="M50 50 L14 50"/><path d="M50 50 L22 76"/><path d="M50 50 L40 92"/></g></svg>';
+var FLOWER_SVG='<svg viewBox="0 0 100 100"><g transform="translate(50 50)"><g fill="color-mix(in srgb,var(--loto,#b13d7a) 72%,#fff)" opacity=".9"><ellipse rx="9" ry="22" transform="rotate(0)"/><ellipse rx="9" ry="22" transform="rotate(45)"/><ellipse rx="9" ry="22" transform="rotate(90)"/><ellipse rx="9" ry="22" transform="rotate(135)"/></g><g fill="var(--loto,#b13d7a)" opacity=".92"><ellipse rx="7" ry="16" transform="rotate(22)"/><ellipse rx="7" ry="16" transform="rotate(67)"/><ellipse rx="7" ry="16" transform="rotate(112)"/><ellipse rx="7" ry="16" transform="rotate(157)"/></g><circle r="7" fill="var(--oro,#c9a24b)"/></g></svg>';
+var DRAGON_SVG='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 8v24"/><ellipse cx="12" cy="14" rx="8" ry="3.4" fill="currentColor" opacity=".28"/><ellipse cx="28" cy="14" rx="8" ry="3.4" fill="currentColor" opacity=".28"/><ellipse cx="12" cy="20" rx="6.5" ry="2.8" fill="currentColor" opacity=".22"/><ellipse cx="28" cy="20" rx="6.5" ry="2.8" fill="currentColor" opacity=".22"/><circle cx="20" cy="8" r="2.6" fill="currentColor"/></svg>';
+function rnd(a,b){return a+Math.random()*(b-a);}
+function buildPond(side){
+ var pond=document.createElement('div');
+ pond.className='mgi-pond mgi-pond-'+side;
+ pond.setAttribute('aria-hidden','true');
+ pond.setAttribute('data-i18n-skip','1');
+ var H=window.innerHeight||900;
+ var pads=6;
+ for(var i=0;i<pads;i++){
+  var p=document.createElement('div');p.className='mgi-pad';
+  var size=rnd(54,104);
+  p.style.width=size+'px';
+  p.style.left=rnd(-10,80)+'px';
+  p.style.top=(i*(H/pads)+rnd(-30,30))+'px';
+  p.style.setProperty('--dur',rnd(20,38).toFixed(1)+'s');
+  p.style.setProperty('--del',(-rnd(0,20)).toFixed(1)+'s');
+  p.style.setProperty('--rot',rnd(-14,14).toFixed(1)+'deg');
+  p.style.opacity=rnd(.5,.85).toFixed(2);
+  p.innerHTML=PAD_SVG;
+  if(i%3===1){var f=document.createElement('div');f.style.cssText='position:absolute;left:22%;top:-14%;width:52%;';f.innerHTML=FLOWER_SVG;p.appendChild(f);}
+  pond.appendChild(p);
+  var r=document.createElement('div');r.className='mgi-ripple';
+  var rs=size*rnd(1.1,1.5);
+  r.style.width=rs+'px';r.style.height=rs*.4+'px';
+  r.style.left=(parseFloat(p.style.left)+size*.2)+'px';
+  r.style.top=(parseFloat(p.style.top)+size*.5)+'px';
+  r.style.setProperty('--rdur',rnd(7,13).toFixed(1)+'s');
+  r.style.setProperty('--rdel',(-rnd(0,8)).toFixed(1)+'s');
+  pond.appendChild(r);
+ }
+ var d=document.createElement('div');d.className='mgi-dragonfly';
+ d.style.left=rnd(20,80)+'px';d.style.top=(H+rnd(0,120))+'px';
+ d.innerHTML=DRAGON_SVG;pond.appendChild(d);
+ document.body.appendChild(pond);
+}
+function buildPonds(){
+ if(document.querySelector('.mgi-pond'))return;
+ buildPond('l');buildPond('r');
+}
+
+/* ── arranque + re-aplicado ── */
+var applying=false;
+function run(){
+ if(applying)return;applying=true;
+ try{injectStyle();tagCompanion();buildPonds();}catch(e){}
+ applying=false;
+}
+var mo=new MutationObserver(function(){
+ if(applying)return;
+ clearTimeout(mo._t);
+ mo._t=setTimeout(run,120);
+});
+function boot(){
+ if(!document.body){setTimeout(boot,60);return;}
+ run();
+ mo.observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
