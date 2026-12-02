@@ -206,7 +206,6 @@ body.in-app #dock{display:flex}
   #chSidebar{position:sticky;top:calc(var(--topbar) + 14px);max-height:calc(100dvh - var(--topbar) - 100px);border:1px solid var(--line);border-radius:var(--r);margin:14px 0 0 14px;box-shadow:var(--shadow2)}
 }
 @media(max-width:979px){
-  #viewApp{z-index:auto} /* si no, #viewApp crea un stacking context y el scrim (z45) tapa el panel (z46) */
   #chSidebar{position:fixed;z-index:46;top:var(--topbar);bottom:0;left:0;width:min(330px,88vw);transform:translateX(-102%);transition:transform .22s;box-shadow:var(--shadow)}
   #chSidebar.open{transform:none}
 }
@@ -282,6 +281,8 @@ body.in-app #dock{display:flex}
 .fmt-btn{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;font-size:13.5px;color:var(--ink2);border:1px solid transparent;transition:background .12s,color .12s,border-color .12s}
 .fmt-btn:hover{background:var(--surface2);color:var(--ink);border-color:var(--line)}
 .fmt-btn:active{transform:scale(.96)}
+.fmt-btn[aria-pressed=true]{background:var(--surface2);color:var(--ink);border-color:var(--line2)}
+.fmt-all{font-size:12px;font-weight:700}
 #formatBar .fmt-hint{margin-left:auto;font-size:11px;color:var(--ink2);display:none}
 @media(min-width:740px){#formatBar .fmt-hint{display:inline}}
 /* ---------- buscador en capítulo ---------- */
@@ -318,9 +319,9 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 #sheetBg .sb-img{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 #sheetBg .sb-veil{position:absolute;inset:0}
 #sheetBg .sb-pat{position:absolute;inset:0}
-#editor{position:relative;z-index:1;width:100%;height:100%;border:none;border-radius:0;background:transparent;font-family:var(--editor-font);font-size:17.5px;line-height:31px;padding:18px 22px 40vh;caret-color:var(--sheet-accent);color:var(--sheet-text);resize:none;outline:none!important}
+#editor{text-align:var(--editor-align,left);position:relative;z-index:1;width:100%;height:100%;border:none;border-radius:0;background:transparent;font-family:var(--editor-font);font-size:17.5px;line-height:31px;padding:18px 22px 40vh;caret-color:var(--sheet-accent);color:var(--sheet-text);resize:none;outline:none!important}
 #editor::placeholder{color:color-mix(in srgb,var(--sheet-text) 45%,transparent)}
-#reviewView,#readView{position:relative;z-index:1;display:none;height:100%;overflow-y:auto;font-family:var(--editor-font);font-size:17.5px;line-height:1.78;padding:20px 24px 40vh;color:var(--sheet-text)}
+#reviewView,#readView{text-align:var(--editor-align,left);position:relative;z-index:1;display:none;height:100%;overflow-y:auto;font-family:var(--editor-font);font-size:17.5px;line-height:1.78;padding:20px 24px 40vh;color:var(--sheet-text)}
 #reviewView{padding:0;overflow:hidden}
 .rev-layout{display:grid;grid-template-columns:1fr;height:100%}
 @media(min-width:900px){.rev-layout{grid-template-columns:minmax(0,1fr) clamp(325px,32vw,400px)}}
@@ -732,25 +733,53 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .be-hit{fill:none;stroke:transparent;stroke-width:24;pointer-events:stroke;cursor:pointer}
 .belabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;line-height:1.2;padding:3px 9px;border-radius:999px;background:var(--surface);border:1.5px solid var(--kc);color:var(--ink);cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .belabel.sel{background:var(--kc);color:var(--surface)}
+.bt-capitulo{--bc:#2f8a86}.bt-novela{--bc:#9a5b3d}
 .bt-personaje{--bc:var(--verdin)}.bt-antagonista{--bc:var(--rubro)}.bt-escenario{--bc:var(--azul)}.bt-evento{--bc:var(--ambar)}.bt-objeto{--bc:var(--loto)}.bt-nota{--bc:var(--oro)}
-.bnode{position:absolute;width:176px;background:var(--surface);border:1px solid var(--line2);border-top:4px solid var(--bc);border-radius:12px;box-shadow:var(--shadow2);padding:8px 10px 10px;cursor:pointer}
-.bnode.sel{outline:2.5px solid var(--bc);outline-offset:2px}
+/* Tarjeta: imagen cuadrada a la izquierda (altura completa), nombre, meta y nota. Medidas = BOARD_CARD_W/H en JS. */
+.bnode{position:absolute;width:284px;height:120px;display:flex;background:linear-gradient(160deg,var(--surface) 55%,color-mix(in srgb,var(--bc) 9%,var(--surface)));border:1px solid color-mix(in srgb,var(--bc) 30%,var(--line2));border-radius:14px;box-shadow:0 1px 2px rgba(30,24,12,.10),0 8px 18px -8px rgba(30,24,12,.28);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.25,1),box-shadow .2s}
+@media(hover:hover){.bnode:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(30,24,12,.10),0 14px 24px -10px rgba(30,24,12,.34)}}
+.bnode.sel{outline:2.5px solid var(--bc);outline-offset:2px;transform:translateY(-2px)}
 .bnode.linksrc{outline:2.5px dashed var(--verdin);outline-offset:2px}
-.bnode.target{outline:2.5px solid var(--verdin);outline-offset:2px;background:color-mix(in srgb,var(--verdin) 8%,var(--surface))}
-.bn-type{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--bc);margin-bottom:4px}
-.bn-row{display:flex;align-items:center;gap:8px}
-.bn-av{width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;background:var(--surface2);border:2px solid var(--bc);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--bc)}
-.bn-av img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.bn-title{font-weight:700;font-size:14px;line-height:1.25;word-break:break-word;min-width:0}
+.bnode.target{outline:2.5px solid var(--verdin);outline-offset:2px}
+.bnode.drag{transition:none;transform:scale(1.035) rotate(-.7deg);box-shadow:0 20px 32px -12px rgba(30,24,12,.42);z-index:5;cursor:grabbing}
+.bnode.enter{animation:bnIn .3s cubic-bezier(.2,.9,.3,1.15) backwards}
+.bnode.snap{animation:bnSnap .34s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bnIn{from{opacity:0;transform:translateY(10px) scale(.92)}}
+@keyframes bnSnap{0%{transform:translateY(-6px) scale(1.05)}100%{transform:none}}
+.bn-media{flex:none;width:120px;height:100%;position:relative;overflow:hidden;border-radius:13px 0 0 13px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--bc) 72%,#fff),var(--bc) 55%,color-mix(in srgb,var(--bc) 70%,#000))}
+.bn-media::after{content:"";position:absolute;inset:0;box-shadow:inset -1px 0 0 rgba(0,0,0,.12),inset 0 0 16px rgba(0,0,0,.12);pointer-events:none}
+.bn-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.bn-media svg{width:46px;height:46px;opacity:.93;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.bn-ini{font-family:var(--serif);font-weight:700;font-size:52px;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.28)}
+.bn-body{flex:1;min-width:0;padding:10px 12px 8px;display:flex;flex-direction:column;gap:2px}
+.bn-title{font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .bn-title.ghost{color:var(--ink2);font-style:italic;font-weight:600}
-.bn-text{font-size:12px;color:var(--ink2);margin-top:6px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:pre-wrap}
+.bn-meta{font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--bc) 78%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bn-text{font-size:12px;line-height:1.4;color:var(--ink2);margin-top:3px;flex:1;min-height:0;overflow:hidden;word-break:break-word;white-space:pre-wrap;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .bport{position:absolute;right:-10px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:var(--bc);border:3px solid var(--surface);cursor:crosshair;opacity:0;transition:opacity .12s}
 .bnode:hover .bport,.bnode.sel .bport{opacity:1}
+/* Líneas de tiempo. El ancho de cada marca (.bc) = BOARD_MARK_GAP en JS (310). */
+.bruler{position:absolute;--rc:var(--azul);pointer-events:none}
+.bruler-bar{position:absolute;left:0;top:-17px;height:34px;display:flex;border-radius:10px;pointer-events:auto;cursor:grab;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 66%,#000),color-mix(in srgb,var(--rc) 50%,#000));box-shadow:0 1px 2px rgba(30,24,12,.18),0 8px 16px -8px rgba(30,24,12,.4)}
+.bc{position:relative;flex:none;width:310px;height:34px}
+.bc::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:rgba(255,255,255,.5)}
+.bc:first-child::before{display:none}
+.bc-lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 1px rgba(0,0,0,.28)}
+.bc-col{position:absolute;left:0;top:-403px;width:100%;height:840px;pointer-events:none;border-left:1px dashed color-mix(in srgb,var(--rc) 30%,transparent);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--rc) 7%,transparent) 50%,transparent);transition:background-color .18s}
+.bruler.hot .bc-col{background-color:color-mix(in srgb,var(--rc) 12%,transparent)}
+.bruler.sel .bruler-bar{outline:2.5px solid var(--ink);outline-offset:2px}
+.bruler-name{position:absolute;left:6px;top:-46px;font-weight:800;font-size:13px;color:color-mix(in srgb,var(--rc) 80%,var(--ink));white-space:nowrap}
+body.board-full{overflow:hidden}
+body.board-full #topbar,body.board-full #dock{display:none}
+body.board-full #boardWrap{position:fixed;inset:0;z-index:58;height:auto;min-height:0;border:none;border-radius:0}
+body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
+@media(prefers-reduced-motion:reduce){.bnode,.bnode.drag{transition:none}.bnode.enter,.bnode.snap{animation:none}.bnode.sel,.bnode.drag{transform:none}}
 .bctl{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 20px)}
 .bctl .btn{box-shadow:var(--shadow2)}
+@media(max-width:720px){.bctl .bl:not(.keep){display:none}.bctl .btn{padding:8px 10px}.bctl{gap:5px}}
 .bhint{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:6;background:var(--ink);color:var(--paper);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;display:none;max-width:calc(100% - 24px);text-align:center;pointer-events:none}
 .bhint.on{display:block}
-.btool{position:absolute;z-index:7;display:none;gap:4px;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:4px;box-shadow:var(--shadow);transform:translate(-50%,-100%)}
+.btool{position:absolute;z-index:7;display:none;flex-wrap:wrap;justify-content:center;max-width:min(330px,calc(100vw - 24px));gap:4px;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:4px;box-shadow:var(--shadow);transform:translate(-50%,-100%)}
 .btool.on{display:flex}
 .btool.below{transform:translate(-50%,0)}
 .bmenu{position:absolute;z-index:8;display:none;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:var(--shadow);min-width:180px}
@@ -768,6 +797,65 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .bfield{margin-bottom:12px}
 .bfield label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:4px}
 .bfield .hint{margin-top:5px}
+/* ---- nota adhesiva (cinta de papel, cuadrada, esquinas apenas redondeadas) ---- */
+.bm-i.bt-cinta .bm-dot{background:#f2d45c;border-radius:3px}
+.bnode.bt-cinta{--tc:#f2d45c;--bc:color-mix(in srgb,var(--tc) 55%,#000);width:168px;height:168px;display:block;border:0;border-radius:5px;color:#2b2416;transform:rotate(-1.2deg);
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 2px,rgba(0,0,0,.025) 2px 4px),linear-gradient(165deg,color-mix(in srgb,var(--tc) 86%,#fff),var(--tc) 55%,color-mix(in srgb,var(--tc) 86%,#000));
+ box-shadow:0 1px 1px rgba(30,24,12,.18),0 10px 16px -8px rgba(30,24,12,.45)}
+.bnode.bt-cinta::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.34),transparent)}
+.bnode.bt-cinta:hover{transform:rotate(-1.2deg) translateY(-2px)}
+.bnode.bt-cinta.sel{transform:rotate(-1.2deg) translateY(-2px)}
+.bnode.bt-cinta.drag{transform:scale(1.04) rotate(.8deg)}
+.bt-cinta .bn-body{height:100%;padding:16px 14px 12px}
+.bt-cinta .bn-title{font-size:15px;color:#2b2416}
+.bt-cinta .bn-title.ghost{color:rgba(43,36,22,.55)}
+.bt-cinta .bn-text{font-size:13.5px;line-height:1.4;color:#3a3020;margin-top:4px}
+.bt-cinta .bport{background:color-mix(in srgb,var(--tc) 60%,#000)}
+.bsw-row{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%;justify-content:center;padding:2px 2px 4px}
+.bsw{width:28px;height:28px;border-radius:6px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);flex:none;cursor:pointer}
+.bsw.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--surface)}
+#boardWrap.bw-in{animation:bwIn .35s ease backwards}
+@keyframes bwIn{from{opacity:0}}
+/* ---- cronología global (lienzo a pantalla completa desde la biblioteca) ---- */
+#tlOverlay{position:fixed;inset:0;z-index:57;display:none;flex-direction:column;background:var(--paper)}
+#tlOverlay.on{display:flex}
+.tl-head{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
+.tl-ttl{min-width:0}
+.tl-ttl b{display:block;font-family:var(--serif);font-size:18px;line-height:1.2}
+.tl-ttl span{display:block;font-size:12.5px;color:var(--ink2);line-height:1.35;max-height:2.7em;overflow:hidden}
+@media(max-width:720px){.tl-ttl span{display:none}}
+#tlHost{flex:1;min-height:0;padding:10px 12px 12px;display:flex;flex-direction:column}
+#tlHost #boardWrap{flex:1;height:auto;min-height:0}
+body.tl-open{overflow:hidden}
+/* ---- menú de pizarras: hoja de papel con pestañas, pegada en un corcho ---- */
+.board-shell{position:relative}
+.board-shell.hoja-on #boardWrap,.board-shell.hoja-on .panel-title,.board-shell.hoja-on .panel-sub{display:none}
+#boardHoja{display:none;position:relative;height:calc(100dvh - var(--topbar) - 170px);min-height:440px;margin-top:10px;border-radius:var(--r);overflow:hidden;align-items:center;justify-content:center;padding:18px 12px;
+ background-color:#b98d5b;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .27 0 0 0 0 .15 0 0 0 0 .06 0 0 0 1.1 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(circle at 30% 20%,#c99d68,#a97c4b 70%);
+ box-shadow:inset 0 0 0 5px #7a5636,inset 0 0 36px rgba(40,22,6,.5)}
+.board-shell.hoja-on #boardHoja{display:flex}
+.hj-paper{position:relative;width:min(92%,390px);max-height:100%;display:flex;flex-direction:column;transform:rotate(-1deg);filter:drop-shadow(0 14px 12px rgba(30,16,4,.42));color:#2a2218}
+.hj-paper.drop{animation:hjDrop .55s cubic-bezier(.2,.9,.3,1.08) backwards}
+@keyframes hjDrop{from{transform:translateY(-46px) rotate(3deg);opacity:0}}
+.hj-main{position:relative;padding:30px 22px 16px;background:linear-gradient(180deg,#faf4e5,#f4ecd8);border-radius:3px 3px 0 0;min-height:0;overflow:hidden}
+.hj-tack{position:absolute;top:9px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d8c,#c0302a 55%,#7e1712);box-shadow:0 3px 3px rgba(0,0,0,.4)}
+.hj-title{font-family:var(--serif);font-weight:800;font-size:clamp(34px,10vw,46px);line-height:1;letter-spacing:-.02em;margin-top:6px}
+.hj-novel{font-family:var(--serif);font-style:italic;font-size:17px;margin-top:6px;color:#5a4b33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hj-text{font-size:14px;line-height:1.5;color:#463a28;margin-top:12px}
+.hj-tabs{display:flex}
+.hj-tab{flex:1;min-width:0;position:relative;min-height:150px;padding:20px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#f4ecd8;color:#2a2218;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border:0;border-left:2px dashed #cbbd9a;
+ clip-path:polygon(0 4px,7% 0,14% 4px,21% 0,28% 4px,35% 0,42% 4px,50% 0,57% 4px,64% 0,71% 4px,78% 0,85% 4px,92% 0,100% 4px,100% 100%,0 100%);transition:background .15s}
+.hj-tab:first-child{border-left:0}
+.hj-tab::after{content:"";position:absolute;left:30%;right:30%;top:10px;height:4px;border-radius:2px;background:var(--hc)}
+.hj-k-novela{--hc:#4f8a4a}.hj-k-capitulos{--hc:#2f8a86}.hj-k-cronologia{--hc:#9a5b3d}
+.hj-tab:hover{background:#fffaf0}
+.hj-tab:focus-visible{outline:3px solid var(--hc);outline-offset:-4px}
+.hj-tab.lift{z-index:3;cursor:grabbing;transition:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+.hj-tab svg{flex:none;color:var(--hc)}
+.hj-lab{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:15px;letter-spacing:.03em;flex:1;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.hj-n{min-height:14px;font-size:11.5px;font-weight:700;color:#6b5d44}
+@media(prefers-reduced-motion:reduce){.hj-paper.drop,#boardWrap.bw-in{animation:none}.hj-tab{transition:none}}
 </style>
 </head>
 <body>
@@ -789,6 +877,11 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
 <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-3M7 14h10v7H7v-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M6 11l6 6 6-6M4 21h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 15.5l12-12 5.5 5.5-12 12L3 15.5zM7.5 11l2 2M10.5 8l2 2M13.5 5l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h3M17 5v14M14 16l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V9M6 13l6-6 6 6M4 3h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></symbol>
@@ -843,6 +936,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
       <div class="lib-actions">
         <button class="btn btn-icon" id="btnLibBackupOut" title="Exportar respaldo" aria-label="Exportar respaldo"><svg class="ic"><use href="#i-down"/></svg></button>
         <button class="btn btn-icon" id="btnLibBackupIn" title="Importar respaldo" aria-label="Importar respaldo"><svg class="ic"><use href="#i-up"/></svg></button>
+        <button class="btn" id="btnTimeline"><svg class="ic"><use href="#i-ruler"/></svg>Cronología</button>
         <button class="btn" id="btnImportPdf"><svg class="ic"><use href="#i-file"/></svg>Importar PDF</button>
         <button class="btn btn-accent" id="btnNewNovel"><svg class="ic"><use href="#i-plus"/></svg>Nueva novela</button>
       </div>
@@ -916,6 +1010,12 @@ details.imp-prev summary::-webkit-details-marker{display:none}
         <button class="fmt-btn" data-fmt="bold" title="Negrita (Ctrl+B)" aria-label="Negrita"><b>N</b></button>
         <button class="fmt-btn" data-fmt="italic" title="Cursiva (Ctrl+I)" aria-label="Cursiva"><i style="font-family:var(--serif)">K</i></button>
         <button class="fmt-btn" data-fmt="underline" title="Subrayado (Ctrl+U)" aria-label="Subrayado"><u>S</u></button>
+        <span class="fmt-sep"></span>
+        <button class="fmt-btn fmt-al" data-align="left" title="Alinear a la izquierda" aria-label="Alinear a la izquierda" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+        <button class="fmt-btn fmt-al" data-align="center" title="Centrar" aria-label="Centrar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+        <button class="fmt-btn fmt-al" data-align="right" title="Alinear a la derecha" aria-label="Alinear a la derecha" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+        <button class="fmt-btn fmt-al" data-align="justify" title="Justificar" aria-label="Justificar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+        <button class="fmt-btn fmt-all" id="alignAll" type="button" title="Aplicar la alineación a todos los capítulos" aria-label="Aplicar la alineación a todos los capítulos" aria-pressed="false">Todos</button>
         <span class="fmt-hint">**negrita** · *cursiva* · __subrayado__ (visible en Leer y PDF)</span>
       </div>
       <div id="findBar" role="search" aria-label="Buscar en el capítulo">
@@ -1030,13 +1130,14 @@ details.imp-prev summary::-webkit-details-marker{display:none}
       <div class="panel-title" id="boardTitle">Pizarra</div>
       <div class="panel-sub" id="boardSub"></div>
       <div id="boardWrap" tabindex="-1">
-        <div id="boardWorld"><svg id="boardEdges" aria-hidden="true"></svg><div id="boardNodes"></div><div id="boardLabels"></div></div>
+        <div id="boardWorld"><div id="boardRulers"></div><svg id="boardEdges" aria-hidden="true"></svg><div id="boardNodes"></div><div id="boardLabels"></div></div>
         <div class="bctl" id="boardCtl"></div>
         <div class="bhint" id="boardHint" role="status"></div>
         <div class="btool" id="boardTool"></div>
         <div class="bmenu" id="boardMenu"></div>
         <div class="bempty" id="boardEmpty"></div>
       </div>
+      <div id="boardHoja" aria-label="Menú de pizarras"></div>
     </div>
   </section>
 
@@ -1165,6 +1266,13 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 <div id="ofiWelcome" role="status" aria-live="polite"></div>
 <div id="chatIntroOverlay" role="dialog" aria-modal="true" aria-label="Bienvenida al Compañero"></div>
 <div id="tourOverlay" role="dialog" aria-modal="true" aria-label="Guía de bienvenida"></div>
+<div id="tlOverlay" role="dialog" aria-label="Cronología">
+  <div class="tl-head">
+    <button class="btn btn-sm" id="tlBack" type="button"><svg class="ic"><use href="#i-back"/></svg>Biblioteca</button>
+    <div class="tl-ttl"><b id="tlTitle">Cronología</b><span id="tlSub"></span></div>
+  </div>
+  <div id="tlHost"></div>
+</div>
 <div id="modalRoot"></div>
 <input type="file" id="fileImg" accept="image/*" hidden>
 <input type="file" id="fileCover" accept="image/*" hidden>
@@ -1295,20 +1403,46 @@ async function fileToImageRec(file,maxDim=1200){
  if(!blob||blob.type!=='image/webp'){blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));type='image/jpeg'}
  if(!blob)throw new Error('No se pudo procesar la imagen.');
  return{id:'img_'+uid(),blob,type,w:cv.width,h:cv.height}}
-function allImgIds(){const s=new Set();for(const n of state.novels){if(n.cover&&n.cover.imgId)s.add(n.cover.imgId);for(const ch of ((n.story&&n.story.characters)||[]))if(ch.img)s.add(ch.img);for(const c of n.chapters){for(const m of c.text.matchAll(IMG_RE))s.add(m[1]);if(c.sheet&&c.sheet.imgId)s.add(c.sheet.imgId)}}return s}
+function allImgIds(){const s=new Set();
+ const boardImgs=bd=>{for(const bn of ((bd&&bd.nodes)||[]))if(bn&&bn.img)s.add(bn.img)};
+ for(const n of state.novels){if(n.cover&&n.cover.imgId)s.add(n.cover.imgId);for(const ch of ((n.story&&n.story.characters)||[]))if(ch.img)s.add(ch.img);boardImgs(n.story&&n.story.board);boardImgs(n.story&&n.story.plan);for(const c of n.chapters){for(const m of c.text.matchAll(IMG_RE))s.add(m[1]);if(c.sheet&&c.sheet.imgId)s.add(c.sheet.imgId)}}
+ boardImgs(state.timeline);return s}
 /* ============ state ============ */
 const COMP_EMO={lira:['neutral','feliz','emocionada','pensativa'],clara:['neutral','seria','irritada','furiosa','resignada']};
 const COMP_IDS=Object.keys(COMP_EMO);
 const DEF_SETTINGS={provider:'openrouter',baseUrl:'https://openrouter.ai/api/v1',model:'',models:[],maxChars:60000,tempAuto:true,temp:0.7,maxTokens:1024,threadKeep:3,sumsMode:'all',tone:'avanzado',persona:'lira',claraHard:false,theme:'system',lang:'es',editorFont:'literata',splash:true,tourSeen:false,chatIntroSeen:false,libSort:'recent',review:{win:40,rules:{rep:true,ini:true,sign:true,esp:true,coma:true,seg:true,amp:true,orto:true}}};
-function newChapter(title,text){return{id:'ch_'+uid(),title:title||'',text:text||'',sheet:null,updatedAt:Date.now()}}
+function newChapter(title,text){return{id:'ch_'+uid(),title:title||'',text:text||'',sheet:null,align:'',updatedAt:Date.now()}}
 /* ---------- Pizarra: modelo de datos (lista blanca de tipos; ver MARGINALIA-NO-TOCAR.txt §9) ---------- */
+/* link:true = el nodo puede apuntar a algo existente; ref dice a qué (ficha, capítulo o novela). */
 const BOARD_TYPES={
- personaje:{es:'Personaje',en:'Character',link:true},
- antagonista:{es:'Antagonista',en:'Antagonist',link:true},
+ personaje:{es:'Personaje',en:'Character',link:true,ref:'char'},
+ antagonista:{es:'Antagonista',en:'Antagonist',link:true,ref:'char'},
+ capitulo:{es:'Capítulo',en:'Chapter',link:true,ref:'chapter'},
+ novela:{es:'Novela',en:'Novel',link:true,ref:'novel'},
  escenario:{es:'Escenario',en:'Setting'},
  evento:{es:'Evento',en:'Event'},
  objeto:{es:'Objeto',en:'Object'},
- nota:{es:'Nota',en:'Note'}};
+ nota:{es:'Nota',en:'Note'},
+ cinta:{es:'Nota adhesiva',en:'Sticky note'}};
+/* Hay tres pizarras, fijas: novela (cur.story.board), capítulos (cur.story.plan) y cronología (state.timeline, global).
+   Cada una solo admite nodos con referencia de su propio ámbito; los demás tipos son libres. */
+const BOARD_KINDS=['novela','capitulos','cronologia'];
+const BOARD_KIND_REFS={novela:['char'],capitulos:['char','chapter'],cronologia:['novel']};
+const BOARD_KIND_ADD={
+ novela:['personaje','antagonista','escenario','evento','objeto','nota','cinta'],
+ capitulos:['capitulo','personaje','antagonista','evento','nota','cinta'],
+ cronologia:['novela','evento','nota','cinta']};
+/* Colores de la nota adhesiva (cinta de papel). La clave es lo único que se guarda; el color sale de esta tabla. */
+const BOARD_TAPE_COLORS={
+ amarillo:{es:'Amarillo',en:'Yellow',c:'#f2d45c'},
+ rosa:{es:'Rosa',en:'Pink',c:'#f0a6bf'},
+ verde:{es:'Verde',en:'Green',c:'#a6d98a'},
+ azul:{es:'Azul',en:'Blue',c:'#98c6ec'},
+ naranja:{es:'Naranja',en:'Orange',c:'#f4ae6e'},
+ lila:{es:'Lila',en:'Lilac',c:'#c8b0ea'},
+ blanco:{es:'Crudo',en:'Cream',c:'#efe6d0'}};
+const BOARD_NOTE_SIZE=168;
+const CH_ALIGNS=['left','center','right','justify'];
 const BOARD_LINKS={
  pareja:{es:'Pareja',en:'Partners'},
  familia:{es:'Familia',en:'Family'},
@@ -1318,30 +1452,51 @@ const BOARD_LINKS={
  mentor:{es:'Mentor',en:'Mentor'},
  otro:{es:'Otro',en:'Other'}};
 const BOARD_MAX_NODES=400,BOARD_MAX_EDGES=1200,BOARD_MAX_TITLE=120,BOARD_MAX_TEXT=2000,BOARD_MAX_LABEL=60,BOARD_COORD=20000;
+/* Tarjeta de tamaño fijo y líneas de tiempo. BOARD_CARD_W/H y BOARD_MARK_GAP deben coincidir con el CSS (.bnode, .bc). */
+const BOARD_CARD_W=284,BOARD_CARD_H=120,BOARD_MARK_GAP=310,BOARD_BAR_H=34,BOARD_BAND=420;
+const BOARD_RULER_UNITS={
+ anio:{es:'Años',en:'Years'},
+ mes:{es:'Meses',en:'Months'},
+ dia:{es:'Días',en:'Days'},
+ cap:{es:'Capítulos',en:'Chapters'},
+ decada:{es:'Décadas',en:'Decades'},
+ era:{es:'Eras',en:'Eras'},
+ libre:{es:'Libre (solo números)',en:'Custom (numbers only)'}};
+const BOARD_MAX_RULERS=12,BOARD_MAX_MARKS=100,BOARD_MAX_MLABEL=24,BOARD_MAX_RNAME=40;
 const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-function newBoard(){return{nodes:[],edges:[],view:{x:0,y:0,z:1,set:false}}}
+function newBoard(){return{nodes:[],edges:[],rulers:[],view:{x:0,y:0,z:1,set:false}}}
 /* Todo lo que entra (respaldo, localStorage antiguo) pasa por aquí: tipos y clases solo de la lista blanca,
    ids con isSafeId, números acotados y conexiones solo entre nodos que existen. */
-function normBoard(b){
+function normBoard(b,kind){
  const out=newBoard();if(!b||typeof b!=='object'||Array.isArray(b))return out;
+ const refs=BOARD_KIND_REFS[hasOwn(BOARD_KIND_REFS,kind)?kind:'novela'];
  const num=(v,lo,hi,d)=>{v=Number(v);return Number.isFinite(v)?clamp(v,lo,hi):d};
  const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
- const ids=new Set();
+ const ids=new Set(),rmap=new Map();
+ /* Líneas de tiempo: unit solo de BOARD_RULER_UNITS; marcas y etiquetas acotadas. */
+ for(const r of (Array.isArray(b.rulers)?b.rulers:[]).slice(0,BOARD_MAX_RULERS)){
+  if(!r||typeof r!=='object'||!isSafeId(r.id)||rmap.has(r.id))continue;
+  const count=Math.round(num(r.count,2,BOARD_MAX_MARKS,12)),len=count*BOARD_MARK_GAP;
+  const labels=(Array.isArray(r.labels)?r.labels:[]).slice(0,count).map(l=>str(l,BOARD_MAX_MLABEL));
+  const rr={id:r.id,x:Math.round(num(r.x,-BOARD_COORD,Math.max(-BOARD_COORD,BOARD_COORD-len),0)),y:Math.round(num(r.y,-BOARD_COORD,BOARD_COORD,0)),name:str(r.name,BOARD_MAX_RNAME),unit:hasOwn(BOARD_RULER_UNITS,r.unit)?r.unit:'anio',start:Math.round(num(r.start,-100000,100000,1)),count,labels};
+  rmap.set(r.id,rr);out.rulers.push(rr)}
  for(const n of (Array.isArray(b.nodes)?b.nodes:[]).slice(0,BOARD_MAX_NODES)){
-  if(!n||typeof n!=='object'||!isSafeId(n.id)||ids.has(n.id))continue;ids.add(n.id);
-  const type=hasOwn(BOARD_TYPES,n.type)?n.type:'nota';
-  out.nodes.push({id:n.id,type,x:num(n.x,-BOARD_COORD,BOARD_COORD,0),y:num(n.y,-BOARD_COORD,BOARD_COORD,0),title:str(n.title,BOARD_MAX_TITLE),text:str(n.text,BOARD_MAX_TEXT),charId:BOARD_TYPES[type].link&&isSafeId(n.charId)?n.charId:null})}
+  if(!n||typeof n!=='object'||!isSafeId(n.id)||ids.has(n.id)||rmap.has(n.id))continue;ids.add(n.id);
+  let type=hasOwn(BOARD_TYPES,n.type)?n.type:'nota';const rl=typeof n.ruler==='string'?rmap.get(n.ruler):null;
+  if(BOARD_TYPES[type].ref&&!refs.includes(BOARD_TYPES[type].ref))type='nota'; /* una referencia de otro ámbito se vuelve nota libre */
+  const ref=BOARD_TYPES[type].ref;
+  out.nodes.push({id:n.id,type,x:num(n.x,-BOARD_COORD,BOARD_COORD,0),y:num(n.y,-BOARD_COORD,BOARD_COORD,0),title:str(n.title,BOARD_MAX_TITLE),text:str(n.text,BOARD_MAX_TEXT),charId:ref==='char'&&isSafeId(n.charId)?n.charId:null,refId:(ref==='chapter'||ref==='novel')&&isSafeId(n.refId)?n.refId:null,color:hasOwn(BOARD_TAPE_COLORS,n.color)?n.color:'amarillo',img:isSafeId(n.img)?n.img:null,ruler:rl?rl.id:null,mark:rl?Math.round(num(n.mark,0,rl.count-1,0)):0})}
  const eids=new Set();
  for(const e of (Array.isArray(b.edges)?b.edges:[]).slice(0,BOARD_MAX_EDGES)){
-  if(!e||typeof e!=='object'||!isSafeId(e.id)||eids.has(e.id)||ids.has(e.id))continue;
+  if(!e||typeof e!=='object'||!isSafeId(e.id)||eids.has(e.id)||ids.has(e.id)||rmap.has(e.id))continue;
   if(!ids.has(e.from)||!ids.has(e.to)||e.from===e.to)continue;eids.add(e.id);
   out.edges.push({id:e.id,from:e.from,to:e.to,kind:hasOwn(BOARD_LINKS,e.kind)?e.kind:'otro',label:str(e.label,BOARD_MAX_LABEL)})}
  const v=b.view&&typeof b.view==='object'&&!Array.isArray(b.view)?b.view:{};
  out.view={x:num(v.x,-1e6,1e6,0),y:num(v.y,-1e6,1e6,0),z:num(v.z,.25,2.5,1),set:v.set===true};
  return out}
-function newNovel(title){return{id:'nv_'+uid(),title:title||tr('Nueva novela','New novel'),author:'',createdAt:Date.now(),updatedAt:Date.now(),cover:{kind:'type',palette:'tinta',pattern:'clasico',imgId:null},chapters:[newChapter()],story:{synopsis:'',characters:[],rules:'',tone:'',summaries:{},ignored:[],announced:[],board:newBoard()},notes:[],captions:{}}}
+function newNovel(title){return{id:'nv_'+uid(),title:title||tr('Nueva novela','New novel'),author:'',createdAt:Date.now(),updatedAt:Date.now(),cover:{kind:'type',palette:'tinta',pattern:'clasico',imgId:null},chapters:[newChapter()],story:{synopsis:'',characters:[],rules:'',tone:'',summaries:{},ignored:[],announced:[],board:newBoard(),plan:newBoard()},notes:[],captions:{}}}
 function mergeSettings(s){const o={...DEF_SETTINGS,...(s||{})};o.lang=o.lang==='en'?'en':'es';o.review={...DEF_SETTINGS.review,...((s||{}).review||{})};o.review.rules={...DEF_SETTINGS.review.rules,...(((s||{}).review||{}).rules||{})};o.models=Array.isArray(o.models)?o.models:[];o.persona=COMP_IDS.includes(o.persona)?o.persona:'lira';o.claraHard=o.claraHard===true;return o}
-function normalizeNovel(n){const d=newNovel(n.title);const o={...d,...n};o.cover={...d.cover,...(n.cover||{})};o.story={...d.story,...(n.story||{})};o.story.characters=(o.story.characters||[]).map(c=>({id:isSafeId(c.id)?c.id:uid(),name:c.name||'',desc:c.desc||'',alias:c.alias||'',age:c.age||'',height:c.height||'',role:['protagonista','antagonista','secundario'].includes(c.role)?c.role:'',img:c.img||null,imgW:c.imgW||0,imgH:c.imgH||0,sug:(c.sug&&typeof c.sug==='object')?c.sug:{}}));o.story.board=normBoard(o.story.board);o.story.ignored=Array.isArray(o.story.ignored)?o.story.ignored:[];o.story.announced=Array.isArray(o.story.announced)?o.story.announced:[];o.story.dictOk=Array.isArray(o.story.dictOk)?o.story.dictOk:[];o.story.intentional=Array.isArray(o.story.intentional)?o.story.intentional:[];o.story.summaries=o.story.summaries||{};o.chapters=(n.chapters&&n.chapters.length?n.chapters:[newChapter()]).map(c=>({id:isSafeId(c.id)?c.id:'ch_'+uid(),title:c.title||'',text:c.text||'',sheet:c.sheet||null,updatedAt:c.updatedAt||Date.now()}));o.notes=(n.notes||[]).map(x=>{const pid=COMP_IDS.includes(x.persona)?x.persona:'lira',okE=COMP_EMO[pid];return{id:isSafeId(x.id)?x.id:uid(),chId:isSafeId(x.chId)?x.chId:o.chapters[0].id,action:x.action||'libre',scopeLabel:x.scopeLabel||'',excerpt:x.excerpt||'',response:x.response||'',persona:pid,emo:okE.includes(x.emo)?x.emo:'',hard:x.hard===true,thread:(Array.isArray(x.thread)?x.thread:[]).filter(m=>m&&typeof m==='object').map(m=>({role:m.role==='user'?'user':'ai',text:typeof m.text==='string'?m.text:'',at:m.at||Date.now(),emo:okE.includes(m.emo)?m.emo:''})),at:x.at||Date.now()}});o.captions=n.captions||{};return o}
+function normalizeNovel(n){const d=newNovel(n.title);const o={...d,...n};o.cover={...d.cover,...(n.cover||{})};o.story={...d.story,...(n.story||{})};o.story.characters=(o.story.characters||[]).map(c=>({id:isSafeId(c.id)?c.id:uid(),name:c.name||'',desc:c.desc||'',alias:c.alias||'',age:c.age||'',height:c.height||'',role:['protagonista','antagonista','secundario'].includes(c.role)?c.role:'',img:c.img||null,imgW:c.imgW||0,imgH:c.imgH||0,sug:(c.sug&&typeof c.sug==='object')?c.sug:{}}));o.story.board=normBoard(o.story.board,'novela');o.story.plan=normBoard(o.story.plan,'capitulos');o.story.ignored=Array.isArray(o.story.ignored)?o.story.ignored:[];o.story.announced=Array.isArray(o.story.announced)?o.story.announced:[];o.story.dictOk=Array.isArray(o.story.dictOk)?o.story.dictOk:[];o.story.intentional=Array.isArray(o.story.intentional)?o.story.intentional:[];o.story.summaries=o.story.summaries||{};o.chapters=(n.chapters&&n.chapters.length?n.chapters:[newChapter()]).map(c=>({id:isSafeId(c.id)?c.id:'ch_'+uid(),title:c.title||'',text:c.text||'',sheet:c.sheet||null,align:CH_ALIGNS.includes(c.align)?c.align:'',updatedAt:c.updatedAt||Date.now()}));o.notes=(n.notes||[]).map(x=>{const pid=COMP_IDS.includes(x.persona)?x.persona:'lira',okE=COMP_EMO[pid];return{id:isSafeId(x.id)?x.id:uid(),chId:isSafeId(x.chId)?x.chId:o.chapters[0].id,action:x.action||'libre',scopeLabel:x.scopeLabel||'',excerpt:x.excerpt||'',response:x.response||'',persona:pid,emo:okE.includes(x.emo)?x.emo:'',hard:x.hard===true,thread:(Array.isArray(x.thread)?x.thread:[]).filter(m=>m&&typeof m==='object').map(m=>({role:m.role==='user'?'user':'ai',text:typeof m.text==='string'?m.text:'',at:m.at||Date.now(),emo:okE.includes(m.emo)?m.emo:''})),at:x.at||Date.now()}});o.captions=n.captions||{};return o}
 function migrateOld(old){
  const n=newNovel(old.novelTitle||'Mi novela');
  const chs=old.chapters||old.caps||[];
@@ -1380,11 +1535,12 @@ function seed(){
 let state;
 try{const raw=localStorage.getItem(LS);
  if(raw){const p=JSON.parse(raw);
-  if(p&&Array.isArray(p.novels))state={v:2,novels:p.novels.map(normalizeNovel),settings:mergeSettings(p.settings)};
+  if(p&&Array.isArray(p.novels))state={v:2,novels:p.novels.map(normalizeNovel),settings:mergeSettings(p.settings),timeline:normBoard(p.timeline,'cronologia')};
   else if(p)state=migrateOld(p),state.novels=state.novels.map(normalizeNovel);
   else state=seed();
  }else state=seed();
 }catch(e){state=seed()}
+if(!state.timeline)state.timeline=newBoard();
 const CFG=()=>state.settings;
 let cur=null,curChId=null,tab='write',mode='write',scope='paragraph',sel={s:0,e:0},selMode=false,selSet=new Set(),chQuery='',libQuery='',streamCtl=null,galleryOpen=false,sheetOpen=false;
 const curCh=()=>cur&&cur.chapters.find(c=>c.id===curChId)||cur&&cur.chapters[0];
@@ -1767,7 +1923,7 @@ function moveChapter(id,dir){const i=cur.chapters.findIndex(c=>c.id===id);const 
  const[c]=cur.chapters.splice(i,1);cur.chapters.splice(j,0,c);touch();persist();renderSidebar()}
 function loadChapter(id,skipFlush){if(!skipFlush)persist();curChId=id;sel={s:0,e:0};const c=curCh();if(!c)return;
  $('#editor').value=c.text;$('#chTitle').value=c.title;$('#chTitle').placeholder=tr('Capítulo ','Chapter ')+(cur.chapters.indexOf(c)+1);
- updateCounts();renderMode();renderSidebar();if(galleryOpen)renderGallery();if(sheetOpen)renderStudio();paintSheet()}
+ updateCounts();renderMode();renderSidebar();if(galleryOpen)renderGallery();if(sheetOpen)renderStudio();paintSheet();paintAlign()}
 function updateCounts(){const c=curCh();if(!c)return;$('#wordCount').textContent=`${fmt(wc(c.text))} ${tr('palabras','words')}`;
  const ids=[...new Set([...c.text.matchAll(IMG_RE)].map(m=>m[1]))];$('#galCount').textContent=ids.length?` (${ids.length})`:''}
 $('#chTitle').addEventListener('input',e=>{const c=curCh();if(!c)return;c.title=e.target.value;touch();renderSidebar()});
@@ -1846,7 +2002,19 @@ function applyInlineFormat(kind){
  sel={s:ed.selectionStart,e:ed.selectionEnd};
  ed.dispatchEvent(new Event('input',{bubbles:true}));
 }
-$$('#formatBar .fmt-btn').forEach(b=>b.onclick=()=>applyInlineFormat(b.dataset.fmt));
+$$('#formatBar .fmt-btn[data-fmt]').forEach(b=>b.onclick=()=>applyInlineFormat(b.dataset.fmt));
+/* Alineación de párrafos: el área de escritura es un solo cuadro de texto, así que la alineación es por capítulo
+   (o por todos con «Todos»). Se guarda en c.align; '' = sin fijar (izquierda al escribir, justificado en el PDF). */
+let alignAll=false;
+function paintAlign(){const c=curCh(),a=c&&CH_ALIGNS.includes(c.align)?c.align:'left';
+ $('#editorWrap').style.setProperty('--editor-align',a);
+ $$('#formatBar [data-align]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.align===a)));
+ $('#alignAll').setAttribute('aria-pressed',String(alignAll))}
+function applyAlign(a){if(!cur||!CH_ALIGNS.includes(a))return;
+ const list=alignAll?cur.chapters:[curCh()].filter(Boolean);list.forEach(c=>{c.align=a});touch();persist();paintAlign();
+ if(alignAll)toast(tr('Alineación aplicada a todos los capítulos.','Alignment applied to every chapter.'),{icon:'check'})}
+$$('#formatBar [data-align]').forEach(b=>b.onclick=()=>applyAlign(b.dataset.align));
+$('#alignAll').onclick=()=>{alignAll=!alignAll;paintAlign()};
 $('#fontPick').addEventListener('change',e=>{CFG().editorFont=e.target.value;applyFont();persist()});
 ed.addEventListener('keydown',e=>{
  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
@@ -3091,7 +3259,7 @@ async function backupOut(){
   const ids=[...allImgIds()];const images=[];
   for(const id of ids){const r=await idbGet(id).catch(()=>null);if(!r||!r.blob)continue;
    images.push({id,type:r.type,w:r.w,h:r.h,data:await blobToDataURL(r.blob)})}
-  const obj={app:'marginalia',v:2,exportedAt:new Date().toISOString(),settings:state.settings,novels:state.novels,images};
+  const obj={app:'marginalia',v:2,exportedAt:new Date().toISOString(),settings:state.settings,novels:state.novels,timeline:state.timeline,images};
   const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});
   const d=new Date();const name=`marginalia-${tr('respaldo','backup')}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
   download(name,blob);busyPill(null);
@@ -3100,6 +3268,16 @@ async function backupOut(){
 $('#btnBackupOut').onclick=backupOut;$('#btnLibBackupOut').onclick=backupOut;
 $('#btnBackupIn').onclick=()=>$('#fileBackup').click();$('#btnLibBackupIn').onclick=()=>$('#fileBackup').click();
 const BACKUP_MAX_BYTES=25*1024*1024,BACKUP_MAX_NOVELS=100,BACKUP_MAX_CHAPTERS=2000,BACKUP_MAX_TEXT=5*1024*1024,BACKUP_MAX_IMAGES=500,BACKUP_MAX_IMAGE_BYTES=8*1024*1024;
+/* Valida una pizarra del respaldo (novela, capítulos o cronología): tamaños, ids únicos y que toda imagen exista. */
+function checkBoardBackup(bd,claim,imageIds){
+ if(bd===undefined)return;
+ if(!bd||typeof bd!=='object'||Array.isArray(bd))throw new Error(tr('Pizarra no válida.','Invalid board.'));
+ const bn=bd.nodes===undefined?[]:bd.nodes,be=bd.edges===undefined?[]:bd.edges,br=bd.rulers===undefined?[]:bd.rulers;
+ if(!Array.isArray(bn)||!Array.isArray(be)||bn.length>BOARD_MAX_NODES||be.length>BOARD_MAX_EDGES)throw new Error(tr('La pizarra contiene demasiados elementos.','The board contains too many items.'));
+ for(const x of bn){if(!x||typeof x!=='object')throw new Error(tr('Nodo no válido.','Invalid node.'));claim(x.id,tr('ID de nodo','Node ID'));if(x.img!==undefined&&x.img!==null&&!imageIds.has(x.img))throw new Error(tr('El respaldo referencia una imagen de pizarra ausente.','The backup references a missing board image.'))}
+ for(const x of be){if(!x||typeof x!=='object')throw new Error(tr('Conexión no válida.','Invalid link.'));claim(x.id,tr('ID de conexión','Link ID'))}
+ if(!Array.isArray(br)||br.length>BOARD_MAX_RULERS)throw new Error(tr('Líneas de tiempo no válidas.','Invalid timelines.'));
+ for(const x of br){if(!x||typeof x!=='object')throw new Error(tr('Línea de tiempo no válida.','Invalid timeline.'));claim(x.id,tr('ID de línea de tiempo','Timeline ID'))}}
 async function validateBackup(p){
  if(!p||typeof p!=='object'||Array.isArray(p))throw new Error(tr('Formato de respaldo no válido.','Invalid backup format.'));
  const novels=Array.isArray(p.novels)?p.novels:(Array.isArray(p.chapters)?migrateOld(p).novels:null);
@@ -3119,11 +3297,12 @@ async function validateBackup(p){
  for(const n of novels){if(!n||typeof n!=='object'||!Array.isArray(n.chapters)||!n.chapters.length)throw new Error(tr('Estructura de novela no válida.','Invalid novel structure.'));if(n.story!==undefined&&(!n.story||typeof n.story!=='object'||Array.isArray(n.story)))throw new Error(tr('Historia no válida.','Invalid story object.'));claim(n.id,tr('ID de novela','Novel ID'));chapters+=n.chapters.length;if(chapters>BACKUP_MAX_CHAPTERS)throw new Error(tr('El respaldo contiene demasiados capítulos.','The backup contains too many chapters.'));
   for(const ch of n.chapters){if(!ch||typeof ch!=='object')throw new Error(tr('Capítulo no válido.','Invalid chapter.'));claim(ch.id,tr('ID de capítulo','Chapter ID'));if(typeof ch.text!=='string'||(ch.title!==undefined&&typeof ch.title!=='string'))throw new Error(tr('Capítulo no válido.','Invalid chapter.'));textBytes+=ch.text.length*2;if(textBytes>BACKUP_MAX_TEXT)throw new Error(tr('El texto del respaldo supera el límite permitido.','Backup text exceeds the allowed limit.'));for(const m of ch.text.matchAll(IMG_RE))if(!imageIds.has(m[1]))throw new Error(tr('El respaldo referencia una imagen ausente.','The backup references a missing image.'));if(ch.sheet&&ch.sheet.imgId&&!imageIds.has(ch.sheet.imgId))throw new Error(tr('El respaldo referencia un fondo ausente.','The backup references a missing background.'));}
   const chars=n.story&&Array.isArray(n.story.characters)?n.story.characters:[];if(chars.length>2000)throw new Error(tr('La novela contiene demasiados personajes.','The novel contains too many characters.'));for(const c of chars){if(!c||typeof c!=='object')throw new Error(tr('Personaje no válido.','Invalid character.'));claim(c.id,tr('ID de personaje','Character ID'));for(const k of ['name','desc','alias','age','height'])if(c[k]!==undefined&&typeof c[k]!=='string')throw new Error(tr('Datos de personaje no válidos.','Invalid character data.'));if(c.img&&!imageIds.has(c.img))throw new Error(tr('El respaldo referencia un retrato ausente.','The backup references a missing portrait.'));}
-  {const bd=n.story&&n.story.board;if(bd!==undefined){if(!bd||typeof bd!=='object'||Array.isArray(bd))throw new Error(tr('Pizarra no válida.','Invalid board.'));const bn=bd.nodes===undefined?[]:bd.nodes,be=bd.edges===undefined?[]:bd.edges;if(!Array.isArray(bn)||!Array.isArray(be)||bn.length>BOARD_MAX_NODES||be.length>BOARD_MAX_EDGES)throw new Error(tr('La pizarra contiene demasiados elementos.','The board contains too many items.'));for(const x of bn){if(!x||typeof x!=='object')throw new Error(tr('Nodo no válido.','Invalid node.'));claim(x.id,tr('ID de nodo','Node ID'))}for(const x of be){if(!x||typeof x!=='object')throw new Error(tr('Conexión no válida.','Invalid link.'));claim(x.id,tr('ID de conexión','Link ID'))}}}
+  checkBoardBackup(n.story&&n.story.board,claim,imageIds);checkBoardBackup(n.story&&n.story.plan,claim,imageIds);
   if(n.notes!==undefined&&!Array.isArray(n.notes))throw new Error(tr('Notas no válidas.','Invalid notes.'));if((n.notes||[]).length>5000)throw new Error(tr('La novela contiene demasiadas notas.','The novel contains too many notes.'));for(const note of n.notes||[]){if(!note||typeof note!=='object')throw new Error(tr('Nota no válida.','Invalid note.'));claim(note.id,tr('ID de nota','Note ID'));if(note.chId&&!n.chapters.some(ch=>ch.id===note.chId))throw new Error(tr('Una nota referencia un capítulo ausente.','A note references a missing chapter.'));if(note.thread!==undefined&&!Array.isArray(note.thread))throw new Error(tr('Conversación de nota no válida.','Invalid note thread.'));for(const msg of note.thread||[])if(!msg||typeof msg.text!=='string')throw new Error(tr('Mensaje de nota no válido.','Invalid note message.'));}
   for(const k of ['title','author'])if(n[k]!==undefined&&typeof n[k]!=='string')throw new Error(tr('Metadatos de novela no válidos.','Invalid novel metadata.'));
   if(n.cover&&n.cover.imgId&&!imageIds.has(n.cover.imgId))throw new Error(tr('El respaldo referencia una portada ausente.','The backup references a missing cover.'));
  }
+ checkBoardBackup(p.timeline,claim,imageIds);
  return{novels,decoded,chapters};
 }
 $('#fileBackup').onchange=async e=>{
@@ -3133,7 +3312,7 @@ $('#fileBackup').onchange=async e=>{
   if(f.size>BACKUP_MAX_BYTES)throw new Error(tr('El respaldo supera el límite de 25 MB.','The backup exceeds the 25 MB limit.'));
   const p=JSON.parse(await f.text());const checked=await validateBackup(p);const nCh=checked.chapters;
   const ok=await confirmModal(tr('Importar respaldo','Import backup'),tr(`Reemplazará tu contenido actual por ${checked.novels.length} novela(s), ${nCh} capítulos y ${checked.decoded.length} imágenes. Tu key no se toca.`,`This will replace your current content with ${checked.novels.length} novel(s), ${nCh} chapters, and ${checked.decoded.length} images. Your API key is untouched.`),{danger:true,label:tr('Reemplazar mi contenido','Replace my content')});if(!ok)return;
-  busyPill(tr('Importando…','Importing…'));oldRaw=localStorage.getItem(LS);oldImgs=await idbAll();newState={v:2,novels:checked.novels.map(normalizeNovel),settings:mergeSettings({...p.settings,provider:state.settings.provider,baseUrl:state.settings.baseUrl,model:state.settings.model,models:state.settings.models})};
+  busyPill(tr('Importando…','Importing…'));oldRaw=localStorage.getItem(LS);oldImgs=await idbAll();newState={v:2,novels:checked.novels.map(normalizeNovel),timeline:normBoard(p.timeline,'cronologia'),settings:mergeSettings({...p.settings,provider:state.settings.provider,baseUrl:state.settings.baseUrl,model:state.settings.model,models:state.settings.models})};
   await idbReplace(checked.decoded);state=newState;
   try{localStorage.setItem(LS,JSON.stringify(state))}catch(storageError){state=oldState;await idbReplace(oldImgs);if(oldRaw===null)localStorage.removeItem(LS);else localStorage.setItem(LS,oldRaw);throw storageError}
   urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear();applyTheme();applyLang();busyPill(null);showLibrary();toast(tr('Respaldo importado.','Backup imported.'));
@@ -3288,7 +3467,8 @@ async function buildPdf(novel,chs,opts,onPage){
     continue}
    if(isScene(b)){if(y+lh*1.8>H)newPage();page.o.push(centered('* * *','r',fs,y,lh*1.8,'#666666',fs*.3));y+=lh*1.8;continue}
    const words=pdfWords(pdfRuns(b,st));if(!words.length)continue;
-   const lines=pdfWrap(words,fs,W,indent);
+   const chAl=ch.align||'',ind=(chAl==='center'||chAl==='right')?0:indent;
+   const lines=pdfWrap(words,fs,W,ind);
    let idx=0;
    while(idx<lines.length){
     const fit=Math.floor((H-y)/lh+1e-6);
@@ -3300,9 +3480,11 @@ async function buildPdf(novel,chs,opts,onPage){
     if(take<=0){newPage();continue}
     for(let j=0;j<take;j++){
      const Ln=lines[idx+j],first=idx+j===0,last=idx+j===lines.length-1,nsp=Ln.ws.length-1;
-     const avail=W-(first?indent:0);let wsx=0;
-     if(!last&&nsp>=2){const e=(avail-Ln.w)/nsp;if(e>0&&e<fs*.9)wsx=e}
-     page.o.push(pdfLineOps(Ln,ML+(first?indent:0),base(y,lh,fs),fs,wsx));y+=lh}
+     const avail=W-(first?ind:0);let wsx=0,lx=ML+(first?ind:0);
+     if(chAl===''||chAl==='justify'){if(!last&&nsp>=2){const e=(avail-Ln.w)/nsp;if(e>0&&e<fs*.9)wsx=e}}
+     else if(chAl==='center')lx=ML+(W-Ln.w)/2;
+     else if(chAl==='right')lx=ML+W-Ln.w;
+     page.o.push(pdfLineOps(Ln,lx,base(y,lh,fs),fs,wsx));y+=lh}
     idx+=take;
     if(idx<lines.length)newPage();
    }
@@ -3418,6 +3600,8 @@ function loadPdfJs(){
  })();
  return window.pdfjsLoading}
 $('#btnImportPdf').onclick=()=>$('#filePdf').click();
+$('#btnTimeline').onclick=()=>tlOpen();
+$('#tlBack').onclick=()=>tlClose();
 $('#filePdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;importPdfFlow(f)};
 /* ensambla líneas desde fragmentos crudos; thr = fracción del tamaño de fuente que cuenta como espacio */
 const LIGS={'\ufb00':'ff','\ufb01':'fi','\ufb02':'fl','\ufb03':'ffi','\ufb04':'ffl','\ufb05':'st','\ufb06':'st'};
@@ -3617,6 +3801,7 @@ function applyLang(){
  setAttr('#btnLibBackupIn','title',en?'Import backup':'Importar respaldo');
  setAttr('#btnLibBackupIn','aria-label',en?'Import backup':'Importar respaldo');
  setBtn('#btnImportPdf',en?'Import PDF':'Importar PDF');
+ setBtn('#btnTimeline',en?'Timeline':'Cronología');
  setBtn('#btnNewNovel',en?'New novel':'Nueva novela');
  setAttr('#libSearch','placeholder',en?'Search novel…':'Buscar novela…');
  setAttr('#libSearch','aria-label',en?'Search novel':'Buscar novela');
@@ -3656,6 +3841,9 @@ function applyLang(){
  const fb=$('#formatBar [data-fmt=bold]');if(fb){fb.title=en?'Bold (Ctrl+B)':'Negrita (Ctrl+B)';fb.setAttribute('aria-label',en?'Bold':'Negrita');fb.innerHTML=`<b>${en?'B':'N'}</b>`}
  const fi=$('#formatBar [data-fmt=italic]');if(fi){fi.title=en?'Italic (Ctrl+I)':'Cursiva (Ctrl+I)';fi.setAttribute('aria-label',en?'Italic':'Cursiva');fi.innerHTML=`<i style="font-family:var(--serif)">${en?'I':'K'}</i>`}
  const fu=$('#formatBar [data-fmt=underline]');if(fu){fu.title=en?'Underline (Ctrl+U)':'Subrayado (Ctrl+U)';fu.setAttribute('aria-label',en?'Underline':'Subrayado');fu.innerHTML=`<u>${en?'U':'S'}</u>`}
+ {const AL={left:['Alinear a la izquierda','Align left'],center:['Centrar','Center'],right:['Alinear a la derecha','Align right'],justify:['Justificar','Justify']};
+  $$('#formatBar [data-align]').forEach(b=>{const t=AL[b.dataset.align][en?1:0];b.title=t;b.setAttribute('aria-label',t)});
+  const aa=$('#alignAll');if(aa){const t=en?'Apply the alignment to every chapter':'Aplicar la alineación a todos los capítulos';aa.title=t;aa.setAttribute('aria-label',t);aa.textContent=en?'All':'Todos'}}
  setTxt('#formatBar .fmt-hint',en?'**bold** · *italic* · __underline__ (visible in Read & PDF)':'**negrita** · *cursiva* · __subrayado__ (visible en Leer y PDF)');
  setAttr('#findBar','aria-label',en?'Find in chapter':'Buscar en el capítulo');
  setAttr('#findInput','placeholder',en?'Find word or phrase in chapter…':'Buscar palabra o frase en el capítulo…');
@@ -3862,27 +4050,37 @@ $('#btnDictRm').onclick=async()=>{await idbDel(DICT_ID).catch(()=>{});DICT=null;
 /* Todo texto del usuario entra al DOM con textContent o dataset; los innerHTML de abajo solo llevan
    iconos fijos o valores pasados por esc(). Ver MARGINALIA-NO-TOCAR.txt §9. */
 const SVGNS='http://www.w3.org/2000/svg';
-const B={els:new Map(),ptrs:new Map(),sel:null,link:null,drag:null,pinch:null,lastTap:{t:0,x:0,y:0},raf:0,novel:null,hover:null,spawn:null,bound:false};
-const bw=()=>cur.story.board;
+const B={els:new Map(),rels:new Map(),ptrs:new Map(),sel:null,link:null,drag:null,pinch:null,lastTap:{t:0,x:0,y:0},raf:0,novel:null,hover:null,spawn:null,bound:false,fresh:new Set(),full:false,fs:false,dropRuler:null,
+ kind:'novela',prevKind:'novela',tlOpen:false,hoja:true,lastTape:'amarillo'};
+/* Pizarra activa: novela (cur.story.board), capítulos (cur.story.plan) o cronología (state.timeline, global: no necesita novela abierta). */
+const bw=()=>B.kind==='cronologia'?state.timeline:B.kind==='capitulos'?cur.story.plan:cur.story.board;
+/* ¿Hay una pizarra a la vista? (no el menú de hojas, ni otra pestaña, ni la biblioteca) */
+const bShown=()=>B.kind==='cronologia'?B.tlOpen:(!!cur&&tab==='board'&&!B.hoja);
+const bRulers=()=>bw().rulers||(bw().rulers=[]);
+const bRuler=id=>bRulers().find(r=>r.id===id);
 const bNode=id=>bw().nodes.find(n=>n.id===id);
 const bEdge=id=>bw().edges.find(e=>e.id===id);
-const bChar=id=>id?cur.story.characters.find(c=>c.id===id)||null:null;
+const bChar=id=>id&&cur?cur.story.characters.find(c=>c.id===id)||null:null;
+const bNovel=id=>id?state.novels.find(n=>n.id===id)||null:null;
+const bSize=n=>n.type==='cinta'?{w:BOARD_NOTE_SIZE,h:BOARD_NOTE_SIZE}:{w:BOARD_CARD_W,h:BOARD_CARD_H};
+function bUseKind(k){B.kind=k;B.sel=null;B.link=null;B.drag=null;B.pinch=null;B.ptrs.clear();B.hover=null;B.dropRuler=null;bWrap().classList.remove('linking');bHint('');bCloseMenu()}
 const bView=()=>bw().view;
 const btLabel=k=>tr(BOARD_TYPES[k].es,BOARD_TYPES[k].en);
 const blLabel=k=>tr(BOARD_LINKS[k].es,BOARD_LINKS[k].en);
 const bWrap=()=>$('#boardWrap');
 function bToWorld(cx,cy){const r=bWrap().getBoundingClientRect(),v=bView();return{x:(cx-r.left-v.x)/v.z,y:(cy-r.top-v.y)/v.z}}
-function bRect(n){const el=B.els.get(n.id);return{x:n.x,y:n.y,w:el?el.offsetWidth:176,h:el?el.offsetHeight:70}}
+function bRect(n){const z=bSize(n);return{x:n.x,y:n.y,w:z.w,h:z.h}}
 function bApplyView(){const v=bView(),w=bWrap();
  $('#boardWorld').style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;
  const g=24*v.z;w.style.backgroundSize=g+'px '+g+'px';w.style.backgroundPosition=v.x+'px '+v.y+'px';
  bPlaceTool()}
 function bZoomAt(px,py,f){const v=bView(),nz=clamp(v.z*f,.25,2.5),k=nz/v.z;v.x=px-(px-v.x)*k;v.y=py-(py-v.y)*k;v.z=nz;v.set=true;bApplyView();persistSoon()}
 function bZoomCenter(f){const w=bWrap();bZoomAt(w.clientWidth/2,w.clientHeight/2,f)}
-function bFit(){const b=bw(),w=bWrap(),W=w.clientWidth,H=w.clientHeight,v=b.view;
- if(!b.nodes.length){v.x=W/2-88;v.y=H/2-40;v.z=1;v.set=true;bApplyView();return}
- let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
- for(const n of b.nodes){const r=bRect(n);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}
+function bFit(){const b=bw(),w=bWrap(),W=w.clientWidth,H=w.clientHeight,v=b.view,G=BOARD_MARK_GAP;
+ if(!b.nodes.length&&!bRulers().length){v.x=W/2-BOARD_CARD_W/2;v.y=H/2-BOARD_CARD_H/2;v.z=1;v.set=true;bApplyView();return}
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ext=(x,y,wd,ht)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+wd);y1=Math.max(y1,y+ht)};
+ for(const n of b.nodes){const r=bRect(n);ext(r.x,r.y,r.w,r.h)}
+ for(const r of bRulers()){const ms=b.nodes.filter(n=>n.ruler===r.id).map(n=>n.mark),m0=ms.length?Math.min(...ms):0,m1=ms.length?Math.max(...ms):Math.min(3,r.count-1);ext(r.x+m0*G,r.y-BOARD_BAR_H/2,(m1-m0+1)*G,BOARD_BAR_H)}
  const pad=60,z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2),1.2),.25,2.5);
  v.z=z;v.x=(W-(x1-x0)*z)/2-x0*z;v.y=(H-(y1-y0)*z)/2-y0*z;v.set=true;bApplyView();persistSoon()}
 /* ---- geometría de conexiones: del borde de un nodo al borde del otro, con curva suave ---- */
@@ -3894,6 +4092,7 @@ function bCurve(p1,p2){const dx=p2.x-p1.x,dy=p2.y-p1.y,horiz=Math.abs(dx)>=Math.
  return{p1,p2,mid:{x:(p1.x+3*c1.x+3*c2.x+p2.x)/8,y:(p1.y+3*c1.y+3*c2.y+p2.y)/8},d:`M${f(p1.x)} ${f(p1.y)}C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`}}
 function bGeom(a,c){const ra=bRect(a),rc=bRect(c),ca={x:ra.x+ra.w/2,y:ra.y+ra.h/2},cc={x:rc.x+rc.w/2,y:rc.y+rc.h/2};
  return bCurve(bAnchor(ra,cc.x,cc.y),bAnchor(rc,ca.x,ca.y))}
+function bAge(ch){const m=ch&&/\d+/.exec(ch.age||'');return m?+m[0]:null}
 function bDrawEdges(){
  const svg=$('#boardEdges'),lab=$('#boardLabels');svg.replaceChildren();lab.replaceChildren();
  const mk=(tag,cls)=>{const x=document.createElementNS(SVGNS,tag);x.setAttribute('class',cls);return x};
@@ -3903,60 +4102,138 @@ function bDrawEdges(){
   for(const pt of [g.p1,g.p2]){const dot=mk('circle','be-dot k-'+k);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('r',4.5);svg.appendChild(dot)}
   const h=mk('path','be-hit');h.setAttribute('d',g.d);h.setAttribute('data-eid',e.id);svg.appendChild(h);
   const l=document.createElement('div');l.className='belabel k-'+k+(sel?' sel':'');l.setAttribute('data-eid',e.id);
-  l.textContent=e.label||blLabel(k);l.style.left=g.mid.x+'px';l.style.top=g.mid.y+'px';lab.appendChild(l)}
+  const A=bAge(bChar(a.charId)),C=bAge(bChar(c.charId)),dif=(A!==null&&C!==null)?Math.abs(A-C):null;
+  l.textContent=(e.label||blLabel(k))+(dif!==null?'  Δ'+dif:'');
+  if(dif!==null)l.title=tr('Diferencia de edad: '+dif,'Age difference: '+dif);
+  l.style.left=g.mid.x+'px';l.style.top=g.mid.y+'px';lab.appendChild(l)}
  if(B.link&&B.link.pt){const a=bNode(B.link.from);if(a){const ra=bRect(a),p=B.link.pt,t=mk('path','be be-temp');
   t.setAttribute('d',bCurve(bAnchor(ra,p.x,p.y),p).d);svg.appendChild(t)}}}
-function bDraw(){if(B.raf)return;B.raf=requestAnimationFrame(()=>{B.raf=0;if(!cur)return;bDrawEdges();bPlaceTool()})}
+function bDraw(){if(B.raf)return;B.raf=requestAnimationFrame(()=>{B.raf=0;if(!bShown())return;bDrawEdges();bPlaceTool()})}
 /* ---- nodos ---- */
+/* Iconos de las plantillas (trazos fijos, sin datos del usuario). */
+const BOARD_ICON={
+ escenario:['M3 19l6-9 4 6 3-4 5 7H3z','M16.5 5.5m-1.8 0a1.8 1.8 0 103.6 0a1.8 1.8 0 10-3.6 0'],
+ evento:['M13 3L5 13h6l-1 8 8-11h-6l1-7z'],
+ objeto:['M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z','M12 12l8-4.5M12 12v9M12 12L4 7.5'],
+ nota:['M5 4h10l4 4v12H5V4z','M15 4v4h4M8 12h8M8 16h6'],
+ capitulo:['M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z','M5 17a3 3 0 013-3h11'],
+ novela:['M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2V5z','M8 7h7M8 11h5'],
+ cinta:['M5 5h14v14H5z']};
+function bIcon(t){const svg=document.createElementNS(SVGNS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+ for(const d of (BOARD_ICON[t]||BOARD_ICON.nota)){const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',d);svg.appendChild(p)}return svg}
+/* Qué muestra un nodo: lo propio o, si está vinculado, lo de la ficha, el capítulo o la novela (y se mantiene al día). */
+function bResolve(n){
+ const t=hasOwn(BOARD_TYPES,n.type)?n.type:'nota',ref=BOARD_TYPES[t].ref||null;
+ const r={t,ref,orphan:false,name:(n.title||'').trim(),meta:btLabel(t),text:n.text||'',imgId:n.img||null,ini:'',num:null};
+ if(ref==='char'){const ch=bChar(n.charId);r.orphan=!!n.charId&&!ch;
+  if(ch){r.name=(ch.name||'').trim()||tr('Sin nombre','Unnamed');if(ch.role)r.meta=roleLabel(ch.role);
+   const age=(ch.age||'').trim();if(age)r.meta+=' · '+(/^\d{1,3}$/.test(age)?age+tr(' años',' yrs'):age);
+   r.text=n.text||ch.desc||'';r.imgId=ch.img||r.imgId;r.ini=initial(ch)}}
+ else if(ref==='chapter'){const i=n.refId&&cur?cur.chapters.findIndex(c=>c.id===n.refId):-1;r.orphan=!!n.refId&&i<0;
+  if(i>=0){const c=cur.chapters[i];r.num=i+1;r.name=(c.title||'').trim()||tr('Capítulo ','Chapter ')+(i+1);r.meta=tr('Capítulo ','Chapter ')+(i+1)}}
+ else if(ref==='novel'){const nv=bNovel(n.refId);r.orphan=!!n.refId&&!nv;
+  if(nv){r.name=(nv.title||'').trim()||tr('Sin título','Untitled');r.meta=tr('Novela · ','Novel · ')+nv.chapters.length+tr(' cap.',' ch.');
+   r.text=n.text||(nv.story&&nv.story.synopsis)||'';r.imgId=(nv.cover&&nv.cover.imgId)||r.imgId}
+  else if(!n.refId)r.meta=tr('Novela hipotética','Hypothetical novel')}
+ if(!r.ini&&r.name&&BOARD_TYPES[t].link)r.ini=r.name[0].toUpperCase();
+ return r}
 function bBuildNode(n){
- const t=hasOwn(BOARD_TYPES,n.type)?n.type:'nota',isLink=!!BOARD_TYPES[t].link,ch=isLink?bChar(n.charId):null,orphan=isLink&&!!n.charId&&!ch;
+ const R=bResolve(n),t=R.t;
  const el=document.createElement('div');el.className='bnode bt-'+t;el.setAttribute('data-id',n.id);el.style.left=n.x+'px';el.style.top=n.y+'px';
- const ty=document.createElement('div');ty.className='bn-type';ty.textContent=btLabel(t)+(ch&&ch.role?' · '+roleLabel(ch.role):'');el.appendChild(ty);
- const row=document.createElement('div');row.className='bn-row';
+ if(B.fresh.has(n.id)){el.classList.add('enter');B.fresh.delete(n.id)}
+ const body=document.createElement('div');body.className='bn-body';
  const title=document.createElement('div');title.className='bn-title';
- let name;
- if(ch)name=(ch.name||'').trim()||tr('Sin nombre','Unnamed');
- else if((n.title||'').trim())name=n.title.trim();
- else{name=orphan?tr('Ficha quitada','Sheet removed'):tr('Sin título','Untitled');title.classList.add('ghost')}
- title.textContent=name;
- if(isLink){const av=document.createElement('span');av.className='bn-av';
-  if(ch&&ch.img){const im=document.createElement('img');im.alt='';im.setAttribute('data-img',ch.img);av.appendChild(im)}
-  else av.textContent=((ch?initial(ch):(n.title||'').trim()[0]||'?')+'').toUpperCase();
-  row.appendChild(av)}
- row.appendChild(title);el.appendChild(row);
- const body=ch?(n.text||ch.desc||''):n.text;
- if(body){const tx=document.createElement('div');tx.className='bn-text';tx.textContent=body;el.appendChild(tx)}
+ if(R.name)title.textContent=R.name;
+ else{title.classList.add('ghost');title.textContent=R.orphan?(R.ref==='chapter'?tr('Capítulo quitado','Chapter removed'):R.ref==='novel'?tr('Novela quitada','Novel removed'):tr('Ficha quitada','Sheet removed')):t==='cinta'?tr('Nota','Note'):tr('Sin título','Untitled')}
+ if(t==='cinta'){
+  el.style.setProperty('--tc',BOARD_TAPE_COLORS[hasOwn(BOARD_TAPE_COLORS,n.color)?n.color:'amarillo'].c);
+  if(R.name||!R.text)body.appendChild(title)}
+ else{
+  const media=document.createElement('div');media.className='bn-media';
+  if(R.imgId){const im=document.createElement('img');im.alt='';im.setAttribute('data-img',R.imgId);media.appendChild(im)}
+  else if(R.num!==null){const x=document.createElement('span');x.className='bn-ini';x.textContent=String(R.num);media.appendChild(x)}
+  else if(R.ini){const x=document.createElement('span');x.className='bn-ini';x.textContent=R.ini;media.appendChild(x)}
+  else media.appendChild(bIcon(t));
+  el.appendChild(media);body.appendChild(title);
+  const meta=document.createElement('div');meta.className='bn-meta';meta.textContent=R.meta;body.appendChild(meta)}
+ if(R.text){const tx=document.createElement('div');tx.className='bn-text';tx.textContent=R.text;body.appendChild(tx)}
+ el.appendChild(body);
  const port=document.createElement('span');port.className='bport';el.appendChild(port);
  return el}
+/* Las imágenes de nodos se leen de IndexedDB por id; si falta, se queda la plantilla de color. */
+async function bHydrate(layer){for(const im of layer.querySelectorAll('.bn-media img[data-img]')){const u=await imgURL(im.dataset.img);if(!im.isConnected)continue;if(u)im.src=u;else im.remove()}}
 function bRenderNodes(){const layer=$('#boardNodes');layer.replaceChildren();B.els.clear();
  for(const n of bw().nodes){const el=bBuildNode(n);layer.appendChild(el);B.els.set(n.id,el)}
- hydrateImgs(layer)}
-function bMarkSel(){B.els.forEach((el,id)=>{el.classList.toggle('sel',!!(B.sel&&B.sel.k==='n'&&B.sel.id===id));el.classList.toggle('linksrc',!!(B.link&&B.link.from===id))})}
+ bHydrate(layer)}
+/* ---- líneas de tiempo: regla con marcas; lo que se suelta dentro de su franja queda anclado a la columna ---- */
+function bRulerLabel(r,i){const c=((r.labels&&r.labels[i])||'').trim();if(c)return c;const n=r.start+i;
+ switch(r.unit){
+  case'mes':{const M=tr('Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic','Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',');return M[(((n-1)%12)+12)%12]}
+  case'dia':return tr('Día ','Day ')+n;
+  case'cap':return tr('Cap. ','Ch. ')+n;
+  case'decada':return(r.start+i*10)+'s';
+  case'era':return tr('Era ','Era ')+n;
+  default:return String(n)}}
+const bRulerLen=r=>r.count*BOARD_MARK_GAP;
+const bCellX=(r,m,w)=>r.x+m*BOARD_MARK_GAP+(BOARD_MARK_GAP-(w||BOARD_CARD_W))/2;
+function bClampRuler(r){r.x=Math.round(clamp(r.x,-BOARD_COORD,Math.max(-BOARD_COORD,BOARD_COORD-bRulerLen(r))));r.y=Math.round(clamp(r.y,-BOARD_COORD,BOARD_COORD))}
+function bRenderRulers(){const layer=$('#boardRulers');layer.replaceChildren();B.rels.clear();
+ for(const r of bRulers()){
+  const el=document.createElement('div');el.className='bruler';el.setAttribute('data-rid',r.id);el.style.left=r.x+'px';el.style.top=r.y+'px';
+  const nm=document.createElement('div');nm.className='bruler-name';nm.textContent=(r.name||'').trim()||tr('Línea de tiempo','Timeline');el.appendChild(nm);
+  const bar=document.createElement('div');bar.className='bruler-bar';bar.setAttribute('data-rid',r.id);
+  for(let i=0;i<r.count;i++){const c=document.createElement('div');c.className='bc';const col=document.createElement('i');col.className='bc-col';
+   const lab=document.createElement('span');lab.className='bc-lab';lab.textContent=bRulerLabel(r,i);c.append(col,lab);bar.appendChild(c)}
+  el.appendChild(bar);layer.appendChild(el);B.rels.set(r.id,el)}}
+function bFindRuler(cx,cy){let best=null,bd=1e9;
+ for(const r of bRulers()){if(cx<r.x||cx>r.x+bRulerLen(r)||Math.abs(cy-r.y)>BOARD_BAND)continue;const d=Math.abs(cy-r.y);if(d<bd){bd=d;best=r}}return best}
+function bHotRuler(id){B.rels.forEach((el,k)=>el.classList.toggle('hot',k===id))}
+/* Ancla n a la columna de r que le toca: ajusta x a la marca, lo separa de la barra y evita apilar tarjetas. */
+function bAnchorNode(n,r){
+ const sz=bSize(n),h=sz.h,cx=n.x+sz.w/2,m=clamp(Math.floor((cx-r.x)/BOARD_MARK_GAP),0,r.count-1);
+ n.ruler=r.id;n.mark=m;n.x=Math.round(bCellX(r,m,sz.w));
+ const up=(n.y+h/2)<r.y,half=BOARD_BAR_H/2+14;
+ n.y=up?Math.min(n.y,r.y-half-h):Math.max(n.y,r.y+half);
+ const others=bw().nodes.filter(o=>o!==n&&o.ruler===r.id&&o.mark===m);
+ for(let i=0;i<40&&others.some(o=>Math.abs(o.y-n.y)<h+10);i++)n.y+=up?-(h+10):(h+10);
+ n.y=Math.round(clamp(n.y,-BOARD_COORD,BOARD_COORD))}
+function bUnpin(id){const n=bNode(id);if(!n||!n.ruler)return;n.ruler=null;n.mark=0;touch();persist();bBuildTool();bPlaceTool()}
+function bMarkSel(){B.els.forEach((el,id)=>{el.classList.toggle('sel',!!(B.sel&&B.sel.k==='n'&&B.sel.id===id));el.classList.toggle('linksrc',!!(B.link&&B.link.from===id))});
+ B.rels.forEach((el,id)=>el.classList.toggle('sel',!!(B.sel&&B.sel.k==='r'&&B.sel.id===id)))}
 function bHint(txt){const h=$('#boardHint');h.textContent=txt||'';h.classList.toggle('on',!!txt)}
 /* ---- selección y barra flotante ---- */
 function bSelect(sel){B.sel=sel;bBuildTool();bMarkSel();bDrawEdges();bPlaceTool()}
 function bBuildTool(){
  const t=$('#boardTool');t.replaceChildren();const s=B.sel;
- if(!s||(s.k==='n'?!bNode(s.id):!bEdge(s.id))){t.classList.remove('on');return}
+ if(!s||(s.k==='n'?!bNode(s.id):s.k==='e'?!bEdge(s.id):!bRuler(s.id))){t.classList.remove('on');return}
  const add=(label,ic,fn,danger)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-sm btn-ghost';if(danger)b.style.color='var(--peligro)';
   b.innerHTML=icon(ic,'width:14px;height:14px');b.appendChild(document.createTextNode(label));b.onclick=fn;t.appendChild(b)};
- add(tr('Editar','Edit'),'pen',()=>s.k==='n'?bEditNode(s.id):bEditEdge(s.id));
- if(s.k==='n')add(tr('Conectar','Connect'),'link',()=>bBeginLink(s.id));
- add(tr('Quitar','Remove'),'trash',bDeleteSel,true)}
+ add(tr('Editar','Edit'),'pen',()=>s.k==='n'?bEditNode(s.id):s.k==='e'?bEditEdge(s.id):bEditRuler(s.id));
+ if(s.k==='n'){add(tr('Conectar','Connect'),'link',()=>bBeginLink(s.id));const n=bNode(s.id);if(n&&n.ruler)add(tr('Soltar','Unpin'),'x',()=>bUnpin(s.id))}
+ add(tr('Quitar','Remove'),'trash',bDeleteSel,true);
+ const nd=s.k==='n'?bNode(s.id):null;
+ if(nd&&nd.type==='cinta'){const row=document.createElement('div');row.className='bsw-row';
+  for(const k of Object.keys(BOARD_TAPE_COLORS)){const b=document.createElement('button');b.type='button';b.className='bsw'+(nd.color===k?' on':'');b.style.background=BOARD_TAPE_COLORS[k].c;
+   const nm=tr(BOARD_TAPE_COLORS[k].es,BOARD_TAPE_COLORS[k].en);b.title=nm;b.setAttribute('aria-label',nm);
+   b.onclick=()=>{nd.color=k;B.lastTape=k;touch();persist();bRefresh()};row.appendChild(b)}
+  t.appendChild(row)}}
 function bPlaceTool(){
  const t=$('#boardTool'),s=B.sel,w=bWrap();
- if(!s||!t.childElementCount||(B.drag&&B.drag.moved&&B.drag.mode==='node')){t.classList.remove('on');return}
+ if(!s||!t.childElementCount||(B.drag&&B.drag.moved&&(B.drag.mode==='node'||B.drag.mode==='ruler'))){t.classList.remove('on');return}
  const v=bView();let x,y,below=false;
  if(s.k==='n'){const n=bNode(s.id);if(!n){t.classList.remove('on');return}const r=bRect(n);x=v.x+(r.x+r.w/2)*v.z;y=v.y+r.y*v.z-10;if(y<60){y=v.y+(r.y+r.h)*v.z+10;below=true}}
+ else if(s.k==='r'){const r=bRuler(s.id);if(!r){t.classList.remove('on');return}
+  const wx=clamp((-v.x+w.clientWidth/2)/v.z,r.x+60,r.x+bRulerLen(r)-60);x=v.x+wx*v.z;y=v.y+(r.y-BOARD_BAR_H/2)*v.z-52;if(y<60){y=v.y+(r.y+BOARD_BAR_H/2)*v.z+12;below=true}}
  else{const e=bEdge(s.id),a=e&&bNode(e.from),c=e&&bNode(e.to);if(!a||!c){t.classList.remove('on');return}const g=bGeom(a,c);x=v.x+g.mid.x*v.z;y=v.y+g.mid.y*v.z+20;below=true}
  t.classList.add('on');t.classList.toggle('below',below);
- t.style.left=clamp(x,80,Math.max(80,w.clientWidth-80))+'px';t.style.top=clamp(y,8,Math.max(8,w.clientHeight-50))+'px'}
+ const hw=t.offsetWidth/2+8;t.style.left=clamp(x,hw,Math.max(hw,w.clientWidth-hw))+'px';t.style.top=clamp(y,8,Math.max(8,w.clientHeight-50))+'px'}
 /* ---- menú de tipos (doble clic / doble toque / botón Nodo / tecla N) ---- */
 function bCloseMenu(){$('#boardMenu').classList.remove('on')}
 function bOpenMenu(cx,cy,spawn){
  const w=bWrap(),r=w.getBoundingClientRect(),m=$('#boardMenu');B.spawn=spawn;m.replaceChildren();
  const h=document.createElement('div');h.className='bm-h';h.textContent=tr('Añadir nodo','Add node');m.appendChild(h);
- for(const k of Object.keys(BOARD_TYPES)){const b=document.createElement('button');b.type='button';b.className='bm-i bt-'+k;
+ for(const k of BOARD_KIND_ADD[B.kind]){const b=document.createElement('button');b.type='button';b.className='bm-i bt-'+k;
   const dot=document.createElement('span');dot.className='bm-dot';const s=document.createElement('span');s.textContent=btLabel(k);
   b.append(dot,s);b.onclick=()=>{bCloseMenu();bAddNode(k,B.spawn)};m.appendChild(b)}
  m.classList.add('on');
@@ -3966,38 +4243,127 @@ function bOpenMenuCenter(){const w=bWrap(),r=w.getBoundingClientRect(),c=bToWorl
 function bAddNode(type,pt){
  const b=bw();if(!hasOwn(BOARD_TYPES,type))return;
  if(b.nodes.length>=BOARD_MAX_NODES){toast(tr(`Límite de ${BOARD_MAX_NODES} nodos por pizarra.`,`Limit of ${BOARD_MAX_NODES} nodes per board.`),{icon:'warn'});return}
- const n={id:'bn_'+uid(),type,x:Math.round(clamp(pt.x-88,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(pt.y-30,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:null};
- b.nodes.push(n);touch();persist();bRefresh();bSelect({k:'n',id:n.id});bEditNode(n.id,true)}
-function bAddChars(){
- const b=bw(),have=new Set(b.nodes.filter(n=>n.charId).map(n=>n.charId));
- const todo=cur.story.characters.filter(c=>!have.has(c.id));
- if(!todo.length){toast(tr('Todos los personajes de la hoja ya están en la pizarra.','Every character sheet is already on the board.'),{icon:'check'});return}
+ const sz=bSize({type});
+ const n={id:'bn_'+uid(),type,x:Math.round(clamp(pt.x-sz.w/2,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(pt.y-sz.h/2,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:null,refId:null,color:type==='cinta'?B.lastTape:'amarillo',img:null,ruler:null,mark:0};
+ const r=bFindRuler(n.x+sz.w/2,n.y+sz.h/2);if(r)bAnchorNode(n,r);
+ b.nodes.push(n);B.fresh.add(n.id);touch();persist();bRefresh();bSelect({k:'n',id:n.id});bEditNode(n.id,true)}
+/* Trae a la pizarra lo que ya existe y aún no está: fichas (novela), capítulos (capítulos) o novelas de la biblioteca (cronología). */
+function bBring(){
+ const k=B.kind,b=bw();
+ const src=k==='cronologia'?state.novels:k==='capitulos'?(cur?cur.chapters:[]):(cur?cur.story.characters:[]);
+ const have=new Set(b.nodes.map(n=>k==='novela'?n.charId:k==='capitulos'?(n.type==='capitulo'?n.refId:null):(n.type==='novela'?n.refId:null)).filter(Boolean));
+ const todo=src.filter(x=>!have.has(x.id));
+ if(!todo.length){toast(k==='novela'?tr('Todos los personajes de la hoja ya están en la pizarra.','Every character sheet is already on the board.'):k==='capitulos'?tr('Todos los capítulos ya están en la pizarra.','Every chapter is already on the board.'):tr('Todas las novelas de tu biblioteca ya están en la pizarra.','Every novel in your library is already on the board.'),{icon:'check'});return}
  const room=BOARD_MAX_NODES-b.nodes.length;if(room<=0){toast(tr(`Límite de ${BOARD_MAX_NODES} nodos por pizarra.`,`Limit of ${BOARD_MAX_NODES} nodes per board.`),{icon:'warn'});return}
- const list=todo.slice(0,room),cols=Math.ceil(Math.sqrt(list.length)),gx=216,gy=140;let ox,oy;
+ const list=todo.slice(0,room),cols=k==='novela'?Math.max(1,Math.min(5,Math.ceil(Math.sqrt(list.length)))):Math.min(k==='capitulos'?5:4,list.length),gx=BOARD_CARD_W+70,gy=BOARD_CARD_H+30;let ox,oy;
  if(b.nodes.length){let x0=1e9,y1=-1e9;for(const n of b.nodes){const r=bRect(n);x0=Math.min(x0,r.x);y1=Math.max(y1,r.y+r.h)}ox=x0;oy=y1+60}
- else{const w=bWrap(),r=w.getBoundingClientRect(),c=bToWorld(r.left+r.width/2,r.top+r.height/2);ox=c.x-(cols*gx-40)/2;oy=c.y-(Math.ceil(list.length/cols)*gy-60)/2}
- list.forEach((c,i)=>b.nodes.push({id:'bn_'+uid(),type:c.role==='antagonista'?'antagonista':'personaje',x:Math.round(ox+(i%cols)*gx),y:Math.round(oy+Math.floor(i/cols)*gy),title:'',text:'',charId:c.id}));
+ else if(bRulers().length){const r0=bRulers()[0],rows=Math.ceil(list.length/cols);ox=r0.x+(BOARD_MARK_GAP-BOARD_CARD_W)/2;oy=r0.y-BOARD_BAR_H-60-rows*gy+30} /* sobre la primera línea de tiempo, sin tapar su barra */
+ else{const w=bWrap(),r=w.getBoundingClientRect(),c=bToWorld(r.left+r.width/2,r.top+r.height/2);ox=c.x-(cols*gx-70)/2;oy=c.y-(Math.ceil(list.length/cols)*gy-30)/2}
+ list.forEach((c,i)=>{const id='bn_'+uid();B.fresh.add(id);
+  const node={id,type:k==='novela'?(c.role==='antagonista'?'antagonista':'personaje'):k==='capitulos'?'capitulo':'novela',x:Math.round(clamp(ox+(i%cols)*gx,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(oy+Math.floor(i/cols)*gy,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:k==='novela'?c.id:null,refId:k==='novela'?null:c.id,color:'amarillo',img:null,ruler:null,mark:0};
+  b.nodes.push(node)});
  touch();persist();bRefresh();bFit();
- toast(tr(`${list.length} personaje(s) añadidos a la pizarra.`,`${list.length} character(s) added to the board.`),{icon:'frog'})}
+ toast(k==='novela'?tr(`${list.length} personaje(s) añadidos a la pizarra.`,`${list.length} character(s) added to the board.`):k==='capitulos'?tr(`${list.length} capítulo(s) añadidos, en orden de lectura.`,`${list.length} chapter(s) added, in reading order.`):tr(`${list.length} novela(s) añadidas a la cronología.`,`${list.length} novel(s) added to the timeline.`),{icon:'frog'})}
+const bAddChars=bBring;
+/* Ordena por tipo en columnas (personajes por rol y nombre). Los nodos anclados a una línea no se tocan. Se puede deshacer. */
+function bArrange(){
+ const b=bw(),free=b.nodes.filter(n=>!n.ruler);
+ if(free.length<2){toast(tr('No hay nodos sueltos que ordenar.','There are no loose nodes to arrange.'),{icon:'check'});return}
+ const before=free.map(n=>({n,x:n.x,y:n.y})),order=['personaje','antagonista','capitulo','novela','escenario','evento','objeto','nota','cinta'],rank={protagonista:0,secundario:1,antagonista:2};
+ const nm=n=>{const c=bChar(n.charId);return((c?c.name:n.title)||'').trim().toLowerCase()},rk=n=>{const c=bChar(n.charId);return c&&hasOwn(rank,c.role)?rank[c.role]:3};
+ const ix=n=>{const i=n.type==='capitulo'&&cur?cur.chapters.findIndex(c=>c.id===n.refId):-1;return i<0?1e6:i};
+ let x0=Math.min(...free.map(n=>n.x)),y0=Math.min(...free.map(n=>n.y));
+ for(const r of bRulers())y0=Math.max(y0,r.y+BOARD_BAND+40);
+ const MAXR=8;let cx=x0;
+ for(const t of order){const col=free.filter(n=>n.type===t);if(!col.length)continue;
+  col.sort((a,c)=>rk(a)-rk(c)||ix(a)-ix(c)||nm(a).localeCompare(nm(c),undefined,{numeric:true,sensitivity:'base'}));
+  const gx=bSize(col[0]).w+40,gy=bSize(col[0]).h+24;
+  col.forEach((n,i)=>{n.x=Math.round(clamp(cx+Math.floor(i/MAXR)*gx,-BOARD_COORD,BOARD_COORD));n.y=Math.round(clamp(y0+(i%MAXR)*gy,-BOARD_COORD,BOARD_COORD))});
+  cx+=Math.ceil(col.length/MAXR)*gx}
+ touch();persist();bRefresh();bFit();
+ undoToast(tr('Nodos ordenados por tipo','Nodes arranged by type'),()=>{before.forEach(o=>{o.n.x=o.x;o.n.y=o.y});persist();if(bShown())bRefresh()})}
+function bAddRuler(){
+ if(bRulers().length>=BOARD_MAX_RULERS){toast(tr(`Límite de ${BOARD_MAX_RULERS} líneas de tiempo por pizarra.`,`Limit of ${BOARD_MAX_RULERS} timelines per board.`),{icon:'warn'});return}
+ const w=bWrap(),rc=w.getBoundingClientRect(),c=bToWorld(rc.left+rc.width/2,rc.top+rc.height/2);
+ const r={id:'br_'+uid(),x:c.x-BOARD_MARK_GAP*1.5,y:c.y,name:'',unit:'anio',start:1,count:12,labels:[]};bClampRuler(r);
+ bRulers().push(r);touch();persist();bRefresh();bSelect({k:'r',id:r.id});bEditRuler(r.id,true)}
 /* ---- edición (usa el modal de la app) ---- */
+const BOARD_REF_LABEL={char:['Ficha vinculada','Linked sheet'],chapter:['Capítulo vinculado','Linked chapter'],novel:['Novela de la biblioteca','Library novel']};
+const BOARD_REF_HINT={
+ char:['Si la vinculas, el nodo muestra el nombre, la edad, el rol y la imagen de la ficha y se mantiene al día.','If linked, the node shows the sheet’s name, age, role and image and stays up to date.'],
+ chapter:['Si lo vinculas, el nodo muestra el número y el título del capítulo y se mantiene al día. Abajo anota qué pasa en él.','If linked, the node shows the chapter number and title and stays up to date. Note below what happens in it.'],
+ novel:['Si la vinculas, el nodo muestra la portada y el título de la novela. Sin vincular es una novela hipotética: pon tú el título, la portada y la descripción.','If linked, the node shows the novel’s cover and title. Unlinked it is a hypothetical novel: set the title, cover and description yourself.']};
+function bRefOptions(ref,sel){
+ const o=(v,l)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`;let none,list;
+ if(ref==='char'){none=tr('— Sin vincular —','— Not linked —');list=(cur?cur.story.characters:[]).map(c=>[c.id,(c.name||'').trim()||tr('Sin nombre','Unnamed')])}
+ else if(ref==='chapter'){none=tr('— Sin vincular —','— Not linked —');list=(cur?cur.chapters:[]).map((c,i)=>[c.id,(i+1)+'. '+((c.title||'').trim()||tr('Sin título','Untitled'))])}
+ else{none=tr('— Novela hipotética (aún sin escribir) —','— Hypothetical novel (not written yet) —');list=state.novels.map(x=>[x.id,(x.title||'').trim()||tr('Sin título','Untitled')])}
+ return o('',none)+list.map(([v,l])=>o(v,l)).join('')}
 function bEditNode(id,isNew){
- const n=bNode(id);if(!n)return;let saved=false;const chars=cur.story.characters;
- const typeOpts=Object.keys(BOARD_TYPES).map(k=>`<option value="${k}"${n.type===k?' selected':''}>${esc(btLabel(k))}</option>`).join('');
- const charOpts=`<option value="">${esc(tr('— Sin vincular —','— Not linked —'))}</option>`+chars.map(c=>`<option value="${esc(c.id)}"${n.charId===c.id?' selected':''}>${esc((c.name||'').trim()||tr('Sin nombre','Unnamed'))}</option>`).join('');
- const m=openModal({title:isNew?tr('Nuevo nodo','New node'):tr('Editar nodo','Edit node'),foot:true,onClose:()=>{if(!saved&&isNew)bRemoveNode(id,true)},
+ const n=bNode(id);if(!n)return;let saved=false,newImg; /* newImg: undefined sin cambios, null quitada, string nueva */
+ let color=hasOwn(BOARD_TAPE_COLORS,n.color)?n.color:'amarillo',shownRef=BOARD_TYPES[n.type].ref||null;
+ const types=BOARD_KIND_ADD[B.kind].slice();if(!types.includes(n.type))types.push(n.type);
+ const typeOpts=types.map(k=>`<option value="${k}"${n.type===k?' selected':''}>${esc(btLabel(k))}</option>`).join('');
+ const sw=Object.keys(BOARD_TAPE_COLORS).map(k=>{const nm=tr(BOARD_TAPE_COLORS[k].es,BOARD_TAPE_COLORS[k].en);return`<button type="button" class="bsw" data-c="${k}" style="background:${BOARD_TAPE_COLORS[k].c}" title="${esc(nm)}" aria-label="${esc(nm)}"></button>`}).join('');
+ const m=openModal({title:isNew?tr('Nuevo nodo','New node'):tr('Editar nodo','Edit node'),foot:true,onClose:()=>{if(!saved){if(typeof newImg==='string')idbDel(newImg).catch(()=>{});if(isNew)bRemoveNode(id,true)}},
   body:`<div class="bfield"><label>${esc(tr('Tipo','Type'))}</label><select id="bnType">${typeOpts}</select></div>
-  <div class="bfield" id="bnCharRow"><label>${esc(tr('Ficha vinculada','Linked sheet'))}</label><select id="bnChar">${charOpts}</select><div class="hint">${esc(tr('Si la vinculas, el nodo muestra el nombre, la imagen y el rol de la ficha y se mantiene al día.','If linked, the node shows the sheet’s name, image and role and stays up to date.'))}</div></div>
+  <div class="bfield" id="bnRefRow"><label id="bnRefLab"></label><select id="bnRef">${shownRef?bRefOptions(shownRef,n.charId||n.refId||''):''}</select><div class="hint" id="bnRefHint"></div></div>
+  <div class="bfield" id="bnColorRow"><label>${esc(tr('Color','Color'))}</label><div class="bsw-row">${sw}</div></div>
   <div class="bfield" id="bnTitleRow"><label>${esc(tr('Título','Title'))}</label><input id="bnTitle" maxlength="${BOARD_MAX_TITLE}" value="${esc(n.title)}"></div>
-  <div class="bfield"><label>${esc(tr('Texto','Text'))}</label><textarea id="bnText" rows="4" maxlength="${BOARD_MAX_TEXT}">${esc(n.text)}</textarea></div>`});
+  <div class="bfield"><label id="bnTextLab">${esc(tr('Nota','Note'))}</label><textarea id="bnText" rows="4" maxlength="${BOARD_MAX_TEXT}">${esc(n.text)}</textarea></div>
+  <div class="bfield" id="bnImgRow"><label id="bnImgLab"></label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-sm" id="bnImgPick">${esc(tr('Elegir imagen','Choose image'))}</button><button type="button" class="btn btn-sm btn-ghost" id="bnImgRm" style="color:var(--peligro)">${esc(tr('Quitar','Remove'))}</button><span class="hint" id="bnImgSt"></span></div><div class="hint">${esc(tr('Si el nodo está vinculado y lo vinculado tiene imagen, se usa esa. Sin imagen se muestra una plantilla de color.','If the node is linked and the linked item has an image, that one is used. With no image, a colour template is shown.'))}</div></div>`});
  const q=s=>m.body.querySelector(s);
- const sync=()=>{const link=BOARD_TYPES[q('#bnType').value].link,cid=q('#bnChar').value;q('#bnCharRow').style.display=link?'':'none';q('#bnTitleRow').style.display=(link&&cid)?'none':''};
- q('#bnType').onchange=sync;q('#bnChar').onchange=sync;sync();
+ const curImg=()=>newImg===undefined?n.img:newImg;
+ const sync=()=>{const t=q('#bnType').value,ref=BOARD_TYPES[t].ref||null;
+  if(ref!==shownRef){q('#bnRef').innerHTML=ref?bRefOptions(ref,''):'';shownRef=ref}
+  q('#bnRefRow').style.display=ref?'':'none';
+  if(ref){q('#bnRefLab').textContent=tr(BOARD_REF_LABEL[ref][0],BOARD_REF_LABEL[ref][1]);q('#bnRefHint').textContent=tr(BOARD_REF_HINT[ref][0],BOARD_REF_HINT[ref][1])}
+  q('#bnTitleRow').style.display=(ref&&q('#bnRef').value)?'none':'';
+  q('#bnColorRow').style.display=t==='cinta'?'':'none';q('#bnImgRow').style.display=t==='cinta'?'none':'';
+  q('#bnTextLab').textContent=t==='novela'?tr('Descripción (opcional)','Description (optional)'):tr('Nota','Note');
+  q('#bnImgLab').textContent=t==='novela'?tr('Portada (opcional)','Cover (optional)'):tr('Imagen (opcional)','Image (optional)');
+  q('#bnImgRm').style.display=curImg()?'':'none';q('#bnImgSt').textContent=curImg()?tr('Imagen lista.','Image ready.'):tr('Sin imagen.','No image.');
+  m.body.querySelectorAll('.bsw').forEach(b=>b.classList.toggle('on',b.dataset.c===color))};
+ q('#bnType').onchange=sync;q('#bnRef').onchange=sync;
+ m.body.querySelectorAll('.bsw').forEach(b=>b.onclick=()=>{color=b.dataset.c;sync()});sync();
+ q('#bnImgPick').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
+   try{busyPill(tr('Procesando imagen…','Processing image…'));const rec=await fileToImageRec(f,480);await idbPut(rec);if(typeof newImg==='string')idbDel(newImg).catch(()=>{});newImg=rec.id;busyPill(null);sync()}
+   catch(err){busyPill(null);toast(tr('No se pudo procesar la imagen.','Could not process the image.'),{icon:'warn'})}};inp.click()};
+ q('#bnImgRm').onclick=()=>{if(typeof newImg==='string')idbDel(newImg).catch(()=>{});newImg=null;sync()};
  m.foot.innerHTML=`<button class="btn" data-x>${esc(tr('Cancelar','Cancel'))}</button><button class="btn btn-pri" data-ok>${esc(tr('Guardar','Save'))}</button>`;
  m.foot.querySelector('[data-x]').onclick=()=>m.close();
  m.foot.querySelector('[data-ok]').onclick=()=>{
-  const t=q('#bnType').value,link=BOARD_TYPES[t].link,cid=q('#bnChar').value;
-  n.type=t;n.charId=link&&cid&&chars.some(c=>c.id===cid)?cid:null;n.title=q('#bnTitle').value.trim().slice(0,BOARD_MAX_TITLE);n.text=q('#bnText').value.slice(0,BOARD_MAX_TEXT);
+  const t=q('#bnType').value,ref=BOARD_TYPES[t].ref||null,v=q('#bnRef').value;
+  n.type=t;
+  n.charId=ref==='char'&&v&&cur&&cur.story.characters.some(c=>c.id===v)?v:null;
+  n.refId=ref==='chapter'&&v&&cur&&cur.chapters.some(c=>c.id===v)?v:(ref==='novel'&&v&&state.novels.some(x=>x.id===v)?v:null);
+  n.color=color;if(t==='cinta')B.lastTape=color;
+  n.title=q('#bnTitle').value.trim().slice(0,BOARD_MAX_TITLE);n.text=q('#bnText').value.slice(0,BOARD_MAX_TEXT);
+  if(newImg!==undefined){const old=n.img;n.img=newImg;if(old&&old!==newImg)idbDel(old).catch(()=>{})}
   saved=true;touch();persist();m.close();bRefresh()}}
+/* ---- editor de línea de tiempo: unidad predefinida y etiquetas propias por marca ---- */
+function bEditRuler(id,isNew){
+ const r=bRuler(id);if(!r)return;let saved=false;
+ const unitOpts=Object.keys(BOARD_RULER_UNITS).map(k=>`<option value="${k}"${r.unit===k?' selected':''}>${esc(tr(BOARD_RULER_UNITS[k].es,BOARD_RULER_UNITS[k].en))}</option>`).join('');
+ const m=openModal({title:isNew?tr('Nueva línea de tiempo','New timeline'):tr('Editar línea de tiempo','Edit timeline'),foot:true,onClose:()=>{if(!saved&&isNew)bRemoveRuler(id,true)},
+  body:`<div class="bfield"><label>${esc(tr('Nombre','Name'))}</label><input id="brName" maxlength="${BOARD_MAX_RNAME}" value="${esc(r.name)}" placeholder="${esc(tr('Ej.: Aeralis, primera era','E.g. Aeralis, first age'))}"></div>
+  <div class="bfield"><label>${esc(tr('Cada marca es…','Each mark is…'))}</label><select id="brUnit">${unitOpts}</select></div>
+  <div class="bfield" style="display:flex;gap:10px"><div style="flex:1"><label>${esc(tr('Empieza en','Starts at'))}</label><input id="brStart" type="number" step="1" min="-100000" max="100000" value="${r.start}"></div><div style="flex:1"><label>${esc(tr('Cantidad de marcas','Number of marks'))}</label><input id="brCount" type="number" step="1" min="2" max="${BOARD_MAX_MARKS}" value="${r.count}"></div></div>
+  <div class="bfield"><label>${esc(tr('Etiquetas propias (opcional)','Custom labels (optional)'))}</label><textarea id="brLabels" rows="6" placeholder="${esc(tr('Una por línea. Ej.: La caída\nEl exilio','One per line. E.g. The fall\nThe exile'))}">${esc((r.labels||[]).join('\n'))}</textarea><div class="hint">${esc(tr('Cada línea reemplaza una marca, en orden. Una línea vacía deja la etiqueta automática. Máximo '+BOARD_MAX_MLABEL+' caracteres.','Each line replaces one mark, in order. An empty line keeps the automatic label. Max '+BOARD_MAX_MLABEL+' characters.'))}</div><button type="button" class="btn btn-sm" id="brFill" style="margin-top:8px">${esc(tr('Rellenar con las actuales para editarlas','Fill with the current ones to edit them'))}</button></div>`});
+ const q=s=>m.body.querySelector(s);
+ const readUnit=()=>hasOwn(BOARD_RULER_UNITS,q('#brUnit').value)?q('#brUnit').value:'anio';
+ const readStart=()=>Math.round(clamp(Number(q('#brStart').value)||0,-100000,100000));
+ const readCount=()=>Math.round(clamp(Number(q('#brCount').value)||r.count,2,BOARD_MAX_MARKS));
+ q('#brFill').onclick=()=>{const tmp={unit:readUnit(),start:readStart(),count:readCount(),labels:[]};q('#brLabels').value=Array.from({length:tmp.count},(_,i)=>bRulerLabel(tmp,i)).join('\n')};
+ m.foot.innerHTML=`<button class="btn" data-x>${esc(tr('Cancelar','Cancel'))}</button><button class="btn btn-pri" data-ok>${esc(tr('Guardar','Save'))}</button>`;
+ m.foot.querySelector('[data-x]').onclick=()=>m.close();
+ m.foot.querySelector('[data-ok]').onclick=()=>{
+  const count=readCount();let labels=q('#brLabels').value.split(/\r?\n/).slice(0,count).map(x=>x.trim().slice(0,BOARD_MAX_MLABEL));while(labels.length&&!labels[labels.length-1])labels.pop();
+  r.name=q('#brName').value.trim().slice(0,BOARD_MAX_RNAME);r.unit=readUnit();r.start=readStart();r.count=count;r.labels=labels;
+  const ox=r.x,oy=r.y;bClampRuler(r);
+  for(const n of bw().nodes){if(n.ruler!==r.id)continue;if(n.mark>=count){n.ruler=null;n.mark=0}else{n.x+=r.x-ox;n.y+=r.y-oy}}
+  saved=true;touch();persist();m.close();bRefresh();bSelect({k:'r',id:r.id})}}
 function bEditEdge(id,isNew){
  const e=bEdge(id);if(!e)return;let saved=false;
  const opts=Object.keys(BOARD_LINKS).map(k=>`<option value="${k}"${e.kind===k?' selected':''}>${esc(blLabel(k))}</option>`).join('');
@@ -4016,15 +4382,23 @@ function bRemoveNode(id,silent){
  b.nodes.splice(i,1);b.edges=b.edges.filter(e=>e.from!==id&&e.to!==id);
  if(B.sel&&B.sel.id===id)B.sel=null;if(B.link&&B.link.from===id)bCancelLink();
  touch();persist();bRefresh();
- if(!silent)undoToast(tr('Nodo quitado (la ficha sigue intacta)','Node removed (the sheet is untouched)'),()=>{
-  b.nodes.splice(Math.min(i,b.nodes.length),0,node);gone.forEach(e=>b.edges.push(e));persist();if(cur&&tab==='board'&&bw()===b)bRefresh()})}
+ if(!silent)undoToast(tr('Nodo quitado (lo vinculado sigue intacto)','Node removed (what it was linked to is untouched)'),()=>{
+  if(node.ruler&&!bRuler(node.ruler)){node.ruler=null;node.mark=0}
+  b.nodes.splice(Math.min(i,b.nodes.length),0,node);gone.forEach(e=>b.edges.push(e));persist();if(bShown()&&bw()===b)bRefresh()})}
+function bRemoveRuler(id,silent){
+ const b=bw(),rs=bRulers(),i=rs.findIndex(r=>r.id===id);if(i<0)return;
+ const ruler=rs[i],kids=b.nodes.filter(n=>n.ruler===id).map(n=>({n,mark:n.mark}));
+ rs.splice(i,1);kids.forEach(k=>{k.n.ruler=null;k.n.mark=0});if(B.sel&&B.sel.id===id)B.sel=null;
+ touch();persist();bRefresh();
+ if(!silent)undoToast(tr('Línea de tiempo quitada (los nodos siguen en su sitio)','Timeline removed (the nodes stay in place)'),()=>{
+  rs.splice(Math.min(i,rs.length),0,ruler);kids.forEach(k=>{if(b.nodes.includes(k.n)){k.n.ruler=ruler.id;k.n.mark=k.mark}});persist();if(bShown()&&bw()===b)bRefresh()})}
 function bRemoveEdge(id,silent){
  const b=bw(),i=b.edges.findIndex(e=>e.id===id);if(i<0)return;const edge=b.edges[i];
  b.edges.splice(i,1);if(B.sel&&B.sel.id===id)B.sel=null;touch();persist();bRefresh();
  if(!silent)undoToast(tr('Conexión quitada','Link removed'),()=>{
   if(!b.nodes.some(n=>n.id===edge.from)||!b.nodes.some(n=>n.id===edge.to))return;
-  b.edges.splice(Math.min(i,b.edges.length),0,edge);persist();if(cur&&tab==='board'&&bw()===b)bRefresh()})}
-function bDeleteSel(){const s=B.sel;if(!s)return;s.k==='n'?bRemoveNode(s.id):bRemoveEdge(s.id)}
+  b.edges.splice(Math.min(i,b.edges.length),0,edge);persist();if(bShown()&&bw()===b)bRefresh()})}
+function bDeleteSel(){const s=B.sel;if(!s)return;s.k==='n'?bRemoveNode(s.id):s.k==='r'?bRemoveRuler(s.id):bRemoveEdge(s.id)}
 /* ---- conectar ---- */
 function bBeginLink(id){B.link={from:id,armed:true,pt:null};bWrap().classList.add('linking');
  bHint(tr('Toca el nodo de destino · Esc cancela','Tap the target node · Esc cancels'));bMarkSel()}
@@ -4046,18 +4420,19 @@ function bHover(e){const el=document.elementFromPoint(e.clientX,e.clientY),nd=el
  B.hover=id&&B.drag&&id!==B.drag.nid?id:null;if(B.hover&&B.els.get(B.hover))B.els.get(B.hover).classList.add('target')}
 function bClearHover(){if(B.hover&&B.els.get(B.hover))B.els.get(B.hover).classList.remove('target');B.hover=null}
 function bDown(e){
- if(!cur||(e.pointerType==='mouse'&&e.button!==0))return;
+ if(!bShown()||(e.pointerType==='mouse'&&e.button!==0))return;
  if(e.target.closest('.bctl,.btool,.bmenu,.bbox .row'))return;
  bCloseMenu();
  const w=bWrap();B.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  try{w.setPointerCapture(e.pointerId)}catch(_){}
  if(B.ptrs.size===2){bStartPinch();return}
  if(B.ptrs.size>2)return;
- const port=e.target.closest('.bport'),nd=e.target.closest('.bnode'),ed=e.target.closest('[data-eid]'),v=bView();
+ const port=e.target.closest('.bport'),nd=e.target.closest('.bnode'),ed=e.target.closest('[data-eid]'),rl=e.target.closest('.bruler-bar'),v=bView();
  const d={id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false,mode:'pan',ox:v.x,oy:v.y};
  if(port&&nd){d.mode='link';d.nid=nd.getAttribute('data-id')}
  else if(nd){d.mode='node';d.nid=nd.getAttribute('data-id');const n=bNode(d.nid);if(!n)return;d.ox=n.x;d.oy=n.y}
  else if(ed){d.mode='edge';d.eid=ed.getAttribute('data-eid')}
+ else if(rl){d.mode='ruler';d.rid=rl.getAttribute('data-rid');const r=bRuler(d.rid);if(!r)return;d.ox=r.x;d.oy=r.y;d.kids=bw().nodes.filter(n=>n.ruler===r.id).map(n=>({n,x:n.x,y:n.y}))}
  B.drag=d}
 function bMove(e){
  if(!B.ptrs.has(e.pointerId))return;B.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -4068,8 +4443,24 @@ function bMove(e){
  if(d.mode==='pan'){v.x=d.ox+dx;v.y=d.oy+dy;bApplyView()}
  else if(d.mode==='node'){const n=bNode(d.nid),el=B.els.get(d.nid);if(!n||!el)return;
   n.x=Math.round(clamp(d.ox+dx/v.z,-BOARD_COORD,BOARD_COORD));n.y=Math.round(clamp(d.oy+dy/v.z,-BOARD_COORD,BOARD_COORD));
-  el.style.left=n.x+'px';el.style.top=n.y+'px';$('#boardTool').classList.remove('on');bDraw()}
+  const sz=bSize(n),rr=bFindRuler(n.x+sz.w/2,n.y+sz.h/2);
+  if(rr)n.x=Math.round(bCellX(rr,clamp(Math.floor((n.x+sz.w/2-rr.x)/BOARD_MARK_GAP),0,rr.count-1),sz.w));
+  B.dropRuler=rr?rr.id:null;bHotRuler(B.dropRuler);
+  el.classList.add('drag');el.style.left=n.x+'px';el.style.top=n.y+'px';$('#boardTool').classList.remove('on');bDraw()}
+ else if(d.mode==='ruler'){const r=bRuler(d.rid);if(!r)return;
+  r.x=d.ox+dx/v.z;r.y=d.oy+dy/v.z;bClampRuler(r);const ex=r.x-d.ox,ey=r.y-d.oy,rel=B.rels.get(r.id);
+  if(rel){rel.style.left=r.x+'px';rel.style.top=r.y+'px'}
+  for(const k of d.kids){k.n.x=k.x+ex;k.n.y=Math.round(clamp(k.y+ey,-BOARD_COORD,BOARD_COORD));const ne=B.els.get(k.n.id);if(ne){ne.style.left=k.n.x+'px';ne.style.top=k.n.y+'px'}}
+  $('#boardTool').classList.remove('on');bDraw()}
  else if(d.mode==='link'){B.link={from:d.nid,armed:false,pt:bToWorld(e.clientX,e.clientY)};bHover(e);bDraw()}}
+/* Al soltar un nodo: dentro de la franja de una línea queda anclado (y la sigue); fuera, queda suelto. */
+function bDropNode(id){
+ const n=bNode(id),el=B.els.get(id),rid=B.dropRuler,r=rid?bRuler(rid):null;B.dropRuler=null;bHotRuler(null);if(el)el.classList.remove('drag');if(!n)return;
+ const was=n.ruler;
+ if(r){bAnchorNode(n,r);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px';el.classList.add('snap');el.addEventListener('animationend',()=>el.classList.remove('snap'),{once:true})}
+  if(was!==r.id)toast(tr('Anclado a «','Pinned to «')+bRulerLabel(r,n.mark)+tr('». Sigue a la línea cuando la muevas.','». It follows the timeline when you move it.'),{icon:'check'})}
+ else if(was){n.ruler=null;n.mark=0}
+ bDraw()}
 function bUp(e){
  B.ptrs.delete(e.pointerId);
  if(B.pinch){if(B.ptrs.size<2)B.pinch=null;B.drag=null;persistSoon();return}
@@ -4079,66 +4470,177 @@ function bUp(e){
   B.link=null;const el=document.elementFromPoint(e.clientX,e.clientY),tn=el&&el.closest?el.closest('.bnode'):null;
   if(tn&&tn.getAttribute('data-id')!==d.nid)bConnect(d.nid,tn.getAttribute('data-id'));else bDrawEdges();
   return}
- if(d.moved){if(d.mode==='node'){touch();bSelect({k:'n',id:d.nid})}else if(d.mode==='pan')persistSoon();return}
+ if(d.moved){if(d.mode==='node'){bDropNode(d.nid);touch();bSelect({k:'n',id:d.nid})}else if(d.mode==='ruler'){touch();bSelect({k:'r',id:d.rid})}else if(d.mode==='pan')persistSoon();return}
  const now=Date.now(),dbl=now-B.lastTap.t<380&&Math.hypot(e.clientX-B.lastTap.x,e.clientY-B.lastTap.y)<28;
  B.lastTap={t:dbl?0:now,x:e.clientX,y:e.clientY};
  if(d.mode==='node'){
   if(B.link&&B.link.armed){if(B.link.from===d.nid)bCancelLink();else{const from=B.link.from;bCancelLink();bConnect(from,d.nid)}return}
   if(dbl){bEditNode(d.nid);return}
   bSelect({k:'n',id:d.nid});return}
+ if(d.mode==='ruler'){bSelect({k:'r',id:d.rid});if(dbl)bEditRuler(d.rid);return}
  if(d.mode==='edge'){bSelect({k:'e',id:d.eid});if(dbl)bEditEdge(d.eid);return}
  if(B.link)bCancelLink();
  if(dbl){bOpenMenu(e.clientX,e.clientY,bToWorld(e.clientX,e.clientY));return}
  bSelect(null)}
+/* ---- pantalla completa: la pizarra ocupa toda la ventana (CSS) y, si el navegador deja, pantalla completa real
+   con orientación horizontal. En iPhone no hay API de pantalla completa ni bloqueo: solo el modo CSS. ---- */
+async function bSetFull(on){
+ on=!!on;if(on===B.full)return;B.full=on;document.body.classList.toggle('board-full',on);let locked=false;
+ try{
+  if(on){
+   const de=document.documentElement;
+   if(de.requestFullscreen&&!document.fullscreenElement){try{await de.requestFullscreen({navigationUI:'hide'});B.fs=true}catch(_){}}
+   try{if(screen.orientation&&screen.orientation.lock){await screen.orientation.lock('landscape');locked=true}}catch(_){}
+   if(B.full&&!locked&&innerHeight>innerWidth)toast(tr('Gira el teléfono a horizontal para tener más espacio.','Turn your phone sideways for more room.'),{icon:'frog'})
+  }else{
+   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(_){}
+   if(B.fs&&document.fullscreenElement){B.fs=false;try{await document.exitFullscreen()}catch(_){}}
+   B.fs=false}
+ }finally{if(bShown()){bChrome();bApplyView();bPlaceTool()}}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&B.fs){B.fs=false;if(B.full)bSetFull(false)}});
 function bBind(){
  if(B.bound)return;B.bound=true;const w=bWrap();
  w.addEventListener('pointerdown',bDown);w.addEventListener('pointermove',bMove);w.addEventListener('pointerup',bUp);w.addEventListener('pointercancel',bUp);
- w.addEventListener('wheel',e=>{if(!cur)return;e.preventDefault();const r=w.getBoundingClientRect();bZoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
+ w.addEventListener('wheel',e=>{if(!bShown())return;e.preventDefault();const r=w.getBoundingClientRect();bZoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
  w.addEventListener('contextmenu',e=>e.preventDefault());
- window.addEventListener('resize',debounce(()=>{if(cur&&tab==='board')bPlaceTool()},150))}
+ window.addEventListener('resize',debounce(()=>{if(bShown()){bApplyView();bPlaceTool()}},150))}
 /* ---- atajos de teclado (solo en la pestaña Pizarra y sin escribir en un campo) ---- */
 document.addEventListener('keydown',e=>{
- if(tab!=='board'||!cur||!document.body.classList.contains('in-app')||modalStack.length||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!bShown()||(B.kind!=='cronologia'&&!document.body.classList.contains('in-app'))||modalStack.length||e.ctrlKey||e.metaKey||e.altKey)return;
  const t=e.target;if(t&&((/^(INPUT|TEXTAREA|SELECT)$/).test(t.tagName)||t.isContentEditable))return;
  const k=e.key;
- if(k==='Escape'){if($('#boardMenu').classList.contains('on'))bCloseMenu();else if(B.link)bCancelLink();else if(B.sel)bSelect(null);return}
+ if(k==='Escape'){if($('#boardMenu').classList.contains('on'))bCloseMenu();else if(B.link)bCancelLink();else if(B.sel)bSelect(null);else if(B.full)bSetFull(false);else if(B.kind==='cronologia')tlClose();return}
  if((k==='Delete'||k==='Backspace')&&B.sel){e.preventDefault();bDeleteSel();return}
- if((k==='Enter'||k==='e'||k==='E')&&B.sel){e.preventDefault();B.sel.k==='n'?bEditNode(B.sel.id):bEditEdge(B.sel.id);return}
+ if((k==='Enter'||k==='e'||k==='E')&&B.sel){e.preventDefault();B.sel.k==='n'?bEditNode(B.sel.id):B.sel.k==='r'?bEditRuler(B.sel.id):bEditEdge(B.sel.id);return}
  if((k==='c'||k==='C')&&B.sel&&B.sel.k==='n'){bBeginLink(B.sel.id);return}
  if(k==='n'||k==='N'){bOpenMenuCenter();return}
+ if(k==='t'||k==='T'){bAddRuler();return}
+ if(k==='f'||k==='F'){bSetFull(!B.full);return}
  if(k==='+'||k==='='){bZoomCenter(1.2);return}
  if(k==='-'||k==='_'){bZoomCenter(1/1.2);return}
  if(k==='0')bFit()});
 /* ---- pantalla ---- */
 function bChrome(){
- $('#boardTitle').textContent=tr('Pizarra','Board');
- $('#boardSub').textContent=tr('El mapa de tu historia: personajes, lugares y cómo se relacionan. Doble clic (o doble toque) para añadir un nodo; arrastra desde el punto de su borde para conectarlo.','The map of your story: characters, places and how they relate. Double-click (or double-tap) to add a node; drag from the dot on its edge to connect it.');
+ const k=B.kind,SUB={
+  novela:tr('El mapa de tu historia: personajes, lugares y cómo se relacionan. Doble clic (o doble toque) para añadir un nodo; arrastra desde el punto de su borde para conectarlo. Suelta un nodo sobre una línea de tiempo para anclarlo.','The map of your story: characters, places and how they relate. Double-click (or double-tap) to add a node; drag from the dot on its edge to connect it. Drop a node on a timeline to pin it.'),
+  capitulos:tr('Planifica qué pasa en cada capítulo y quién aparece. Trae tus capítulos, anota lo que ocurre en cada uno («aquí muere el protagonista») y conéctalos con los personajes o con otros capítulos.','Plan what happens in each chapter and who appears. Bring your chapters in, note what happens in each («the hero dies here») and connect them to characters or other chapters.'),
+  cronologia:tr('Todas tus novelas en un mismo lugar. Trae las de tu biblioteca o añade novelas hipotéticas que aún no escribes, y ubícalas en líneas de tiempo de años, décadas o eras.','All your novels in one place. Bring in the ones from your library or add hypothetical novels you have not written yet, and place them on timelines of years, decades or eras.')};
+ const TT={novela:tr('Pizarra de personajes','Character board'),capitulos:tr('Pizarra de capítulos','Chapter board'),cronologia:tr('Cronología','Timeline')};
+ $('#boardTitle').textContent=TT[k];$('#boardSub').textContent=SUB[k];
+ if(k==='cronologia'){$('#tlTitle').textContent=TT[k];$('#tlSub').textContent=SUB[k];$('#tlBack').lastChild.textContent=tr('Biblioteca','Library')}
  const ctl=$('#boardCtl');ctl.replaceChildren();
+ const lb=(ic,txt,keep)=>(ic?icon(ic,'width:15px;height:15px'):'')+(txt?`<span class="bl${keep?' keep':''}">${esc(txt)}</span>`:'');
  const mk=(cls,html,label,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=html;b.setAttribute('aria-label',label);b.title=label;b.onclick=fn;ctl.appendChild(b)};
- mk('btn btn-sm btn-pri',icon('plus','width:14px;height:14px')+esc(tr('Nodo','Node')),tr('Añadir nodo (N)','Add node (N)'),bOpenMenuCenter);
- mk('btn btn-sm',icon('frog','width:14px;height:14px')+esc(tr('Personajes','Characters')),tr('Traer los personajes de la hoja','Bring in the character sheets'),bAddChars);
+ if(k!=='cronologia')mk('btn btn-sm',lb('back',tr('Pizarras','Boards')),tr('Volver al menú de pizarras','Back to the boards menu'),bShowHoja);
+ mk('btn btn-sm btn-pri',lb('plus',tr('Nodo','Node'),true),tr('Añadir nodo (N)','Add node (N)'),bOpenMenuCenter);
+ if(k==='novela')mk('btn btn-sm',lb('frog',tr('Personajes','Characters')),tr('Traer los personajes de la hoja','Bring in the character sheets'),bBring);
+ else if(k==='capitulos')mk('btn btn-sm',lb('book',tr('Capítulos','Chapters')),tr('Traer los capítulos de la novela','Bring in the novel’s chapters'),bBring);
+ else mk('btn btn-sm',lb('scroll',tr('Novelas','Novels')),tr('Traer las novelas de la biblioteca','Bring in the novels from your library'),bBring);
+ mk('btn btn-sm',lb('ruler',tr('Línea de tiempo','Timeline')),tr('Añadir línea de tiempo (T)','Add timeline (T)'),bAddRuler);
+ mk('btn btn-sm',lb('sort',tr('Ordenar','Arrange')),tr('Ordenar nodos sueltos por tipo','Arrange loose nodes by type'),bArrange);
  mk('btn btn-sm btn-icon','−',tr('Alejar (-)','Zoom out (-)'),()=>bZoomCenter(1/1.2));
  mk('btn btn-sm btn-icon','+',tr('Acercar (+)','Zoom in (+)'),()=>bZoomCenter(1.2));
- mk('btn btn-sm',esc(tr('Ajustar','Fit')),tr('Ajustar a todos los nodos (0)','Fit to all nodes (0)'),bFit)}
+ mk('btn btn-sm',lb('fit',tr('Ajustar','Fit')),tr('Ajustar a todos los nodos (0)','Fit to all nodes (0)'),bFit);
+ mk('btn btn-sm',lb(B.full?'shrink':'expand',B.full?tr('Salir','Exit'):tr('Pantalla completa','Full screen'),B.full),B.full?tr('Salir de pantalla completa (Esc)','Exit full screen (Esc)'):tr('Pantalla completa (F)','Full screen (F)'),()=>bSetFull(!B.full))}
 function bEmptyState(){
- const box=$('#boardEmpty');box.replaceChildren();const none=!bw().nodes.length;box.classList.toggle('on',none);if(!none)return;
+ const k=B.kind,box=$('#boardEmpty');box.replaceChildren();const none=!bw().nodes.length;box.classList.toggle('on',none);if(!none)return;
+ const T={
+  novela:[tr('Tu pizarra está vacía','Your board is empty'),tr('Haz doble clic (o doble toque) en cualquier lugar para añadir un nodo, o trae de una vez los personajes que ya tienes en la hoja.','Double-click (or double-tap) anywhere to add a node, or bring in the characters you already have on their sheets.'),tr('Traer personajes de la hoja','Bring in character sheets'),cur?cur.story.characters.length:0],
+  capitulos:[tr('Aún no planeas capítulos aquí','No chapter plan yet'),tr('Trae los capítulos de la novela, en orden, y anota en cada uno lo que pasa y quién aparece. También puedes añadir notas sueltas.','Bring in the novel’s chapters, in order, and note what happens in each and who appears. You can also add loose notes.'),tr('Traer capítulos','Bring in chapters'),cur?cur.chapters.length:0],
+  cronologia:[tr('Tu cronología está vacía','Your timeline is empty'),tr('Trae las novelas de tu biblioteca o añade una novela hipotética que todavía no escribes, y suéltalas sobre la línea de tiempo.','Bring in the novels from your library or add a hypothetical novel you have not written yet, and drop them on the timeline.'),tr('Traer novelas','Bring in novels'),state.novels.length]}[k];
  const c=document.createElement('div');c.className='bbox';
- const b=document.createElement('b');b.textContent=tr('Tu pizarra está vacía','Your board is empty');
- const p=document.createElement('p');p.textContent=tr('Haz doble clic (o doble toque) en cualquier lugar para añadir un nodo, o trae de una vez los personajes que ya tienes en la hoja.','Double-click (or double-tap) anywhere to add a node, or bring in the characters you already have on their sheets.');
+ const b=document.createElement('b');b.textContent=T[0];
+ const p=document.createElement('p');p.textContent=T[1];
  const row=document.createElement('div');row.className='row';
- if(cur.story.characters.length){const x=document.createElement('button');x.type='button';x.className='btn btn-pri';x.textContent=tr('Traer personajes de la hoja','Bring in character sheets');x.onclick=bAddChars;row.appendChild(x)}
+ if(T[3]){const x=document.createElement('button');x.type='button';x.className='btn btn-pri';x.textContent=T[2];x.onclick=bBring;row.appendChild(x)}
  const y=document.createElement('button');y.type='button';y.className='btn';y.textContent=tr('Añadir nodo','Add node');y.onclick=bOpenMenuCenter;row.appendChild(y);
  c.append(b,p,row);box.appendChild(c)}
-function bRefresh(){bRenderNodes();bMarkSel();bBuildTool();bDrawEdges();bPlaceTool();bEmptyState()}
+function bRefresh(){bRenderRulers();bRenderNodes();bMarkSel();bBuildTool();bDrawEdges();bPlaceTool();bEmptyState()}
+/* Pinta la pizarra elegida (la hoja de menú ya está oculta y el lienzo visible). */
+function bPaintBoard(){
+ bWrap().classList.toggle('linking',!!B.link);
+ bChrome();bRenderRulers();bRenderNodes();
+ if(!bView().set)bFit();else bApplyView();
+ bMarkSel();bBuildTool();bDrawEdges();bPlaceTool();bEmptyState()}
 function renderBoard(){
  if(!cur||!$('#tab-board').classList.contains('on'))return;
  bBind();
- if(B.novel!==cur.id){B.novel=cur.id;B.sel=null;B.link=null;B.drag=null;B.pinch=null;B.ptrs.clear()}
- bWrap().classList.toggle('linking',!!B.link);
- bChrome();bRenderNodes();
- if(!bView().set)bFit();else bApplyView();
- bMarkSel();bBuildTool();bDrawEdges();bPlaceTool();bEmptyState()}
-function bLeave(){if(!B.bound)return;bCloseMenu();if(B.link)bCancelLink();B.drag=null;B.pinch=null;B.ptrs.clear()}
+ if(B.novel!==cur.id){B.novel=cur.id;B.sel=null;B.link=null;B.drag=null;B.pinch=null;B.ptrs.clear();B.hoja=true;B.kind='novela'}
+ if(B.hoja)bShowHoja(true);else bPaintBoard()}
+function bLeave(){B.hoja=true;$('.board-shell').classList.remove('hoja-on');if(B.full)bSetFull(false);if(!B.bound)return;bCloseMenu();if(B.link)bCancelLink();B.drag=null;B.pinch=null;B.ptrs.clear();bHotRuler(null)}
+/* ---- menú de pizarras: una hoja pegada en un corcho con pestañas que se arrancan ---- */
+const BOARD_HOJA_TABS=[
+ {k:'novela',ic:'frog',es:'Personajes',en:'Characters',esA:'Abrir la pizarra de personajes',enA:'Open the character board'},
+ {k:'capitulos',ic:'book',es:'Capítulos',en:'Chapters',esA:'Abrir la pizarra de capítulos',enA:'Open the chapter board'},
+ {k:'cronologia',ic:'scroll',es:'Cronología',en:'Timeline',esA:'Abrir la cronología de todas tus novelas',enA:'Open the timeline of all your novels'}];
+const bCount=k=>{const b=k==='cronologia'?state.timeline:k==='capitulos'?(cur&&cur.story.plan):(cur&&cur.story.board);return b?b.nodes.length:0};
+function bBuildHoja(drop){
+ const h=$('#boardHoja');h.getAnimations&&h.getAnimations().forEach(a=>a.cancel());delete h.dataset.busy;h.replaceChildren();
+ const paper=document.createElement('div');paper.className='hj-paper'+(drop?' drop':'');
+ const main=document.createElement('div');main.className='hj-main';
+ const tack=document.createElement('i');tack.className='hj-tack';tack.setAttribute('aria-hidden','true');
+ const ti=document.createElement('div');ti.className='hj-title';ti.textContent=tr('Pizarras','Boards');
+ const nv=document.createElement('div');nv.className='hj-novel';nv.textContent=cur?((cur.title||'').trim()||tr('Sin título','Untitled')):'';
+ const tx=document.createElement('p');tx.className='hj-text';tx.textContent=tr('Una para tus personajes, otra para planear capítulos y una cronología con todas tus novelas. Arranca una pestaña para abrirla.','One for your characters, one to plan chapters and a timeline with all your novels. Tear off a tab to open it.');
+ main.append(tack,ti,nv,tx);
+ const tabs=document.createElement('div');tabs.className='hj-tabs';
+ for(const d of BOARD_HOJA_TABS){
+  const btn=document.createElement('button');btn.type='button';btn.className='hj-tab hj-k-'+d.k;btn.setAttribute('aria-label',tr(d.esA,d.enA));
+  btn.innerHTML=icon(d.ic,'width:20px;height:20px');
+  const lab=document.createElement('span');lab.className='hj-lab';lab.textContent=tr(d.es,d.en);
+  const n=bCount(d.k),cn=document.createElement('span');cn.className='hj-n';cn.textContent=n?String(n):'';
+  btn.append(lab,cn);bBindTab(btn,d.k);tabs.appendChild(btn)}
+ paper.append(main,tabs);h.appendChild(paper)}
+function bBindTab(btn,k){
+ let st=null,justDragged=false;
+ btn.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;st={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,dx:0,dy:0};try{btn.setPointerCapture(e.pointerId)}catch(_){}});
+ btn.addEventListener('pointermove',e=>{if(!st||st.id!==e.pointerId)return;st.dx=e.clientX-st.x;st.dy=e.clientY-st.y;
+  if(!st.drag&&Math.hypot(st.dx,st.dy)>8){st.drag=true;btn.classList.add('lift')}
+  if(st.drag)btn.style.transform=`translate(${st.dx}px,${st.dy}px) rotate(${clamp(st.dx*.12,-18,18)}deg)`});
+ const end=e=>{if(!st||st.id!==e.pointerId)return;const s=st;st=null;btn.classList.remove('lift');
+  if(!s.drag)return;justDragged=true;setTimeout(()=>{justDragged=false},60);
+  if(Math.hypot(s.dx,s.dy)>=48)bTear(btn,k,true);
+  else{btn.style.transform='';if(btn.animate)btn.animate([{transform:`translate(${s.dx}px,${s.dy}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,1.5,.5,1)'})}};
+ btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);
+ btn.addEventListener('click',()=>{if(justDragged)return;bTear(btn,k,false)})}
+/* La pestaña se desprende, la hoja sale volando del plano y, al desaparecer, aparece la pizarra. */
+function bTear(btn,k,dragged){
+ const h=$('#boardHoja'),paper=h.querySelector('.hj-paper');if(!paper||h.dataset.busy)return;h.dataset.busy='1';
+ const go=()=>{delete h.dataset.busy;if(k==='cronologia')tlOpen();else bOpenBoard(k)};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!paper.animate){go();return}
+ const base=dragged&&btn.style.transform?btn.style.transform+' ':'',done=(a)=>new Promise(r=>{let ok=false;const f=()=>{if(!ok){ok=true;r()}};a.onfinish=f;setTimeout(f,(a.effect&&a.effect.getTiming().duration||600)+120)});
+ btn.style.pointerEvents='none';btn.style.zIndex=4;
+ const fall=btn.animate([{transform:base+'none',opacity:1},{transform:base+'translate(3px,10px) rotate(3deg)',opacity:1,offset:.25},{transform:base+'translate(18px,190px) rotate(16deg)',opacity:0}],{duration:dragged?260:360,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'});
+ done(fall).then(()=>{
+  const fly=paper.animate([{transform:'rotate(-1deg) translate(0,0)',opacity:1},{transform:'rotate(-4deg) translate(-3%,3%)',opacity:1,offset:.18},{transform:'rotate(15deg) translate(46%,-135%)',opacity:0}],{duration:640,easing:'cubic-bezier(.55,0,.85,.45)',fill:'forwards'});
+  h.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:640,easing:'ease-out',fill:'forwards'});
+  return done(fly)}).then(go)}
+function bShowHoja(fromRender){
+ if(!cur)return;
+ if(B.full)bSetFull(false);
+ const wasOn=$('.board-shell').classList.contains('hoja-on');
+ bCloseMenu();if(B.link)bCancelLink();B.sel=null;B.drag=null;B.pinch=null;B.ptrs.clear();bHotRuler(null);
+ B.hoja=true;$('.board-shell').classList.add('hoja-on');bBuildHoja(!(fromRender===true&&wasOn))}
+function bOpenBoard(k){
+ B.hoja=false;bUseKind(k);$('.board-shell').classList.remove('hoja-on');
+ const w=bWrap();w.classList.remove('bw-in');void w.offsetWidth;w.classList.add('bw-in');bPaintBoard()}
+/* ---- cronología global: un lienzo a pantalla completa que se abre desde la biblioteca (o desde el menú de pizarras) ---- */
+function tlOpen(){
+ if(B.tlOpen)return;
+ B.prevKind=B.kind==='cronologia'?'novela':B.kind;bBind();B.tlOpen=true;bUseKind('cronologia');
+ $('#tlHost').appendChild(bWrap());$('#tlOverlay').classList.add('on');document.body.classList.add('tl-open');
+ const b=bw();
+ if(!b.nodes.length&&!b.rulers.length)b.rulers.push({id:'br_'+uid(),x:0,y:0,name:tr('Cronología general','Overall timeline'),unit:'anio',start:1,count:12,labels:[]});
+ const w=bWrap();w.classList.remove('bw-in');void w.offsetWidth;w.classList.add('bw-in');
+ bPaintBoard();$('#tlBack').focus({preventScroll:true})}
+function tlClose(){
+ if(!B.tlOpen)return;
+ if(B.full)bSetFull(false);
+ bCloseMenu();if(B.link)bCancelLink();B.drag=null;B.pinch=null;B.ptrs.clear();bHotRuler(null);
+ B.tlOpen=false;$('.board-shell').insertBefore(bWrap(),$('#boardHoja'));
+ $('#tlOverlay').classList.remove('on');document.body.classList.remove('tl-open');
+ B.kind=B.prevKind||'novela';B.sel=null;persist();
+ if(cur&&tab==='board')bShowHoja()}
 /* init */
 loadDict();
 applyFont();
