@@ -314,7 +314,8 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 .help-duo{width:min(640px,100%);height:auto;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.18))}
 @media(max-width:600px){.help-bubbles{grid-template-columns:1fr;gap:8px;margin-bottom:4px}.help-bubble::after{display:none}}
 /* ---------- editor ---------- */
-#editorWrap{--sheet-text:var(--ink);--sheet-accent:var(--rubro);position:relative;height:clamp(340px,calc(100vh - 350px),1000px);height:clamp(340px,calc(100dvh - 350px),1000px);min-height:320px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--shadow2)}
+#editorWrap{--sheet-text:var(--ink);--sheet-accent:var(--rubro);--edh:clamp(340px,calc(100vh - 350px),1000px);position:relative;height:clamp(340px,calc(100vh - 350px),1000px);height:clamp(340px,calc(100dvh - 350px),1000px);min-height:320px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--shadow2)}
+@supports (height:100dvh){#editorWrap{--edh:clamp(340px,calc(100dvh - 350px),1000px)}}
 #sheetBg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #sheetBg .sb-img{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 #sheetBg .sb-veil{position:absolute;inset:0}
@@ -325,7 +326,10 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 #reviewView{padding:0;overflow:hidden}
 .rev-layout{display:grid;grid-template-columns:1fr;height:100%}
 @media(min-width:900px){.rev-layout{grid-template-columns:minmax(0,1fr) clamp(325px,32vw,400px)}}
-.rev-text{overflow-y:auto;padding:20px 24px 40vh;min-width:0}
+.rev-text{overflow-y:auto;padding:20px 24px 24px;min-width:0;min-height:0}
+/* Espacio final para poder centrar la última marca. Va como contenido (no como padding): un padding alto fijaba la altura mínima de la caja
+   y, en móvil, la hacía más alta que su fila del grid, metiéndola bajo el inspector. */
+.rev-text::after{content:"";display:block;height:min(40vh,260px)}
 .rev-inspector{position:relative;display:flex;flex-direction:column;justify-content:space-between;background:color-mix(in srgb,var(--surface2) 86%,var(--paper));border-top:1px solid var(--line);padding:12px 14px 0;font-family:var(--sans);overflow:hidden;transition:background .25s,border-color .25s}
 .rev-inspector.lvl-2{background:color-mix(in srgb,var(--ambar) 7%,var(--surface2))}
 .rev-inspector.lvl-3{background:color-mix(in srgb,var(--rubro) 8%,var(--surface2))}
@@ -341,8 +345,10 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 .rev-stat{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer}
 .rev-stat:hover,.rev-stat.on{border-color:var(--rubro);color:var(--rubro);background:color-mix(in srgb,var(--rubro) 8%,var(--surface))}
 .rev-stage{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:185px;margin-top:auto;pointer-events:none}
-@media(min-width:900px){.rev-stage{min-height:300px;flex:1}}
+@media(min-width:900px){.rev-stage{min-height:140px;flex:1 1 0;container-type:size}}
 .rev-sprite{width:min(345px,96%);max-height:365px;height:auto;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.22));transform-origin:bottom center;animation:revIn .3s cubic-bezier(.2,.8,.2,1) both}
+/* escritorio: el sprite se ajusta al hueco que dejan la burbuja y los botones (va tras la regla base para poder pisarla) */
+@media(min-width:900px){.rev-sprite{width:auto;max-width:min(345px,96cqw);max-height:min(365px,100cqh)}}
 .rev-sprite.lvl-1{animation:revIn .28s both,ofiLvl1 3.4s .3s ease-in-out infinite}
 .rev-sprite.lvl-2{animation:revIn .28s both,ofiLvl2 2.4s .3s ease-in-out infinite}
 .rev-sprite.lvl-3{animation:revIn .28s both,ofiLvl3 2.1s .3s ease-in-out infinite}
@@ -358,7 +364,7 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 @keyframes ofiLvl3{0%,100%{transform:translateX(0)}12%{transform:translateX(-2px) rotate(-.6deg)}24%{transform:translateX(2px) rotate(.6deg)}36%{transform:translateX(-1.5px)}48%{transform:translateX(0)}}
 @keyframes sfxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes hmmpfDot{0%,20%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}80%,100%{opacity:.2;transform:translateY(0)}}
-@media(max-width:899px){.rev-layout{grid-template-rows:minmax(0,1fr) auto}.rev-inspector{max-height:245px;flex-direction:row;align-items:flex-end;gap:10px;padding:10px 12px 0}.rev-panel-copy{flex:1;min-width:0;padding-bottom:10px}.rev-bubble::after{display:none}.rev-stage{min-height:0;width:146px;flex:none;align-self:flex-end}.rev-sprite{width:146px;max-height:192px}.ofi-sfx{left:auto;right:6px;top:6px;font-size:12px;padding:2px 7px}}
+@media(max-width:899px){.rev-layout{grid-template-rows:minmax(0,1fr) auto}.rev-inspector{max-height:min(245px,calc(var(--edh) * .46));flex-direction:row;align-items:stretch;gap:10px;padding:10px 12px 0}.rev-panel-copy{flex:1;min-width:0;min-height:0;padding-bottom:10px;display:flex;flex-direction:column;overflow:hidden}.rev-head{flex:none;margin-bottom:6px}.rev-badge{display:none}.rev-who{min-width:0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rev-actions{flex-wrap:nowrap}.rev-actions .btn{padding:5px 9px;font-size:12.5px;white-space:nowrap}.rev-bubble{flex:1 1 auto;min-height:44px;overflow-y:auto;overscroll-behavior:contain;margin-bottom:6px}.rev-actions{flex:none}.rev-stats{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rev-stats::-webkit-scrollbar{display:none}.rev-stat{flex:none;white-space:nowrap}.rev-bubble::after{display:none}.rev-stage{min-height:0;width:128px;flex:none;align-self:stretch;align-items:flex-end}.rev-sprite{width:auto;max-width:128px;max-height:min(192px,100%)}.ofi-sfx{left:auto;right:6px;top:6px;font-size:12px;padding:2px 7px}}
 #readView .read-col{max-width:66ch;margin:0 auto}
 #readView p{margin-bottom:.4em;text-indent:1.5em}
 #readView p.first{text-indent:0}
@@ -724,7 +730,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 #boardWrap.linking{cursor:crosshair}
 #boardWorld{position:absolute;left:0;top:0;transform-origin:0 0}
 #boardEdges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
-#boardNodes,#boardLabels{position:absolute;left:0;top:0}
+#boardNodes,#boardLabels,#boardZones{position:absolute;left:0;top:0}
 .k-pareja{--kc:var(--loto)}.k-familia{--kc:var(--ambar)}.k-amistad{--kc:var(--verdin)}.k-alianza{--kc:var(--azul)}.k-rivalidad{--kc:var(--rubro)}.k-mentor{--kc:var(--oro)}.k-culpa{--kc:#b3182b}.k-otro{--kc:var(--ink2)}
 .be{fill:none;stroke:var(--kc);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
 .be.sel{stroke-width:4.2}
@@ -734,7 +740,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .belabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;line-height:1.2;padding:3px 9px;border-radius:999px;background:var(--surface);border:1.5px solid var(--kc);color:var(--ink);cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .belabel.sel{background:var(--kc);color:var(--surface)}
 .bt-capitulo{--bc:#2f8a86}.bt-novela{--bc:#9a5b3d}
-.bt-personaje{--bc:var(--verdin)}.bt-antagonista{--bc:var(--rubro)}.bt-asesino{--bc:#8a1020}.bt-escenario{--bc:var(--azul)}.bt-evento{--bc:var(--ambar)}.bt-objeto{--bc:var(--loto)}.bt-nota{--bc:var(--oro)}
+.bt-grupo{--bc:var(--verdin)}.bt-personaje{--bc:var(--verdin)}.bt-antagonista{--bc:var(--rubro)}.bt-asesino{--bc:#8a1020}.bt-escenario{--bc:var(--azul)}.bt-evento{--bc:var(--ambar)}.bt-objeto{--bc:var(--loto)}.bt-nota{--bc:var(--oro)}
 /* Tarjeta: imagen cuadrada a la izquierda (altura completa), nombre, meta y nota. Medidas = BOARD_CARD_W/H en JS. */
 .bnode{position:absolute;width:284px;height:120px;display:flex;background:linear-gradient(160deg,var(--surface) 55%,color-mix(in srgb,var(--bc) 9%,var(--surface)));border:1px solid color-mix(in srgb,var(--bc) 30%,var(--line2));border-radius:14px;box-shadow:0 1px 2px rgba(30,24,12,.10),0 8px 18px -8px rgba(30,24,12,.28);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.25,1),box-shadow .2s}
 @media(hover:hover){.bnode:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(30,24,12,.10),0 14px 24px -10px rgba(30,24,12,.34)}}
@@ -818,6 +824,66 @@ body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 .bfield{margin-bottom:12px}
 .bfield label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:4px}
 .bfield .hint{margin-top:5px}
+/* ---- tamaño a voluntad: asa en la esquina (solo con el nodo seleccionado) ---- */
+.bport.l{right:auto;left:-10px}
+.bres{position:absolute;right:-9px;bottom:-9px;width:22px;height:22px;border-radius:7px;background:var(--surface) linear-gradient(135deg,transparent 55%,var(--bc,var(--zc)) 55% 63%,transparent 63% 73%,var(--bc,var(--zc)) 73% 81%,transparent 81%);border:2px solid var(--bc,var(--zc));cursor:nwse-resize;z-index:4;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.bnode:not(.sel) .bres,.bzone:not(.sel) .bres{display:none}
+/* ---- plantillas de personaje ---- */
+.tp-mitad .bn-media{width:50%}
+.tp-mitad .bn-body{padding:10px 12px 10px}
+.tp-mitad .bn-text{margin-top:auto;flex:0 1 auto;-webkit-mask-image:none;mask-image:none}
+.tp-foto{flex-direction:column}
+.tp-foto .bn-media{width:100%;height:auto;flex:1 1 0;min-height:0;border-radius:13px 13px 0 0}
+.tp-foto .bn-body{flex:none;padding:8px 12px 11px;text-align:center}
+.tp-foto .bn-title{font-size:17px;-webkit-line-clamp:2;line-height:1.15}
+.tp-foto .bn-ini{font-size:64px}.tp-foto .bn-media svg{width:56px;height:56px}
+.tp-exp:not(.open) .bn-media{width:100%;border-radius:13px}
+.tp-exp:not(.open) .bn-ini{font-size:46px}
+.tp-exp.open{flex-direction:column}
+.tp-exp.open .bn-media{width:100%;height:38%;flex:none;border-radius:13px 13px 0 0}
+.tp-exp.open .bn-body{flex:1;padding:9px 12px 10px;overflow:hidden;gap:3px}
+.bexp{position:absolute;z-index:3;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;background:var(--bc);color:#fff;border:2.5px solid var(--surface);font-size:20px;font-weight:800;line-height:23px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3);user-select:none}
+.tp-exp.open .bexp{bottom:auto;top:6px}
+.bn-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.bn-chip{font-size:10.5px;font-weight:700;line-height:1.2;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--bc) 15%,var(--surface));color:color-mix(in srgb,var(--bc) 78%,var(--ink));white-space:nowrap}
+.bn-apps{flex:none;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:auto;padding-top:5px;max-height:44%;overflow:hidden}
+.bn-apps b{flex-basis:100%;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.bn-chip.ap{background:var(--bc);color:#fff}
+.bn-none{font-size:11px;font-style:italic;color:var(--ink2)}
+.tp-exp.open .bn-text{margin-top:4px;flex:1 1 0}
+/* ---- asesino: casi sin esquinas redondeadas y degradado rojo de abajo hacia arriba, por encima de la imagen ---- */
+.bnode.bt-asesino{border-radius:.5px;border:1px solid #4a0610;color:#fff;background:linear-gradient(0deg,#7a0c18,#240b10 78%,#170a0c);box-shadow:0 1px 2px rgba(30,6,8,.4),0 10px 20px -8px rgba(110,8,20,.6)}
+.bt-asesino .bn-media,.bt-asesino.tp-foto .bn-media,.bt-asesino.tp-exp .bn-media,.bt-asesino.tp-exp:not(.open) .bn-media,.bt-asesino.tp-exp.open .bn-media{border-radius:.5px}
+.bkill{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;background:linear-gradient(0deg,rgba(176,14,32,.97) 0%,rgba(176,14,32,.66) 30%,rgba(176,14,32,.22) 60%,transparent 88%)}
+.bt-asesino .bn-body{position:relative;z-index:2}
+.bt-asesino .bn-title{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.bt-asesino .bn-meta{color:#ffb9c0}
+.bt-asesino .bn-text{color:#f2d4d7}
+.bt-asesino .bn-chip{background:rgba(255,255,255,.14);color:#ffd6da}
+.bt-asesino .bn-chip.ap{background:#d02a3c;color:#fff}
+.bt-asesino .bn-apps b{color:#ffb9c0}
+.bt-asesino .bn-none{color:#f2b9bf}
+.bt-asesino .bexp{background:#c4222f;border-color:#240b10}
+.bt-asesino .bn-media::after{box-shadow:none}
+/* ---- zonas (escenario y grupo): grandes, detrás de todo, redimensionables ---- */
+.bzone{position:absolute;pointer-events:none;border-radius:20px;border:2.5px dashed color-mix(in srgb,var(--zc) 80%,#000);background:color-mix(in srgb,var(--zc) 16%,transparent)}
+.bzone.bt-escenario{border-style:solid;border-width:3px;border-radius:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--zc) 24%,transparent),color-mix(in srgb,var(--zc) 8%,transparent));box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--zc) 10%,transparent),inset 0 0 46px color-mix(in srgb,var(--zc) 20%,transparent)}
+.bzone.enter{animation:bnIn .3s ease backwards}
+.bzone.sel{outline:2.5px solid var(--ink);outline-offset:4px}
+.bzone.target{outline:3px solid var(--verdin);outline-offset:4px}
+.bz-bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:.32;pointer-events:none}
+.bz-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.bz-head{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);display:flex;align-items:center;gap:7px;padding:6px 13px 6px 9px;border-radius:999px;background:color-mix(in srgb,var(--zc) 58%,var(--surface));border:1.5px solid color-mix(in srgb,var(--zc) 85%,#000);color:var(--ink);font-weight:800;font-size:13.5px;pointer-events:auto;cursor:grab;box-shadow:0 2px 6px -2px rgba(30,24,12,.3)}
+.bz-head svg{flex:none;width:16px;height:16px}
+.bz-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--serif);font-size:15px}
+.bz-title.ghost{font-style:italic;font-weight:600;opacity:.7}
+.bz-kind{flex:0 100 auto;min-width:0;overflow:hidden;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.65}
+.bz-text{position:absolute;left:16px;right:16px;top:54px;max-height:calc(100% - 72px);overflow:hidden;font-size:12.5px;line-height:1.45;color:var(--ink2);white-space:pre-wrap;word-break:break-word;pointer-events:none}
+.bzone .bport{background:color-mix(in srgb,var(--zc) 80%,#000)}
+.bzone:not(.sel) .bport{pointer-events:none}
+.bzone.sel .bport{opacity:1}
+#boardWrap.linking .bzone,#boardWrap.linkdrag .bzone{pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.bzone.enter{animation:none}}
 /* ---- nota adhesiva (cinta de papel, cuadrada, esquinas apenas redondeadas) ---- */
 .bm-i.bt-cinta .bm-dot{background:#f2d45c;border-radius:3px}
 .bnode.bt-cinta{--tc:#f2d45c;--bc:color-mix(in srgb,var(--tc) 55%,#000);width:168px;height:168px;display:block;border:0;border-radius:5px;color:#2b2416;transform:rotate(-1.2deg);
@@ -1152,7 +1218,7 @@ body.tl-open{overflow:hidden}
       <div class="panel-title" id="boardTitle">Pizarra</div>
       <div class="panel-sub" id="boardSub"></div>
       <div id="boardWrap" tabindex="-1">
-        <div id="boardWorld"><div id="boardRulers"></div><svg id="boardEdges" aria-hidden="true"></svg><div id="boardNodes"></div><div id="boardLabels"></div></div>
+        <div id="boardWorld"><div id="boardZones"></div><div id="boardRulers"></div><svg id="boardEdges" aria-hidden="true"></svg><div id="boardNodes"></div><div id="boardLabels"></div></div>
         <div class="bctl" id="boardCtl"></div>
         <div class="bhint" id="boardHint" role="status"></div>
         <div class="btool" id="boardTool"></div>
@@ -1443,6 +1509,7 @@ const BOARD_TYPES={
  capitulo:{es:'Capítulo',en:'Chapter',link:true,ref:'chapter'},
  novela:{es:'Novela',en:'Novel',link:true,ref:'novel'},
  escenario:{es:'Escenario',en:'Setting'},
+ grupo:{es:'Grupo',en:'Group'},
  evento:{es:'Evento',en:'Event'},
  objeto:{es:'Objeto',en:'Object'},
  nota:{es:'Nota',en:'Note'},
@@ -1452,8 +1519,8 @@ const BOARD_TYPES={
 const BOARD_KINDS=['novela','capitulos','cronologia'];
 const BOARD_KIND_REFS={novela:['char'],capitulos:['char','chapter'],cronologia:['novel']};
 const BOARD_KIND_ADD={
- novela:['personaje','antagonista','asesino','escenario','evento','objeto','nota','cinta'],
- capitulos:['capitulo','personaje','antagonista','asesino','evento','nota','cinta'],
+ novela:['personaje','antagonista','asesino','grupo','escenario','evento','objeto','nota','cinta'],
+ capitulos:['capitulo','personaje','antagonista','asesino','grupo','evento','nota','cinta'],
  cronologia:['novela','evento','nota','cinta']};
 /* Colores de la nota adhesiva (cinta de papel). La clave es lo único que se guarda; el color sale de esta tabla. */
 const BOARD_TAPE_COLORS={
@@ -1492,6 +1559,10 @@ const BOARD_LINKS={
  otro:{es:'Otro',en:'Other'}};
 const BOARD_MAX_NODES=400,BOARD_MAX_EDGES=1200,BOARD_MAX_TITLE=120,BOARD_MAX_TEXT=2000,BOARD_MAX_LABEL=60,BOARD_COORD=20000;
 /* Tarjeta de tamaño fijo y líneas de tiempo. BOARD_CARD_W/H y BOARD_MARK_GAP deben coincidir con el CSS (.bnode, .bc). */
+/* Plantillas de las tarjetas de persona (personaje, antagonista, asesino). w/h por defecto; el usuario puede cambiarlos a voluntad.
+   mitad = imagen en la mitad izquierda, nombre arriba y descripción abajo · foto = imagen grande y solo el nombre · exp = solo imagen y «+», que se abre en ficha. */
+const BOARD_TPLS={mitad:{es:'Mitad y mitad',en:'Half and half',w:300,h:150,mw:200,mh:100},foto:{es:'Foto',en:'Photo',w:190,h:240,mw:110,mh:140},exp:{es:'Expandible',en:'Expandable',w:310,h:330,mw:230,mh:240}};
+const BOARD_EXP_CLOSED=96,BOARD_ZONES=['escenario','grupo'],BOARD_ZONE_DEF={w:420,h:280},BOARD_ZONE_MIN={w:160,h:110},BOARD_SIZE_MAX=4000;
 const BOARD_CARD_W=284,BOARD_CARD_H=120,BOARD_MARK_GAP=310,BOARD_BAR_H=34,BOARD_BAND=420;
 const BOARD_RULER_UNITS={
  anio:{es:'Años',en:'Years'},
@@ -1528,7 +1599,11 @@ function normBoard(b,kind){
    /* etiqueta: solo en nodos de persona y solo claves de la lista blanca */
    tag:BOARD_TAG_TYPES.includes(type)&&hasOwn(BOARD_TAGS,n.tag)?n.tag:'',
    tagText:BOARD_TAG_TYPES.includes(type)&&hasOwn(BOARD_TAGS,n.tag)?str(n.tagText,BOARD_MAX_TAGTEXT).trim():'',
-   tagColor:hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde'})}
+   tagColor:hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde',
+   /* tamaño propio (0 = el de la plantilla), plantilla, ficha abierta y color de zona: solo claves/números acotados */
+   w:n.w>0?Math.round(num(n.w,60,BOARD_SIZE_MAX,0)):0,h:n.h>0?Math.round(num(n.h,60,BOARD_SIZE_MAX,0)):0,
+   tpl:BOARD_TAG_TYPES.includes(type)&&hasOwn(BOARD_TPLS,n.tpl)?n.tpl:'mitad',open:n.open===true,
+   zc:hasOwn(BOARD_TAPE_COLORS,n.zc)?n.zc:(type==='escenario'?'azul':'verde')})}
  const nmap=new Map(out.nodes.map(n=>[n.id,n])),eids=new Set();
  for(const e of (Array.isArray(b.edges)?b.edges:[]).slice(0,BOARD_MAX_EDGES)){
   if(!e||typeof e!=='object'||!isSafeId(e.id)||eids.has(e.id)||ids.has(e.id)||rmap.has(e.id))continue;
@@ -4107,7 +4182,21 @@ const bNode=id=>bw().nodes.find(n=>n.id===id);
 const bEdge=id=>bw().edges.find(e=>e.id===id);
 const bChar=id=>id&&cur?cur.story.characters.find(c=>c.id===id)||null:null;
 const bNovel=id=>id?state.novels.find(n=>n.id===id)||null:null;
-const bSize=n=>n.type==='cinta'?{w:BOARD_NOTE_SIZE,h:BOARD_NOTE_SIZE}:{w:BOARD_CARD_W,h:BOARD_CARD_H};
+const bIsZone=n=>!!n&&BOARD_ZONES.includes(n.type);
+const bTpl=n=>n&&BOARD_TAG_TYPES.includes(n.type)&&hasOwn(BOARD_TPLS,n.tpl)?n.tpl:'mitad';
+/* Tamaño de un nodo: el suyo si lo cambió, y si no el de su plantilla. Una ficha expandible cerrada es un cuadrito fijo. */
+function bSize(n){
+ if(n.type==='cinta')return{w:n.w||BOARD_NOTE_SIZE,h:n.h||BOARD_NOTE_SIZE};
+ if(bIsZone(n))return{w:n.w||BOARD_ZONE_DEF.w,h:n.h||BOARD_ZONE_DEF.h};
+ if(!BOARD_TAG_TYPES.includes(n.type))return{w:n.w||BOARD_CARD_W,h:n.h||BOARD_CARD_H};
+ const t=bTpl(n),d=BOARD_TPLS[t];
+ if(t==='exp'&&!n.open)return{w:BOARD_EXP_CLOSED,h:BOARD_EXP_CLOSED};
+ return{w:n.w||d.w,h:n.h||d.h}}
+function bMinSize(n){
+ if(bIsZone(n))return BOARD_ZONE_MIN;
+ if(n.type==='cinta')return{w:110,h:90};
+ if(!BOARD_TAG_TYPES.includes(n.type))return{w:200,h:90};
+ const d=BOARD_TPLS[bTpl(n)];return{w:d.mw,h:d.mh}}
 function bUseKind(k){B.kind=k;B.sel=null;B.link=null;B.drag=null;B.pinch=null;B.ptrs.clear();B.hover=null;B.dropRuler=null;bWrap().classList.remove('linking');bHint('');bCloseMenu()}
 const bView=()=>bw().view;
 const btLabel=k=>tr(BOARD_TYPES[k].es,BOARD_TYPES[k].en);
@@ -4129,11 +4218,16 @@ function bFit(){const b=bw(),w=bWrap(),W=w.clientWidth,H=w.clientHeight,v=b.view
  const pad=60,z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2),1.2),.25,2.5);
  v.z=z;v.x=(W-(x1-x0)*z)/2-x0*z;v.y=(H-(y1-y0)*z)/2-y0*z;v.set=true;bApplyView();persistSoon()}
 /* ---- geometría de conexiones: del borde de un nodo al borde del otro, con curva suave ---- */
-function bAnchor(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return{x:cx,y:cy};
- const s=Math.min(dx?(r.w/2)/Math.abs(dx):Infinity,dy?(r.h/2)/Math.abs(dy):Infinity);return{x:cx+dx*s,y:cy+dy*s}}
-function bCurve(p1,p2){const dx=p2.x-p1.x,dy=p2.y-p1.y,horiz=Math.abs(dx)>=Math.abs(dy),sx=Math.sign(dx)||1,sy=Math.sign(dy)||1,
- k=Math.max(30,Math.min(140,(horiz?Math.abs(dx):Math.abs(dy))*.5)),
- c1=horiz?{x:p1.x+sx*k,y:p1.y}:{x:p1.x,y:p1.y+sy*k},c2=horiz?{x:p2.x-sx*k,y:p2.y}:{x:p2.x,y:p2.y-sy*k},f=v=>Math.round(v*10)/10;
+/* Las conexiones salen del CENTRO del borde izquierdo o derecho de cada nodo: la que mira hacia el otro. */
+const bFixPt=v=>Math.round(v*10)/10;
+function bSides(ra,rc){
+ /* si los dos se solapan en horizontal (uno encima del otro), la curva sale y llega por el mismo lado, en C, en vez de dar una vuelta */
+ if(ra.x<rc.x+rc.w-14&&rc.x<ra.x+ra.w-14)return{p1:{x:ra.x+ra.w,y:ra.y+ra.h/2},s1:1,p2:{x:rc.x+rc.w,y:rc.y+rc.h/2},s2:1};
+ const right=ra.x+ra.w/2<=rc.x+rc.w/2;
+ return{p1:{x:right?ra.x+ra.w:ra.x,y:ra.y+ra.h/2},s1:right?1:-1,p2:{x:right?rc.x:rc.x+rc.w,y:rc.y+rc.h/2},s2:right?-1:1}}
+/* s1/s2: hacia dónde sale la curva en cada extremo (+1 derecha, -1 izquierda). */
+function bCurve(p1,s1,p2,s2){const k=Math.max(40,Math.min(150,Math.abs(p2.x-p1.x)*.5+Math.abs(p2.y-p1.y)*.12)),f=bFixPt,
+ c1={x:p1.x+s1*k,y:p1.y},c2={x:p2.x+s2*k,y:p2.y};
  return{p1,p2,c1,c2,mid:{x:(p1.x+3*c1.x+3*c2.x+p2.x)/8,y:(p1.y+3*c1.y+3*c2.y+p2.y)/8},d:`M${f(p1.x)} ${f(p1.y)}C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`}}
 /* Etiqueta de un nodo (clave de la lista blanca o ''). Solo cuentan los nodos de persona. */
 const bTagOf=n=>n&&BOARD_TAG_TYPES.includes(n.type)&&hasOwn(BOARD_TAGS,n.tag)?n.tag:'';
@@ -4148,16 +4242,15 @@ const BOARD_TAG_ROT=7*Math.PI/180;
 function bTagTop(n){const t=bTagRect(n),r=BOARD_TAG_ROT;return{x:t.x+t.w-(t.w/2)*Math.cos(r),y:t.y-(t.w/2)*Math.sin(r)-1}}
 /* Curva hasta una etiqueta: sale del asesino hacia ella y le CAE ENCIMA desde arriba (si no, la tarjeta, que se dibuja
    encima de las líneas, taparía el final). Si el asesino queda a la derecha, llega desde arriba y un poco de ese lado. */
-function bTagCurve(ra,p2){const p1=bAnchor(ra,p2.x,p2.y),dx=p2.x-p1.x,dy=p2.y-p1.y,horiz=Math.abs(dx)>=Math.abs(dy),f=v=>Math.round(v*10)/10,
- k1=Math.max(30,Math.min(140,(horiz?Math.abs(dx):Math.abs(dy))*.5)),k2=Math.max(40,Math.min(150,Math.hypot(dx,dy)*.4)),
+function bTagCurve(p1,s1,p2){const dx=p2.x-p1.x,dy=p2.y-p1.y,f=bFixPt,
+ k1=Math.max(30,Math.min(140,Math.abs(dx)*.5)),k2=Math.max(40,Math.min(150,Math.hypot(dx,dy)*.4)),
  /* en horizontal, el primer tramo ya sube hasta 30 px por encima de la etiqueta: así rodea la esquina de la tarjeta en vez de entrar bajo ella */
- c1=horiz?{x:p1.x+(Math.sign(dx)||1)*k1,y:Math.min(p1.y,p2.y-30)}:{x:p1.x,y:p1.y+(Math.sign(dy)||1)*k1},
+ c1={x:p1.x+s1*k1,y:Math.min(p1.y,p2.y-30)},
  c2=dx<0?{x:p2.x+k2*.45,y:p2.y-k2*.85}:{x:p2.x,y:p2.y-k2};
  return{p1,p2,c1,c2,mid:{x:(p1.x+3*c1.x+3*c2.x+p2.x)/8,y:(p1.y+3*c1.y+3*c2.y+p2.y)/8},d:`M${f(p1.x)} ${f(p1.y)}C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`}}
 function bGeom(a,c,viaTag){const ra=bRect(a);
- if(viaTag)return bTagCurve(ra,bTagTop(c));
- const rc=bRect(c),ca={x:ra.x+ra.w/2,y:ra.y+ra.h/2},cc={x:rc.x+rc.w/2,y:rc.y+rc.h/2};
- return bCurve(bAnchor(ra,cc.x,cc.y),bAnchor(rc,ca.x,ca.y))}
+ if(viaTag){const t=bTagTop(c),right=ra.x+ra.w/2<=t.x;return bTagCurve({x:right?ra.x+ra.w:ra.x,y:ra.y+ra.h/2},right?1:-1,t)}
+ const rc=bRect(c),S=bSides(ra,rc);return bCurve(S.p1,S.s1,S.p2,S.s2)}
 const bViaTag=(e,c)=>!!(e&&e.tag&&bTagOf(c));
 function bAge(ch){const m=ch&&/\d+/.exec(ch.age||'');return m?+m[0]:null}
 /* Etiqueta por defecto de un camino de sangre según el estado de la víctima. */
@@ -4222,8 +4315,8 @@ function bDrawEdges(){
   l.textContent=(e.label||(via?bCulpaWord(c):blLabel(k)))+(dif!==null?'  Δ'+dif:'');
   if(dif!==null)l.title=tr('Diferencia de edad: '+dif,'Age difference: '+dif);
   l.style.left=g.mid.x+'px';l.style.top=g.mid.y+'px';lab.appendChild(l)}
- if(B.link&&B.link.pt){const a=bNode(B.link.from);if(a){const ra=bRect(a),p=B.link.pt,t=mk('path','be be-temp');
-  t.setAttribute('d',bCurve(bAnchor(ra,p.x,p.y),p).d);svg.appendChild(t)}}}
+ if(B.link&&B.link.pt){const a=bNode(B.link.from);if(a){const ra=bRect(a),p=B.link.pt,t=mk('path','be be-temp'),right=ra.x+ra.w/2<=p.x;
+  t.setAttribute('d',bCurve({x:right?ra.x+ra.w:ra.x,y:ra.y+ra.h/2},right?1:-1,p,right?-1:1).d);svg.appendChild(t)}}}
 function bDraw(){if(B.raf)return;B.raf=requestAnimationFrame(()=>{B.raf=0;if(!bShown())return;bDrawEdges();bPlaceTool()})}
 /* ---- nodos ---- */
 /* Iconos de las plantillas (trazos fijos, sin datos del usuario). */
@@ -4235,7 +4328,8 @@ const BOARD_ICON={
  nota:['M5 4h10l4 4v12H5V4z','M15 4v4h4M8 12h8M8 16h6'],
  capitulo:['M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z','M5 17a3 3 0 013-3h11'],
  novela:['M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2V5z','M8 7h7M8 11h5'],
- cinta:['M5 5h14v14H5z']};
+ cinta:['M5 5h14v14H5z'],
+ grupo:['M8 11a3 3 0 100-6 3 3 0 000 6z','M16.5 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z','M2.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5','M14.5 15c.6-.3 1.3-.5 2-.5 2.5 0 4.5 1.8 4.5 4.5']};
 function bIcon(t){const svg=document.createElementNS(SVGNS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
  svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
  for(const d of (BOARD_ICON[t]||BOARD_ICON.nota)){const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',d);svg.appendChild(p)}return svg}
@@ -4255,39 +4349,76 @@ function bResolve(n){
   else if(!n.refId)r.meta=tr('Novela hipotética','Hypothetical novel')}
  if(!r.ini&&r.name&&BOARD_TYPES[t].link)r.ini=r.name[0].toUpperCase();
  return r}
+const bEl=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x};
+function bPorts(el){for(const side of ['l','r']){el.appendChild(bEl('span','bport '+side))}}
+/* Zonas (escenario y grupo): un recuadro grande y translúcido DETRÁS de los nodos. Solo la cabecera, las asas y los puntos reciben el toque;
+   el resto deja pasar el dedo (para mover la pizarra) salvo mientras se está conectando. */
+function bBuildZone(n,R){
+ const sz=bSize(n),el=bEl('div','bzone bt-'+n.type);el.setAttribute('data-id',n.id);
+ el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.width=sz.w+'px';el.style.height=sz.h+'px';
+ el.style.setProperty('--zc',BOARD_TAPE_COLORS[hasOwn(BOARD_TAPE_COLORS,n.zc)?n.zc:(n.type==='escenario'?'azul':'verde')].c);
+ if(B.fresh.has(n.id)){el.classList.add('enter');B.fresh.delete(n.id)}
+ if(R.imgId){const bg=bEl('div','bz-bg'),im=document.createElement('img');im.alt='';im.setAttribute('data-img',R.imgId);bg.appendChild(im);el.appendChild(bg)}
+ const head=bEl('div','bz-head');head.appendChild(bIcon(n.type));
+ const nm=bEl('span','bz-title',R.name||btLabel(n.type));if(!R.name)nm.classList.add('ghost');head.appendChild(nm);
+ head.appendChild(bEl('span','bz-kind',btLabel(n.type)));el.appendChild(head);
+ if(R.text)el.appendChild(bEl('div','bz-text',R.text));
+ bPorts(el);el.appendChild(bEl('span','bres'));return el}
 function bBuildNode(n){
  const R=bResolve(n),t=R.t;
- const el=document.createElement('div');el.className='bnode bt-'+t;el.setAttribute('data-id',n.id);el.style.left=n.x+'px';el.style.top=n.y+'px';
+ if(bIsZone(n))return bBuildZone(n,R);
+ const sz=bSize(n),tp=BOARD_TAG_TYPES.includes(t)?bTpl(n):'',open=tp==='exp'&&n.open;
+ const el=bEl('div','bnode bt-'+t+(tp?' tp-'+tp:'')+(open?' open':''));el.setAttribute('data-id',n.id);el.style.left=n.x+'px';el.style.top=n.y+'px';
+ el.style.width=sz.w+'px';el.style.height=sz.h+'px';
  if(B.fresh.has(n.id)){el.classList.add('enter');B.fresh.delete(n.id)}
- const body=document.createElement('div');body.className='bn-body';
- const title=document.createElement('div');title.className='bn-title';
+ const body=bEl('div','bn-body'),title=bEl('div','bn-title');
  if(R.name)title.textContent=R.name;
  else{title.classList.add('ghost');title.textContent=R.orphan?(R.ref==='chapter'?tr('Capítulo quitado','Chapter removed'):R.ref==='novel'?tr('Novela quitada','Novel removed'):tr('Ficha quitada','Sheet removed')):t==='cinta'?tr('Nota','Note'):tr('Sin título','Untitled')}
  if(t==='cinta'){
   el.style.setProperty('--tc',BOARD_TAPE_COLORS[hasOwn(BOARD_TAPE_COLORS,n.color)?n.color:'amarillo'].c);
-  if(R.name||!R.text)body.appendChild(title)}
+  if(R.name||!R.text)body.appendChild(title);
+  if(R.text)body.appendChild(bEl('div','bn-text',R.text))}
  else{
-  const media=document.createElement('div');media.className='bn-media';
+  const media=bEl('div','bn-media');
   if(R.imgId){const im=document.createElement('img');im.alt='';im.setAttribute('data-img',R.imgId);media.appendChild(im)}
-  else if(R.num!==null){const x=document.createElement('span');x.className='bn-ini';x.textContent=String(R.num);media.appendChild(x)}
-  else if(R.ini){const x=document.createElement('span');x.className='bn-ini';x.textContent=R.ini;media.appendChild(x)}
+  else if(R.num!==null)media.appendChild(bEl('span','bn-ini',String(R.num)));
+  else if(R.ini)media.appendChild(bEl('span','bn-ini',R.ini));
   else media.appendChild(bIcon(t));
-  el.appendChild(media);body.appendChild(title);
-  const meta=document.createElement('div');meta.className='bn-meta';meta.textContent=R.meta;body.appendChild(meta)}
- if(R.text){const tx=document.createElement('div');tx.className='bn-text';tx.textContent=R.text;body.appendChild(tx)}
- el.appendChild(body);
+  el.appendChild(media);
+  if(t==='asesino')el.appendChild(bEl('span','bkill')); /* degradado rojo de abajo hacia arriba, por encima de la imagen */
+  if(tp==='foto')body.appendChild(title);                       /* foto: solo el nombre, centrado */
+  else if(tp==='exp'&&!open){title.className='bn-title';el.title=R.name||''; }     /* cerrada: solo imagen y «+» */
+  else{
+   body.appendChild(title);
+   if(tp==='exp'){ /* abierta: ficha completa */
+    const ch=bChar(n.charId),chips=bEl('div','bn-chips'),chip=(k,v)=>{if(v)chips.appendChild(bEl('span','bn-chip',k?k+' '+v:v))};
+    if(ch){if(ch.role)chip('',roleLabel(ch.role));chip(tr('Edad','Age'),(ch.age||'').trim());chip(tr('Altura','Height'),(ch.height||'').trim())}
+    else chip('',R.meta);
+    body.appendChild(chips);
+    if(R.text)body.appendChild(bEl('div','bn-text',R.text));
+    const ap=ch&&cur?appearances(ch):[];
+    if(ch){const box=bEl('div','bn-apps');box.appendChild(bEl('b','',tr('Aparece en','Appears in')));
+     if(ap.length)for(const a of ap.slice(0,24))box.appendChild(bEl('span','bn-chip ap',(tr('Cap. ','Ch. ')+(a.i+1))));
+     else box.appendChild(bEl('span','bn-none',tr('Aún en ningún capítulo','Not in any chapter yet')));
+     body.appendChild(box)}}
+   else{body.appendChild(bEl('div','bn-meta',R.meta));if(R.text)body.appendChild(bEl('div','bn-text',R.text))}}}
+ if(tp!=='exp'||open||t==='cinta'){if(body.childNodes.length)el.appendChild(body)}
+ if(tp==='exp'){const bt=bEl('span','bexp',open?'−':'+');bt.setAttribute('role','button');bt.setAttribute('aria-label',open?tr('Cerrar ficha','Close card'):tr('Abrir ficha','Open card'));el.appendChild(bt)}
  /* etiqueta de estado en la esquina (solo textContent y claves fijas) */
  const tg=bTagOf(n);
- if(tg){const t=document.createElement('span');t.className='btag btag-'+tg;t.textContent=bTagText(n);
-  if(tg==='libre')t.style.setProperty('--tgc',BOARD_TAG_COLORS[hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde'].c);
-  el.appendChild(t)}
- const port=document.createElement('span');port.className='bport';el.appendChild(port);
+ if(tg){const tl=bEl('span','btag btag-'+tg,bTagText(n));
+  if(tg==='libre')tl.style.setProperty('--tgc',BOARD_TAG_COLORS[hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde'].c);
+  el.appendChild(tl)}
+ bPorts(el);if(!(tp==='exp'&&!open))el.appendChild(bEl('span','bres'));
  return el}
 /* Las imágenes de nodos se leen de IndexedDB por id; si falta, se queda la plantilla de color. */
-async function bHydrate(layer){for(const im of layer.querySelectorAll('.bn-media img[data-img]')){const u=await imgURL(im.dataset.img);if(!im.isConnected)continue;if(u)im.src=u;else im.remove()}}
-function bRenderNodes(){const layer=$('#boardNodes');layer.replaceChildren();B.els.clear();
- for(const n of bw().nodes){const el=bBuildNode(n);layer.appendChild(el);B.els.set(n.id,el)}
- bHydrate(layer)}
+async function bHydrate(layer){for(const im of layer.querySelectorAll('img[data-img]')){const u=await imgURL(im.dataset.img);if(!im.isConnected)continue;if(u)im.src=u;else im.remove()}}
+function bRenderNodes(){const layer=$('#boardNodes'),zl=$('#boardZones');layer.replaceChildren();zl.replaceChildren();B.els.clear();
+ /* las zonas, de mayor a menor área, para que una zona pequeña quede sobre la grande que la contiene */
+ const area=n=>{const z=bSize(n);return z.w*z.h},ns=bw().nodes;
+ for(const n of ns.filter(bIsZone).sort((a,c)=>area(c)-area(a))){const el=bBuildNode(n);zl.appendChild(el);B.els.set(n.id,el)}
+ for(const n of ns){if(bIsZone(n))continue;const el=bBuildNode(n);layer.appendChild(el);B.els.set(n.id,el)}
+ bHydrate(layer);bHydrate(zl)}
 /* ---- líneas de tiempo: regla con marcas; lo que se suelta dentro de su franja queda anclado a la columna ---- */
 function bRulerLabel(r,i){const c=((r.labels&&r.labels[i])||'').trim();if(c)return c;const n=r.start+i;
  switch(r.unit){
@@ -4339,6 +4470,15 @@ function bBuildTool(){
   for(const k of Object.keys(BOARD_TAPE_COLORS)){const b=document.createElement('button');b.type='button';b.className='bsw'+(nd.color===k?' on':'');b.style.background=BOARD_TAPE_COLORS[k].c;
    const nm=tr(BOARD_TAPE_COLORS[k].es,BOARD_TAPE_COLORS[k].en);b.title=nm;b.setAttribute('aria-label',nm);
    b.onclick=()=>{nd.color=k;B.lastTape=k;touch();persist();bRefresh()};row.appendChild(b)}
+  t.appendChild(row)}
+ if(nd&&bIsZone(nd)){const row=document.createElement('div');row.className='bsw-row';
+  for(const k of Object.keys(BOARD_TAPE_COLORS)){const b=document.createElement('button');b.type='button';b.className='bsw'+(nd.zc===k?' on':'');b.style.background=BOARD_TAPE_COLORS[k].c;
+   const nm=tr(BOARD_TAPE_COLORS[k].es,BOARD_TAPE_COLORS[k].en);b.title=nm;b.setAttribute('aria-label',nm);
+   b.onclick=()=>{nd.zc=k;touch();persist();bRefresh()};row.appendChild(b)}
+  t.appendChild(row)}
+ if(nd&&BOARD_TAG_TYPES.includes(nd.type)){const row=document.createElement('div');row.className='bsw-row';
+  for(const k of Object.keys(BOARD_TPLS)){const b=document.createElement('button');b.type='button';b.className='btn btn-sm'+(bTpl(nd)===k?' btn-pri':' btn-ghost');b.textContent=tr(BOARD_TPLS[k].es,BOARD_TPLS[k].en);
+   b.onclick=()=>{if(bTpl(nd)!==k){nd.tpl=k;nd.w=0;nd.h=0;nd.open=false;touch();persist();bRefresh()}};row.appendChild(b)}
   t.appendChild(row)}}
 function bPlaceTool(){
  const t=$('#boardTool'),s=B.sel,w=bWrap();
@@ -4366,8 +4506,8 @@ function bAddNode(type,pt){
  const b=bw();if(!hasOwn(BOARD_TYPES,type))return;
  if(b.nodes.length>=BOARD_MAX_NODES){toast(tr(`Límite de ${BOARD_MAX_NODES} nodos por pizarra.`,`Limit of ${BOARD_MAX_NODES} nodes per board.`),{icon:'warn'});return}
  const sz=bSize({type});
- const n={id:'bn_'+uid(),type,x:Math.round(clamp(pt.x-sz.w/2,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(pt.y-sz.h/2,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:null,refId:null,color:type==='cinta'?B.lastTape:'amarillo',img:null,ruler:null,mark:0,tag:'',tagText:'',tagColor:'verde'};
- const r=bFindRuler(n.x+sz.w/2,n.y+sz.h/2);if(r)bAnchorNode(n,r);
+ const n={id:'bn_'+uid(),type,x:Math.round(clamp(pt.x-sz.w/2,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(pt.y-sz.h/2,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:null,refId:null,color:type==='cinta'?B.lastTape:'amarillo',img:null,ruler:null,mark:0,tag:'',tagText:'',tagColor:'verde',w:0,h:0,tpl:'mitad',open:false,zc:type==='escenario'?'azul':'verde'};
+ const r=bIsZone(n)?null:bFindRuler(n.x+sz.w/2,n.y+sz.h/2);if(r)bAnchorNode(n,r);
  b.nodes.push(n);B.fresh.add(n.id);touch();persist();bRefresh();bSelect({k:'n',id:n.id});bEditNode(n.id,true)}
 /* Trae a la pizarra lo que ya existe y aún no está: fichas (novela), capítulos (capítulos) o novelas de la biblioteca (cronología). */
 function bBring(){
@@ -4382,14 +4522,14 @@ function bBring(){
  else if(bRulers().length){const r0=bRulers()[0],rows=Math.ceil(list.length/cols);ox=r0.x+(BOARD_MARK_GAP-BOARD_CARD_W)/2;oy=r0.y-BOARD_BAR_H-60-rows*gy+30} /* sobre la primera línea de tiempo, sin tapar su barra */
  else{const w=bWrap(),r=w.getBoundingClientRect(),c=bToWorld(r.left+r.width/2,r.top+r.height/2);ox=c.x-(cols*gx-70)/2;oy=c.y-(Math.ceil(list.length/cols)*gy-30)/2}
  list.forEach((c,i)=>{const id='bn_'+uid();B.fresh.add(id);
-  const node={id,type:k==='novela'?(c.role==='antagonista'?'antagonista':'personaje'):k==='capitulos'?'capitulo':'novela',x:Math.round(clamp(ox+(i%cols)*gx,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(oy+Math.floor(i/cols)*gy,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:k==='novela'?c.id:null,refId:k==='novela'?null:c.id,color:'amarillo',img:null,ruler:null,mark:0};
+  const node={id,type:k==='novela'?(c.role==='antagonista'?'antagonista':'personaje'):k==='capitulos'?'capitulo':'novela',x:Math.round(clamp(ox+(i%cols)*gx,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(oy+Math.floor(i/cols)*gy,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:k==='novela'?c.id:null,refId:k==='novela'?null:c.id,color:'amarillo',img:null,ruler:null,mark:0,w:0,h:0,tpl:'mitad',open:false,zc:'verde'};
   b.nodes.push(node)});
  touch();persist();bRefresh();bFit();
  toast(k==='novela'?tr(`${list.length} personaje(s) añadidos a la pizarra.`,`${list.length} character(s) added to the board.`):k==='capitulos'?tr(`${list.length} capítulo(s) añadidos, en orden de lectura.`,`${list.length} chapter(s) added, in reading order.`):tr(`${list.length} novela(s) añadidas a la cronología.`,`${list.length} novel(s) added to the timeline.`),{icon:'frog'})}
 const bAddChars=bBring;
 /* Ordena por tipo en columnas (personajes por rol y nombre). Los nodos anclados a una línea no se tocan. Se puede deshacer. */
 function bArrange(){
- const b=bw(),free=b.nodes.filter(n=>!n.ruler);
+ const b=bw(),free=b.nodes.filter(n=>!n.ruler&&!bIsZone(n)); /* las zonas no se ordenan: son el fondo */
  if(free.length<2){toast(tr('No hay nodos sueltos que ordenar.','There are no loose nodes to arrange.'),{icon:'check'});return}
  const before=free.map(n=>({n,x:n.x,y:n.y})),order=['personaje','antagonista','asesino','capitulo','novela','escenario','evento','objeto','nota','cinta'],rank={protagonista:0,secundario:1,antagonista:2};
  const nm=n=>{const c=bChar(n.charId);return((c?c.name:n.title)||'').trim().toLowerCase()},rk=n=>{const c=bChar(n.charId);return c&&hasOwn(rank,c.role)?rank[c.role]:3};
@@ -4423,15 +4563,17 @@ function bRefOptions(ref,sel){
  return o('',none)+list.map(([v,l])=>o(v,l)).join('')}
 function bEditNode(id,isNew){
  const n=bNode(id);if(!n)return;let saved=false,newImg; /* newImg: undefined sin cambios, null quitada, string nueva */
- let color=hasOwn(BOARD_TAPE_COLORS,n.color)?n.color:'amarillo',shownRef=BOARD_TYPES[n.type].ref||null;
+ let color=bIsZone(n)?(hasOwn(BOARD_TAPE_COLORS,n.zc)?n.zc:'verde'):(hasOwn(BOARD_TAPE_COLORS,n.color)?n.color:'amarillo'),shownRef=BOARD_TYPES[n.type].ref||null;
  const types=BOARD_KIND_ADD[B.kind].slice();if(!types.includes(n.type))types.push(n.type);
  const typeOpts=types.map(k=>`<option value="${k}"${n.type===k?' selected':''}>${esc(btLabel(k))}</option>`).join('');
  const sw=Object.keys(BOARD_TAPE_COLORS).map(k=>{const nm=tr(BOARD_TAPE_COLORS[k].es,BOARD_TAPE_COLORS[k].en);return`<button type="button" class="bsw" data-c="${k}" style="background:${BOARD_TAPE_COLORS[k].c}" title="${esc(nm)}" aria-label="${esc(nm)}"></button>`}).join('');
  let tagColor=hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde';
  const tagOpts=Object.keys(BOARD_TAGS).map(k=>`<option value="${k}"${bTagOf(n)===k?' selected':''}>${esc(tr(BOARD_TAGS[k].es,BOARD_TAGS[k].en))}</option>`).join('');
  const tsw=Object.keys(BOARD_TAG_COLORS).map(k=>{const nm=tr(BOARD_TAG_COLORS[k].es,BOARD_TAG_COLORS[k].en);return`<button type="button" class="tgsw" data-tc="${k}" style="background:${BOARD_TAG_COLORS[k].c}" title="${esc(nm)}" aria-label="${esc(nm)}"></button>`}).join('');
+ const tplOpts=Object.keys(BOARD_TPLS).map(k=>`<option value="${k}"${bTpl(n)===k?' selected':''}>${esc(tr(BOARD_TPLS[k].es,BOARD_TPLS[k].en))}</option>`).join('');
  const m=openModal({title:isNew?tr('Nuevo nodo','New node'):tr('Editar nodo','Edit node'),foot:true,onClose:()=>{if(!saved){if(typeof newImg==='string')idbDel(newImg).catch(()=>{});if(isNew)bRemoveNode(id,true)}},
   body:`<div class="bfield"><label>${esc(tr('Tipo','Type'))}</label><select id="bnType">${typeOpts}</select></div>
+  <div class="bfield" id="bnTplRow"><label>${esc(tr('Diseño de la tarjeta','Card design'))}</label><select id="bnTpl">${tplOpts}</select><div class="hint">${esc(tr('Mitad y mitad: imagen a la izquierda, nombre y descripción a la derecha. Foto: solo imagen y nombre. Expandible: un cuadrito con «+» que se abre en ficha. Cambiar el diseño restablece el tamaño.','Half and half: image on the left, name and description on the right. Photo: image and name only. Expandable: a small square with “+” that opens into a full card. Changing the design resets the size.'))}</div></div>
   <div class="bfield" id="bnRefRow"><label id="bnRefLab"></label><select id="bnRef">${shownRef?bRefOptions(shownRef,n.charId||n.refId||''):''}</select><div class="hint" id="bnRefHint"></div></div>
   <div class="bfield" id="bnColorRow"><label>${esc(tr('Color','Color'))}</label><div class="bsw-row">${sw}</div></div>
   <div class="bfield" id="bnTitleRow"><label>${esc(tr('Título','Title'))}</label><input id="bnTitle" maxlength="${BOARD_MAX_TITLE}" value="${esc(n.title)}"></div>
@@ -4447,7 +4589,7 @@ function bEditNode(id,isNew){
   q('#bnRefRow').style.display=ref?'':'none';
   if(ref){q('#bnRefLab').textContent=tr(BOARD_REF_LABEL[ref][0],BOARD_REF_LABEL[ref][1]);q('#bnRefHint').textContent=tr(BOARD_REF_HINT[ref][0],BOARD_REF_HINT[ref][1])}
   q('#bnTitleRow').style.display=(ref&&q('#bnRef').value)?'none':'';
-  q('#bnColorRow').style.display=t==='cinta'?'':'none';q('#bnImgRow').style.display=t==='cinta'?'none':'';
+  q('#bnTplRow').style.display=BOARD_TAG_TYPES.includes(t)?'':'none';q('#bnColorRow').style.display=(t==='cinta'||BOARD_ZONES.includes(t))?'':'none';q('#bnImgRow').style.display=t==='cinta'?'none':'';
   q('#bnTextLab').textContent=t==='novela'?tr('Descripción (opcional)','Description (optional)'):tr('Nota','Note');
   q('#bnImgLab').textContent=t==='novela'?tr('Portada (opcional)','Cover (optional)'):tr('Imagen (opcional)','Image (optional)');
   q('#bnImgRm').style.display=curImg()?'':'none';q('#bnImgSt').textContent=curImg()?tr('Imagen lista.','Image ready.'):tr('Sin imagen.','No image.');
@@ -4469,10 +4611,12 @@ function bEditNode(id,isNew){
  m.foot.querySelector('[data-x]').onclick=()=>m.close();
  m.foot.querySelector('[data-ok]').onclick=()=>{
   const t=q('#bnType').value,ref=BOARD_TYPES[t].ref||null,v=q('#bnRef').value;
-  n.type=t;
+  const wasZone=bIsZone(n),oldTpl=bTpl(n);n.type=t;
+  const nt=BOARD_TAG_TYPES.includes(t)&&hasOwn(BOARD_TPLS,q('#bnTpl').value)?q('#bnTpl').value:'mitad';
+  if(nt!==oldTpl||wasZone!==bIsZone(n)){n.w=0;n.h=0;n.open=false}n.tpl=nt;
   n.charId=ref==='char'&&v&&cur&&cur.story.characters.some(c=>c.id===v)?v:null;
   n.refId=ref==='chapter'&&v&&cur&&cur.chapters.some(c=>c.id===v)?v:(ref==='novel'&&v&&state.novels.some(x=>x.id===v)?v:null);
-  n.color=color;if(t==='cinta')B.lastTape=color;
+  if(BOARD_ZONES.includes(t))n.zc=color;else n.color=color;if(t==='cinta')B.lastTape=color;
   const tk=BOARD_TAG_TYPES.includes(t)&&hasOwn(BOARD_TAGS,q('#bnTag').value)?q('#bnTag').value:'';
   n.tag=tk;n.tagText=tk?q('#bnTagText').value.trim().slice(0,BOARD_MAX_TAGTEXT):'';n.tagColor=tagColor;
   if(!tk)for(const ed of bw().edges)if(ed.to===n.id&&ed.tag)ed.tag=false; /* sin etiqueta, el camino de sangre vuelve a llegar al borde de la tarjeta */
@@ -4559,7 +4703,7 @@ function bPinchMove(){const p=[...B.ptrs.values()];if(p.length<2||!B.pinch)retur
  const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,nz=clamp(s.z*d/s.d,.25,2.5),k=nz/s.z;
  v.x=(mx-r.left)-(s.mx-r.left-s.vx)*k;v.y=(my-r.top)-(s.my-r.top-s.vy)*k;v.z=nz;v.set=true;bApplyView()}
 /* Al arrastrar una conexión: el nodo bajo el dedo se resalta; si el destino sería su etiqueta, se resalta la etiqueta. */
-function bHover(e){const el=document.elementFromPoint(e.clientX,e.clientY),nd=el&&el.closest?el.closest('.bnode'):null,tg=el&&el.closest?el.closest('.btag'):null,id=nd?nd.getAttribute('data-id'):null;
+function bHover(e){const el=document.elementFromPoint(e.clientX,e.clientY),nd=el&&el.closest?el.closest('.bnode,.bzone'):null,tg=el&&el.closest?el.closest('.btag'):null,id=nd?nd.getAttribute('data-id'):null;
  bClearHover();
  B.hover=id&&B.drag&&id!==B.drag.nid?id:null;
  const he=B.hover&&B.els.get(B.hover);
@@ -4573,10 +4717,13 @@ function bDown(e){
  try{w.setPointerCapture(e.pointerId)}catch(_){}
  if(B.ptrs.size===2){bStartPinch();return}
  if(B.ptrs.size>2)return;
- const port=e.target.closest('.bport'),nd=e.target.closest('.bnode'),ed=e.target.closest('[data-eid]'),rl=e.target.closest('.bruler-bar'),v=bView();
+ const port=e.target.closest('.bport'),res=e.target.closest('.bres'),nd=e.target.closest('.bnode,.bzone'),ed=e.target.closest('[data-eid]'),rl=e.target.closest('.bruler-bar'),v=bView();
  const d={id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false,mode:'pan',ox:v.x,oy:v.y};
- if(port&&nd){d.mode='link';d.nid=nd.getAttribute('data-id')}
- else if(nd){d.mode='node';d.nid=nd.getAttribute('data-id');d.tag=!!e.target.closest('.btag');const n=bNode(d.nid);if(!n)return;d.ox=n.x;d.oy=n.y}
+ if(res&&nd){d.mode='resize';d.nid=nd.getAttribute('data-id');const n=bNode(d.nid);if(!n)return;const z=bSize(n);d.w0=z.w;d.h0=z.h}
+ else if(port&&nd){d.mode='link';d.nid=nd.getAttribute('data-id');w.classList.add('linkdrag')}
+ else if(nd){d.mode='node';d.nid=nd.getAttribute('data-id');d.tag=!!e.target.closest('.btag');d.exp=!!e.target.closest('.bexp');const n=bNode(d.nid);if(!n)return;d.ox=n.x;d.oy=n.y;
+  /* mover una zona arrastra lo que tiene dentro (nodos cuyo centro cae en ella, salvo los anclados a una línea de tiempo) */
+  if(bIsZone(n)){const r=bRect(n);d.kids=bw().nodes.filter(o=>o!==n&&!o.ruler&&(!bIsZone(o)||bSize(o).w*bSize(o).h<r.w*r.h)&&(q=>q.x+q.w/2>=r.x&&q.x+q.w/2<=r.x+r.w&&q.y+q.h/2>=r.y&&q.y+q.h/2<=r.y+r.h)(bRect(o))).map(o=>({n:o,x:o.x,y:o.y}))}}
  else if(ed){d.mode='edge';d.eid=ed.getAttribute('data-eid')}
  else if(rl){d.mode='ruler';d.rid=rl.getAttribute('data-rid');const r=bRuler(d.rid);if(!r)return;d.ox=r.x;d.oy=r.y;d.kids=bw().nodes.filter(n=>n.ruler===r.id).map(n=>({n,x:n.x,y:n.y}))}
  B.drag=d}
@@ -4589,10 +4736,14 @@ function bMove(e){
  if(d.mode==='pan'){v.x=d.ox+dx;v.y=d.oy+dy;bApplyView()}
  else if(d.mode==='node'){const n=bNode(d.nid),el=B.els.get(d.nid);if(!n||!el)return;
   n.x=Math.round(clamp(d.ox+dx/v.z,-BOARD_COORD,BOARD_COORD));n.y=Math.round(clamp(d.oy+dy/v.z,-BOARD_COORD,BOARD_COORD));
-  const sz=bSize(n),rr=bFindRuler(n.x+sz.w/2,n.y+sz.h/2);
+  const sz=bSize(n),rr=bIsZone(n)?null:bFindRuler(n.x+sz.w/2,n.y+sz.h/2);
+  if(d.kids){const ex=n.x-d.ox,ey=n.y-d.oy;for(const k of d.kids){k.n.x=Math.round(clamp(k.x+ex,-BOARD_COORD,BOARD_COORD));k.n.y=Math.round(clamp(k.y+ey,-BOARD_COORD,BOARD_COORD));const ke=B.els.get(k.n.id);if(ke){ke.style.left=k.n.x+'px';ke.style.top=k.n.y+'px'}}}
   if(rr)n.x=Math.round(bCellX(rr,clamp(Math.floor((n.x+sz.w/2-rr.x)/BOARD_MARK_GAP),0,rr.count-1),sz.w));
   B.dropRuler=rr?rr.id:null;bHotRuler(B.dropRuler);
   el.classList.add('drag');el.style.left=n.x+'px';el.style.top=n.y+'px';$('#boardTool').classList.remove('on');bDraw()}
+ else if(d.mode==='resize'){const n=bNode(d.nid),el=B.els.get(d.nid);if(!n||!el)return;const m=bMinSize(n);
+  n.w=Math.round(clamp(d.w0+dx/v.z,m.w,BOARD_SIZE_MAX));n.h=Math.round(clamp(d.h0+dy/v.z,m.h,BOARD_SIZE_MAX));
+  el.style.width=n.w+'px';el.style.height=n.h+'px';$('#boardTool').classList.remove('on');bDraw()}
  else if(d.mode==='ruler'){const r=bRuler(d.rid);if(!r)return;
   r.x=d.ox+dx/v.z;r.y=d.oy+dy/v.z;bClampRuler(r);const ex=r.x-d.ox,ey=r.y-d.oy,rel=B.rels.get(r.id);
   if(rel){rel.style.left=r.x+'px';rel.style.top=r.y+'px'}
@@ -4610,16 +4761,17 @@ function bDropNode(id){
 function bUp(e){
  B.ptrs.delete(e.pointerId);
  if(B.pinch){if(B.ptrs.size<2)B.pinch=null;B.drag=null;persistSoon();return}
- const d=B.drag;if(!d||d.id!==e.pointerId)return;B.drag=null;bClearHover();
+ const d=B.drag;if(!d||d.id!==e.pointerId)return;B.drag=null;bClearHover();const hitEl=document.elementFromPoint(e.clientX,e.clientY);bWrap().classList.remove('linkdrag');
  if(d.mode==='link'){
   if(!d.moved){bBeginLink(d.nid);return}
-  B.link=null;const el=document.elementFromPoint(e.clientX,e.clientY),tn=el&&el.closest?el.closest('.bnode'):null,tg=el&&el.closest?el.closest('.btag'):null;
+  B.link=null;const el=hitEl,tn=el&&el.closest?el.closest('.bnode,.bzone'):null,tg=el&&el.closest?el.closest('.btag'):null;
   if(tn&&tn.getAttribute('data-id')!==d.nid){const to=tn.getAttribute('data-id');bConnect(d.nid,to,bWantsTag(d.nid,to,!!tg))}else bDrawEdges();
   return}
- if(d.moved){if(d.mode==='node'){bDropNode(d.nid);touch();bSelect({k:'n',id:d.nid})}else if(d.mode==='ruler'){touch();bSelect({k:'r',id:d.rid})}else if(d.mode==='pan')persistSoon();return}
+ if(d.moved){if(d.mode==='resize'){touch();bSelect({k:'n',id:d.nid})}else if(d.mode==='node'){bDropNode(d.nid);touch();bSelect({k:'n',id:d.nid})}else if(d.mode==='ruler'){touch();bSelect({k:'r',id:d.rid})}else if(d.mode==='pan')persistSoon();return}
  const now=Date.now(),dbl=now-B.lastTap.t<380&&Math.hypot(e.clientX-B.lastTap.x,e.clientY-B.lastTap.y)<28;
  B.lastTap={t:dbl?0:now,x:e.clientX,y:e.clientY};
  if(d.mode==='node'){
+  if(d.exp&&!(B.link&&B.link.armed)){const n=bNode(d.nid);if(n){n.open=!n.open;touch();persist();bRefresh();bSelect({k:'n',id:n.id})}return}
   if(B.link&&B.link.armed){if(B.link.from===d.nid)bCancelLink();else{const from=B.link.from;bCancelLink();bConnect(from,d.nid,bWantsTag(from,d.nid,d.tag))}return}
   if(dbl){bEditNode(d.nid);return}
   bSelect({k:'n',id:d.nid});return}
