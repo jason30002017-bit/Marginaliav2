@@ -725,7 +725,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 #boardWorld{position:absolute;left:0;top:0;transform-origin:0 0}
 #boardEdges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 #boardNodes,#boardLabels{position:absolute;left:0;top:0}
-.k-pareja{--kc:var(--loto)}.k-familia{--kc:var(--ambar)}.k-amistad{--kc:var(--verdin)}.k-alianza{--kc:var(--azul)}.k-rivalidad{--kc:var(--rubro)}.k-mentor{--kc:var(--oro)}.k-otro{--kc:var(--ink2)}
+.k-pareja{--kc:var(--loto)}.k-familia{--kc:var(--ambar)}.k-amistad{--kc:var(--verdin)}.k-alianza{--kc:var(--azul)}.k-rivalidad{--kc:var(--rubro)}.k-mentor{--kc:var(--oro)}.k-culpa{--kc:#b3182b}.k-otro{--kc:var(--ink2)}
 .be{fill:none;stroke:var(--kc);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
 .be.sel{stroke-width:4.2}
 .be-temp{stroke:var(--verdin);stroke-dasharray:6 6}
@@ -734,7 +734,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .belabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;line-height:1.2;padding:3px 9px;border-radius:999px;background:var(--surface);border:1.5px solid var(--kc);color:var(--ink);cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .belabel.sel{background:var(--kc);color:var(--surface)}
 .bt-capitulo{--bc:#2f8a86}.bt-novela{--bc:#9a5b3d}
-.bt-personaje{--bc:var(--verdin)}.bt-antagonista{--bc:var(--rubro)}.bt-escenario{--bc:var(--azul)}.bt-evento{--bc:var(--ambar)}.bt-objeto{--bc:var(--loto)}.bt-nota{--bc:var(--oro)}
+.bt-personaje{--bc:var(--verdin)}.bt-antagonista{--bc:var(--rubro)}.bt-asesino{--bc:#8a1020}.bt-escenario{--bc:var(--azul)}.bt-evento{--bc:var(--ambar)}.bt-objeto{--bc:var(--loto)}.bt-nota{--bc:var(--oro)}
 /* Tarjeta: imagen cuadrada a la izquierda (altura completa), nombre, meta y nota. Medidas = BOARD_CARD_W/H en JS. */
 .bnode{position:absolute;width:284px;height:120px;display:flex;background:linear-gradient(160deg,var(--surface) 55%,color-mix(in srgb,var(--bc) 9%,var(--surface)));border:1px solid color-mix(in srgb,var(--bc) 30%,var(--line2));border-radius:14px;box-shadow:0 1px 2px rgba(30,24,12,.10),0 8px 18px -8px rgba(30,24,12,.28);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.25,1),box-shadow .2s}
 @media(hover:hover){.bnode:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(30,24,12,.10),0 14px 24px -10px rgba(30,24,12,.34)}}
@@ -758,6 +758,27 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .bn-text{font-size:12px;line-height:1.4;color:var(--ink2);margin-top:3px;flex:1;min-height:0;overflow:hidden;word-break:break-word;white-space:pre-wrap;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .bport{position:absolute;right:-10px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:var(--bc);border:3px solid var(--surface);cursor:crosshair;opacity:0;transition:opacity .12s}
 .bnode:hover .bport,.bnode.sel .bport{opacity:1}
+/* Etiqueta de estado: en la esquina superior derecha, ladeada. Muerto = borde rojo con degradado suave y poco radio;
+   Desaparecido = caja gris (borde discontinuo); Libre = color a elección (--tgc). */
+.btag{position:absolute;top:-11px;right:-9px;z-index:2;max-width:150px;padding:3px 9px;font-size:10.5px;font-weight:800;line-height:1.15;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(7deg);transform-origin:100% 0;border-radius:3px;box-shadow:0 3px 8px -3px rgba(30,24,12,.5);transition:box-shadow .15s,outline-color .15s}
+.btag-muerto{--tgc:#c4222f;color:color-mix(in srgb,#c4222f 72%,var(--ink));border:1.5px solid #c4222f;background:linear-gradient(135deg,color-mix(in srgb,#c4222f 10%,var(--surface)),color-mix(in srgb,#c4222f 38%,var(--surface)))}
+.btag-desaparecido{--tgc:#8a8f98;color:var(--ink2);border:1.5px dashed #8a8f98;background:linear-gradient(135deg,color-mix(in srgb,#8a8f98 16%,var(--surface)),color-mix(in srgb,#8a8f98 34%,var(--surface)))}
+.btag-libre{--tgc:#3f8f4f;color:color-mix(in srgb,var(--tgc) 75%,var(--ink));border:1.5px solid var(--tgc);background:linear-gradient(135deg,color-mix(in srgb,var(--tgc) 10%,var(--surface)),color-mix(in srgb,var(--tgc) 30%,var(--surface)))}
+.btag.target{outline:2.5px solid var(--verdin);outline-offset:2px}
+/* Camino de sangre (conexión «culpa»). Las medidas del dibujo salen de bBloodTrail(). */
+.be-blood{pointer-events:none}
+.bb-halo{fill:none;stroke:#7a0b16;stroke-opacity:.15;stroke-linecap:round;stroke-linejoin:round}
+.be-blood.sel .bb-halo{stroke-opacity:.34}
+.bb-body{fill:#7d0d18}
+.bb-core{fill:#b3182b}
+.bb-hi{fill:none;stroke:#ffa3ab;stroke-opacity:.55;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:11 8 3 9 17 7;animation:bbShine 7s linear infinite}
+.bb-drop{fill:#9b1223}
+.bb-drip{fill:none;stroke:#8e101c;stroke-linecap:round}
+[data-theme="dark"] .bb-body{fill:#98121f}[data-theme="dark"] .bb-core{fill:#d02a3c}[data-theme="dark"] .bb-drop{fill:#c02033}[data-theme="dark"] .bb-drip{stroke:#b01c2d}
+@keyframes bbShine{to{stroke-dashoffset:-110}}
+@media(prefers-reduced-motion:reduce){.bb-hi{animation:none}}
+.belabel.k-culpa{border-color:#8e101c;background:color-mix(in srgb,#b3182b 12%,var(--surface));font-style:italic}
+.belabel.k-culpa.sel{background:#b3182b;color:#fff}
 /* Líneas de tiempo. El ancho de cada marca (.bc) = BOARD_MARK_GAP en JS (310). */
 .bruler{position:absolute;--rc:var(--azul);pointer-events:none}
 .bruler-bar{position:absolute;left:0;top:-17px;height:34px;display:flex;border-radius:10px;pointer-events:auto;cursor:grab;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 66%,#000),color-mix(in srgb,var(--rc) 50%,#000));box-shadow:0 1px 2px rgba(30,24,12,.18),0 8px 16px -8px rgba(30,24,12,.4)}
@@ -812,8 +833,8 @@ body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 .bt-cinta .bn-text{font-size:13.5px;line-height:1.4;color:#3a3020;margin-top:4px}
 .bt-cinta .bport{background:color-mix(in srgb,var(--tc) 60%,#000)}
 .bsw-row{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%;justify-content:center;padding:2px 2px 4px}
-.bsw{width:28px;height:28px;border-radius:6px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);flex:none;cursor:pointer}
-.bsw.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--surface)}
+.bsw,.tgsw{width:28px;height:28px;border-radius:6px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);flex:none;cursor:pointer}
+.bsw.on,.tgsw.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--surface)}
 #boardWrap.bw-in{animation:bwIn .35s ease backwards}
 @keyframes bwIn{from{opacity:0}}
 /* ---- cronología global (lienzo a pantalla completa desde la biblioteca) ---- */
@@ -838,14 +859,15 @@ body.tl-open{overflow:hidden}
 .hj-paper{position:relative;width:min(92%,390px);max-height:100%;display:flex;flex-direction:column;transform:rotate(-1deg);filter:drop-shadow(0 14px 12px rgba(30,16,4,.42));color:#2a2218}
 .hj-paper.drop{animation:hjDrop .55s cubic-bezier(.2,.9,.3,1.08) backwards}
 @keyframes hjDrop{from{transform:translateY(-46px) rotate(3deg);opacity:0}}
-.hj-main{position:relative;padding:30px 22px 16px;background:linear-gradient(180deg,#faf4e5,#f4ecd8);border-radius:3px 3px 0 0;min-height:0;overflow:hidden}
+/* Borde rasgado: la hoja principal acaba en puntas hacia abajo (irregulares, de 3 a 8 px) sobre las pestañas rectas. */
+.hj-main{position:relative;padding:30px 22px 22px;background:linear-gradient(180deg,#faf4e5,#f4ecd8);border-radius:3px 3px 0 0;min-height:0;overflow:hidden;
+ clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),96.06% 100%,93.33% calc(100% - 7.6px),90.26% 100%,86.67% calc(100% - 7.6px),82.28% 100%,80.00% calc(100% - 7.3px),76.34% 100%,73.33% calc(100% - 3.3px),68.99% 100%,66.67% calc(100% - 7.9px),64.44% 100%,60.00% calc(100% - 5.7px),56.55% 100%,53.33% calc(100% - 5.7px),50.25% 100%,46.67% calc(100% - 6.9px),43.99% 100%,40.00% calc(100% - 5.1px),36.61% 100%,33.33% calc(100% - 7.3px),29.68% 100%,26.67% calc(100% - 5.4px),22.38% 100%,20.00% calc(100% - 6.7px),17.45% 100%,13.33% calc(100% - 4.8px),9.25% 100%,6.67% calc(100% - 7.9px),2.45% 100%,0 calc(100% - 5.3px))}
 .hj-tack{position:absolute;top:9px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d8c,#c0302a 55%,#7e1712);box-shadow:0 3px 3px rgba(0,0,0,.4)}
 .hj-title{font-family:var(--serif);font-weight:800;font-size:clamp(34px,10vw,46px);line-height:1;letter-spacing:-.02em;margin-top:6px}
 .hj-novel{font-family:var(--serif);font-style:italic;font-size:17px;margin-top:6px;color:#5a4b33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hj-text{font-size:14px;line-height:1.5;color:#463a28;margin-top:12px}
 .hj-tabs{display:flex}
-.hj-tab{flex:1;min-width:0;position:relative;min-height:150px;padding:20px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#f4ecd8;color:#2a2218;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border:0;border-left:2px dashed #cbbd9a;
- clip-path:polygon(0 4px,7% 0,14% 4px,21% 0,28% 4px,35% 0,42% 4px,50% 0,57% 4px,64% 0,71% 4px,78% 0,85% 4px,92% 0,100% 4px,100% 100%,0 100%);transition:background .15s}
+.hj-tab{flex:1;min-width:0;position:relative;min-height:150px;padding:20px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#f4ecd8;color:#2a2218;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border:0;border-left:2px dashed #cbbd9a;transition:background .15s}
 .hj-tab:first-child{border-left:0}
 .hj-tab::after{content:"";position:absolute;left:30%;right:30%;top:10px;height:4px;border-radius:2px;background:var(--hc)}
 .hj-k-novela{--hc:#4f8a4a}.hj-k-capitulos{--hc:#2f8a86}.hj-k-cronologia{--hc:#9a5b3d}
@@ -1417,6 +1439,7 @@ function newChapter(title,text){return{id:'ch_'+uid(),title:title||'',text:text|
 const BOARD_TYPES={
  personaje:{es:'Personaje',en:'Character',link:true,ref:'char'},
  antagonista:{es:'Antagonista',en:'Antagonist',link:true,ref:'char'},
+ asesino:{es:'Asesino / secuestrador',en:'Killer / abductor'},
  capitulo:{es:'Capítulo',en:'Chapter',link:true,ref:'chapter'},
  novela:{es:'Novela',en:'Novel',link:true,ref:'novel'},
  escenario:{es:'Escenario',en:'Setting'},
@@ -1429,8 +1452,8 @@ const BOARD_TYPES={
 const BOARD_KINDS=['novela','capitulos','cronologia'];
 const BOARD_KIND_REFS={novela:['char'],capitulos:['char','chapter'],cronologia:['novel']};
 const BOARD_KIND_ADD={
- novela:['personaje','antagonista','escenario','evento','objeto','nota','cinta'],
- capitulos:['capitulo','personaje','antagonista','evento','nota','cinta'],
+ novela:['personaje','antagonista','asesino','escenario','evento','objeto','nota','cinta'],
+ capitulos:['capitulo','personaje','antagonista','asesino','evento','nota','cinta'],
  cronologia:['novela','evento','nota','cinta']};
 /* Colores de la nota adhesiva (cinta de papel). La clave es lo único que se guarda; el color sale de esta tabla. */
 const BOARD_TAPE_COLORS={
@@ -1441,6 +1464,21 @@ const BOARD_TAPE_COLORS={
  naranja:{es:'Naranja',en:'Orange',c:'#f4ae6e'},
  lila:{es:'Lila',en:'Lilac',c:'#c8b0ea'},
  blanco:{es:'Crudo',en:'Cream',c:'#efe6d0'}};
+/* Etiqueta de estado en la esquina de un nodo de persona (propiedad del nodo, no un nodo aparte).
+   Se guardan solo la clave (tag), un texto propio opcional (tagText) y la clave de color (tagColor, solo para «libre»). */
+const BOARD_TAGS={
+ muerto:{es:'Muerto',en:'Dead'},
+ desaparecido:{es:'Desaparecido',en:'Missing'},
+ libre:{es:'Libre',en:'Free'}};
+const BOARD_TAG_COLORS={
+ verde:{es:'Verde',en:'Green',c:'#3f8f4f'},
+ turquesa:{es:'Turquesa',en:'Teal',c:'#2a8c8c'},
+ azul:{es:'Azul',en:'Blue',c:'#3b78b8'},
+ lila:{es:'Lila',en:'Lilac',c:'#7a5bb5'},
+ rosa:{es:'Rosa',en:'Pink',c:'#c4527f'},
+ naranja:{es:'Naranja',en:'Orange',c:'#d0752a'},
+ dorado:{es:'Dorado',en:'Gold',c:'#b8872a'}};
+const BOARD_TAG_TYPES=['personaje','antagonista','asesino'],BOARD_MAX_TAGTEXT=24;
 const BOARD_NOTE_SIZE=168;
 const CH_ALIGNS=['left','center','right','justify'];
 const BOARD_LINKS={
@@ -1450,6 +1488,7 @@ const BOARD_LINKS={
  alianza:{es:'Alianza',en:'Alliance'},
  rivalidad:{es:'Rivalidad',en:'Rivalry'},
  mentor:{es:'Mentor',en:'Mentor'},
+ culpa:{es:'Culpable',en:'Culprit'},
  otro:{es:'Otro',en:'Other'}};
 const BOARD_MAX_NODES=400,BOARD_MAX_EDGES=1200,BOARD_MAX_TITLE=120,BOARD_MAX_TEXT=2000,BOARD_MAX_LABEL=60,BOARD_COORD=20000;
 /* Tarjeta de tamaño fijo y líneas de tiempo. BOARD_CARD_W/H y BOARD_MARK_GAP deben coincidir con el CSS (.bnode, .bc). */
@@ -1485,12 +1524,18 @@ function normBoard(b,kind){
   let type=hasOwn(BOARD_TYPES,n.type)?n.type:'nota';const rl=typeof n.ruler==='string'?rmap.get(n.ruler):null;
   if(BOARD_TYPES[type].ref&&!refs.includes(BOARD_TYPES[type].ref))type='nota'; /* una referencia de otro ámbito se vuelve nota libre */
   const ref=BOARD_TYPES[type].ref;
-  out.nodes.push({id:n.id,type,x:num(n.x,-BOARD_COORD,BOARD_COORD,0),y:num(n.y,-BOARD_COORD,BOARD_COORD,0),title:str(n.title,BOARD_MAX_TITLE),text:str(n.text,BOARD_MAX_TEXT),charId:ref==='char'&&isSafeId(n.charId)?n.charId:null,refId:(ref==='chapter'||ref==='novel')&&isSafeId(n.refId)?n.refId:null,color:hasOwn(BOARD_TAPE_COLORS,n.color)?n.color:'amarillo',img:isSafeId(n.img)?n.img:null,ruler:rl?rl.id:null,mark:rl?Math.round(num(n.mark,0,rl.count-1,0)):0})}
- const eids=new Set();
+  out.nodes.push({id:n.id,type,x:num(n.x,-BOARD_COORD,BOARD_COORD,0),y:num(n.y,-BOARD_COORD,BOARD_COORD,0),title:str(n.title,BOARD_MAX_TITLE),text:str(n.text,BOARD_MAX_TEXT),charId:ref==='char'&&isSafeId(n.charId)?n.charId:null,refId:(ref==='chapter'||ref==='novel')&&isSafeId(n.refId)?n.refId:null,color:hasOwn(BOARD_TAPE_COLORS,n.color)?n.color:'amarillo',img:isSafeId(n.img)?n.img:null,ruler:rl?rl.id:null,mark:rl?Math.round(num(n.mark,0,rl.count-1,0)):0,
+   /* etiqueta: solo en nodos de persona y solo claves de la lista blanca */
+   tag:BOARD_TAG_TYPES.includes(type)&&hasOwn(BOARD_TAGS,n.tag)?n.tag:'',
+   tagText:BOARD_TAG_TYPES.includes(type)&&hasOwn(BOARD_TAGS,n.tag)?str(n.tagText,BOARD_MAX_TAGTEXT).trim():'',
+   tagColor:hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde'})}
+ const nmap=new Map(out.nodes.map(n=>[n.id,n])),eids=new Set();
  for(const e of (Array.isArray(b.edges)?b.edges:[]).slice(0,BOARD_MAX_EDGES)){
   if(!e||typeof e!=='object'||!isSafeId(e.id)||eids.has(e.id)||ids.has(e.id)||rmap.has(e.id))continue;
   if(!ids.has(e.from)||!ids.has(e.to)||e.from===e.to)continue;eids.add(e.id);
-  out.edges.push({id:e.id,from:e.from,to:e.to,kind:hasOwn(BOARD_LINKS,e.kind)?e.kind:'otro',label:str(e.label,BOARD_MAX_LABEL)})}
+  /* tag:true = la conexión termina en la etiqueta del nodo «to» (camino de sangre). Solo vale si ese nodo tiene etiqueta. */
+  const viaTag=e.tag===true&&!!nmap.get(e.to).tag;
+  out.edges.push({id:e.id,from:e.from,to:e.to,kind:viaTag?'culpa':(hasOwn(BOARD_LINKS,e.kind)?e.kind:'otro'),label:str(e.label,BOARD_MAX_LABEL),tag:viaTag})}
  const v=b.view&&typeof b.view==='object'&&!Array.isArray(b.view)?b.view:{};
  out.view={x:num(v.x,-1e6,1e6,0),y:num(v.y,-1e6,1e6,0),z:num(v.z,.25,2.5,1),set:v.set===true};
  return out}
@@ -4089,21 +4134,92 @@ function bAnchor(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!
 function bCurve(p1,p2){const dx=p2.x-p1.x,dy=p2.y-p1.y,horiz=Math.abs(dx)>=Math.abs(dy),sx=Math.sign(dx)||1,sy=Math.sign(dy)||1,
  k=Math.max(30,Math.min(140,(horiz?Math.abs(dx):Math.abs(dy))*.5)),
  c1=horiz?{x:p1.x+sx*k,y:p1.y}:{x:p1.x,y:p1.y+sy*k},c2=horiz?{x:p2.x-sx*k,y:p2.y}:{x:p2.x,y:p2.y-sy*k},f=v=>Math.round(v*10)/10;
- return{p1,p2,mid:{x:(p1.x+3*c1.x+3*c2.x+p2.x)/8,y:(p1.y+3*c1.y+3*c2.y+p2.y)/8},d:`M${f(p1.x)} ${f(p1.y)}C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`}}
-function bGeom(a,c){const ra=bRect(a),rc=bRect(c),ca={x:ra.x+ra.w/2,y:ra.y+ra.h/2},cc={x:rc.x+rc.w/2,y:rc.y+rc.h/2};
+ return{p1,p2,c1,c2,mid:{x:(p1.x+3*c1.x+3*c2.x+p2.x)/8,y:(p1.y+3*c1.y+3*c2.y+p2.y)/8},d:`M${f(p1.x)} ${f(p1.y)}C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`}}
+/* Etiqueta de un nodo (clave de la lista blanca o ''). Solo cuentan los nodos de persona. */
+const bTagOf=n=>n&&BOARD_TAG_TYPES.includes(n.type)&&hasOwn(BOARD_TAGS,n.tag)?n.tag:'';
+const bTagText=n=>{const k=bTagOf(n);return k?((n.tagText||'').trim()||tr(BOARD_TAGS[k].es,BOARD_TAGS[k].en)):''};
+/* Rectángulo de la etiqueta en coordenadas del mundo (se lee del DOM; si aún no hay diseño, una estimación en la esquina). */
+function bTagRect(n){const el=B.els.get(n.id),t=el&&el.querySelector('.btag');
+ if(t&&t.offsetWidth)return{x:n.x+t.offsetLeft,y:n.y+t.offsetTop,w:t.offsetWidth,h:t.offsetHeight};
+ return{x:n.x+bSize(n).w-72,y:n.y-11,w:72,h:20}}
+/* viaTag: el extremo de c es su etiqueta y no el borde de la tarjeta. */
+/* Punto donde cae la sangre: el centro del borde superior de la etiqueta, ya girada (7°, como en .btag). */
+const BOARD_TAG_ROT=7*Math.PI/180;
+function bTagTop(n){const t=bTagRect(n),r=BOARD_TAG_ROT;return{x:t.x+t.w-(t.w/2)*Math.cos(r),y:t.y-(t.w/2)*Math.sin(r)-1}}
+/* Curva hasta una etiqueta: sale del asesino hacia ella y le CAE ENCIMA desde arriba (si no, la tarjeta, que se dibuja
+   encima de las líneas, taparía el final). Si el asesino queda a la derecha, llega desde arriba y un poco de ese lado. */
+function bTagCurve(ra,p2){const p1=bAnchor(ra,p2.x,p2.y),dx=p2.x-p1.x,dy=p2.y-p1.y,horiz=Math.abs(dx)>=Math.abs(dy),f=v=>Math.round(v*10)/10,
+ k1=Math.max(30,Math.min(140,(horiz?Math.abs(dx):Math.abs(dy))*.5)),k2=Math.max(40,Math.min(150,Math.hypot(dx,dy)*.4)),
+ /* en horizontal, el primer tramo ya sube hasta 30 px por encima de la etiqueta: así rodea la esquina de la tarjeta en vez de entrar bajo ella */
+ c1=horiz?{x:p1.x+(Math.sign(dx)||1)*k1,y:Math.min(p1.y,p2.y-30)}:{x:p1.x,y:p1.y+(Math.sign(dy)||1)*k1},
+ c2=dx<0?{x:p2.x+k2*.45,y:p2.y-k2*.85}:{x:p2.x,y:p2.y-k2};
+ return{p1,p2,c1,c2,mid:{x:(p1.x+3*c1.x+3*c2.x+p2.x)/8,y:(p1.y+3*c1.y+3*c2.y+p2.y)/8},d:`M${f(p1.x)} ${f(p1.y)}C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`}}
+function bGeom(a,c,viaTag){const ra=bRect(a);
+ if(viaTag)return bTagCurve(ra,bTagTop(c));
+ const rc=bRect(c),ca={x:ra.x+ra.w/2,y:ra.y+ra.h/2},cc={x:rc.x+rc.w/2,y:rc.y+rc.h/2};
  return bCurve(bAnchor(ra,cc.x,cc.y),bAnchor(rc,ca.x,ca.y))}
+const bViaTag=(e,c)=>!!(e&&e.tag&&bTagOf(c));
 function bAge(ch){const m=ch&&/\d+/.exec(ch.age||'');return m?+m[0]:null}
+/* Etiqueta por defecto de un camino de sangre según el estado de la víctima. */
+const bCulpaWord=c=>{const k=bTagOf(c);return k==='muerto'?tr('Asesino','Killer'):k==='desaparecido'?tr('Secuestrador','Abductor'):tr('Responsable','Responsible')};
+/* ---- camino de sangre ----
+   Una cinta de ancho variable que se afina hacia la víctima, con halo de mancha, brillo húmedo, salpicaduras a los lados,
+   goteos que cuelgan hacia abajo y una mancha de impacto donde llega a la etiqueta. Todo sale del id de la conexión
+   (generador determinista), así que no parpadea al redibujar. Solo SVG propio: ningún dato del usuario entra aquí. */
+function bRng(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+ return()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function bBloodTrail(g,id,sel){
+ const rnd=bRng(String(id)),f=v=>Math.round(v*10)/10,p1=g.p1,p2=g.p2,c1=g.c1,c2=g.c2;
+ const mk=(tag,cls,at)=>{const x=document.createElementNS(SVGNS,tag);x.setAttribute('class',cls);for(const k in at)x.setAttribute(k,at[k]);return x};
+ const grp=mk('g','be-blood'+(sel?' sel':''),{});
+ const at=t=>{const u=1-t;return{x:u*u*u*p1.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*p2.x,y:u*u*u*p1.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*p2.y}};
+ const tn=t=>{const u=1-t,dx=3*u*u*(c1.x-p1.x)+6*u*t*(c2.x-c1.x)+3*t*t*(p2.x-c2.x),dy=3*u*u*(c1.y-p1.y)+6*u*t*(c2.y-c1.y)+3*t*t*(p2.y-c2.y),l=Math.hypot(dx,dy)||1;return{x:dx/l,y:dy/l}};
+ const len=Math.hypot(p2.x-p1.x,p2.y-p1.y),N=clamp(Math.round(len/8),14,72),ph=[rnd()*6.28,rnd()*6.28,rnd()*6.28];
+ /* ancho: más grueso junto al asesino, se afina hacia la víctima, con grumos irregulares */
+ const wid=t=>(3+4*(.5+.5*(.55*Math.sin(t*9+ph[0])+.3*Math.sin(t*23+ph[1])+.15*Math.sin(t*41+ph[2]))))*(1.2-.5*t);
+ const P=[];for(let i=0;i<=N;i++){const t=i/N,p=at(t),d=tn(t);P.push({t,x:p.x,y:p.y,nx:-d.y,ny:d.x,dx:d.x,dy:d.y,w:wid(t)})}
+ const ribbon=k=>{const L=P.map(q=>f(q.x+q.nx*q.w*k/2)+' '+f(q.y+q.ny*q.w*k/2)),R=P.map(q=>f(q.x-q.nx*q.w*k/2)+' '+f(q.y-q.ny*q.w*k/2)).reverse();return'M'+L.join('L')+'L'+R.join('L')+'Z'};
+ grp.appendChild(mk('path','bb-halo',{d:g.d,'stroke-width':sel?30:17}));
+ grp.appendChild(mk('path','bb-body',{d:ribbon(1)}));
+ grp.appendChild(mk('path','bb-core',{d:ribbon(.52)}));
+ /* brillo húmedo: una línea cortada, desplazada hacia un lado del cuerpo */
+ grp.appendChild(mk('path','bb-hi',{d:'M'+P.map(q=>f(q.x+q.nx*q.w*.17)+' '+f(q.y+q.ny*q.w*.17)).join('L')}));
+ /* salpicaduras a los lados, más densas y grandes cerca del origen */
+ const M=clamp(Math.round(len/24),4,18);
+ for(let i=0;i<M;i++){const q=P[Math.min(N,Math.floor(Math.pow(rnd(),1.35)*(N+1)))],side=rnd()<.5?-1:1,off=q.w/2+2.5+rnd()*rnd()*17,r=.9+rnd()*2.3*(1.15-.55*q.t);
+  grp.appendChild(mk('circle','bb-drop',{cx:f(q.x+q.nx*side*off),cy:f(q.y+q.ny*side*off),r:f(r)}))}
+ /* goteos: solo donde el camino es más bien horizontal, para que cuelguen del borde de abajo */
+ const D=2+Math.floor(rnd()*3);
+ for(let i=0,t=0;i<D&&t<30;t++){const q=P[Math.floor((.1+rnd()*.78)*N)];if(Math.abs(q.dy)>.7)continue;
+  const y0=q.y+Math.abs(q.ny)*q.w*.42,L=7+rnd()*17,sw=1.7+rnd()*1.2;i++;
+  grp.appendChild(mk('path','bb-drip',{d:'M'+f(q.x)+' '+f(y0)+'L'+f(q.x)+' '+f(y0+L),'stroke-width':f(sw)}));
+  grp.appendChild(mk('circle','bb-drop',{cx:f(q.x),cy:f(y0+L+sw*.6),r:f(sw*.95+.5)}))}
+ /* origen: pequeño charco junto al asesino */
+ grp.appendChild(mk('circle','bb-body',{cx:f(p1.x),cy:f(p1.y),r:f(P[0].w*.85+1.5)}));
+ grp.appendChild(mk('circle','bb-core',{cx:f(p1.x),cy:f(p1.y),r:f(P[0].w*.42)}));
+ /* impacto: mancha central y chorros que REBOTAN hacia atrás (contra el sentido de llegada), para que se vean fuera de la
+    tarjeta y no queden tapados por ella */
+ const ang=Math.atan2(P[N].dy,P[N].dx)+Math.PI;
+ grp.appendChild(mk('circle','bb-body',{cx:f(p2.x),cy:f(p2.y),r:7.2}));
+ grp.appendChild(mk('circle','bb-core',{cx:f(p2.x),cy:f(p2.y),r:3.8}));
+ for(let i=0;i<9;i++){const a=ang+(rnd()-.5)*3.4,d=9+rnd()*19,r=Math.max(.8,3.3-d*.085+rnd()*.7);
+  grp.appendChild(mk('circle','bb-drop',{cx:f(p2.x+Math.cos(a)*d),cy:f(p2.y+Math.sin(a)*d),r:f(r)}))}
+ for(let i=0;i<4;i++){const a=ang+(rnd()-.5)*2.6,r0=7,r1=r0+5+rnd()*9;
+  grp.appendChild(mk('path','bb-drip',{d:'M'+f(p2.x+Math.cos(a)*r0)+' '+f(p2.y+Math.sin(a)*r0)+'L'+f(p2.x+Math.cos(a)*r1)+' '+f(p2.y+Math.sin(a)*r1),'stroke-width':f(1.4+rnd()*.9)}))}
+ return grp}
 function bDrawEdges(){
  const svg=$('#boardEdges'),lab=$('#boardLabels');svg.replaceChildren();lab.replaceChildren();
  const mk=(tag,cls)=>{const x=document.createElementNS(SVGNS,tag);x.setAttribute('class',cls);return x};
  for(const e of bw().edges){const a=bNode(e.from),c=bNode(e.to);if(!a||!c)continue;
-  const g=bGeom(a,c),k=hasOwn(BOARD_LINKS,e.kind)?e.kind:'otro',sel=!!(B.sel&&B.sel.k==='e'&&B.sel.id===e.id);
-  const p=mk('path','be k-'+k+(sel?' sel':''));p.setAttribute('d',g.d);svg.appendChild(p);
-  for(const pt of [g.p1,g.p2]){const dot=mk('circle','be-dot k-'+k);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('r',4.5);svg.appendChild(dot)}
+  const via=bViaTag(e,c),g=bGeom(a,c,via),k=hasOwn(BOARD_LINKS,e.kind)?e.kind:'otro',sel=!!(B.sel&&B.sel.k==='e'&&B.sel.id===e.id);
+  if(k==='culpa')svg.appendChild(bBloodTrail(g,e.id,sel));
+  else{
+   const p=mk('path','be k-'+k+(sel?' sel':''));p.setAttribute('d',g.d);svg.appendChild(p);
+   for(const pt of [g.p1,g.p2]){const dot=mk('circle','be-dot k-'+k);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('r',4.5);svg.appendChild(dot)}}
   const h=mk('path','be-hit');h.setAttribute('d',g.d);h.setAttribute('data-eid',e.id);svg.appendChild(h);
   const l=document.createElement('div');l.className='belabel k-'+k+(sel?' sel':'');l.setAttribute('data-eid',e.id);
-  const A=bAge(bChar(a.charId)),C=bAge(bChar(c.charId)),dif=(A!==null&&C!==null)?Math.abs(A-C):null;
-  l.textContent=(e.label||blLabel(k))+(dif!==null?'  Δ'+dif:'');
+  const A=bAge(bChar(a.charId)),C=bAge(bChar(c.charId)),dif=(A!==null&&C!==null&&k!=='culpa')?Math.abs(A-C):null;
+  l.textContent=(e.label||(via?bCulpaWord(c):blLabel(k)))+(dif!==null?'  Δ'+dif:'');
   if(dif!==null)l.title=tr('Diferencia de edad: '+dif,'Age difference: '+dif);
   l.style.left=g.mid.x+'px';l.style.top=g.mid.y+'px';lab.appendChild(l)}
  if(B.link&&B.link.pt){const a=bNode(B.link.from);if(a){const ra=bRect(a),p=B.link.pt,t=mk('path','be be-temp');
@@ -4112,6 +4228,7 @@ function bDraw(){if(B.raf)return;B.raf=requestAnimationFrame(()=>{B.raf=0;if(!bS
 /* ---- nodos ---- */
 /* Iconos de las plantillas (trazos fijos, sin datos del usuario). */
 const BOARD_ICON={
+ asesino:['M12 2.5l3 9.5-3 3-3-3 3-9.5z','M6.5 15.5h11','M12 15.5v6'],
  escenario:['M3 19l6-9 4 6 3-4 5 7H3z','M16.5 5.5m-1.8 0a1.8 1.8 0 103.6 0a1.8 1.8 0 10-3.6 0'],
  evento:['M13 3L5 13h6l-1 8 8-11h-6l1-7z'],
  objeto:['M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z','M12 12l8-4.5M12 12v9M12 12L4 7.5'],
@@ -4159,6 +4276,11 @@ function bBuildNode(n){
   const meta=document.createElement('div');meta.className='bn-meta';meta.textContent=R.meta;body.appendChild(meta)}
  if(R.text){const tx=document.createElement('div');tx.className='bn-text';tx.textContent=R.text;body.appendChild(tx)}
  el.appendChild(body);
+ /* etiqueta de estado en la esquina (solo textContent y claves fijas) */
+ const tg=bTagOf(n);
+ if(tg){const t=document.createElement('span');t.className='btag btag-'+tg;t.textContent=bTagText(n);
+  if(tg==='libre')t.style.setProperty('--tgc',BOARD_TAG_COLORS[hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde'].c);
+  el.appendChild(t)}
  const port=document.createElement('span');port.className='bport';el.appendChild(port);
  return el}
 /* Las imágenes de nodos se leen de IndexedDB por id; si falta, se queda la plantilla de color. */
@@ -4225,7 +4347,7 @@ function bPlaceTool(){
  if(s.k==='n'){const n=bNode(s.id);if(!n){t.classList.remove('on');return}const r=bRect(n);x=v.x+(r.x+r.w/2)*v.z;y=v.y+r.y*v.z-10;if(y<60){y=v.y+(r.y+r.h)*v.z+10;below=true}}
  else if(s.k==='r'){const r=bRuler(s.id);if(!r){t.classList.remove('on');return}
   const wx=clamp((-v.x+w.clientWidth/2)/v.z,r.x+60,r.x+bRulerLen(r)-60);x=v.x+wx*v.z;y=v.y+(r.y-BOARD_BAR_H/2)*v.z-52;if(y<60){y=v.y+(r.y+BOARD_BAR_H/2)*v.z+12;below=true}}
- else{const e=bEdge(s.id),a=e&&bNode(e.from),c=e&&bNode(e.to);if(!a||!c){t.classList.remove('on');return}const g=bGeom(a,c);x=v.x+g.mid.x*v.z;y=v.y+g.mid.y*v.z+20;below=true}
+ else{const e=bEdge(s.id),a=e&&bNode(e.from),c=e&&bNode(e.to);if(!a||!c){t.classList.remove('on');return}const g=bGeom(a,c,bViaTag(e,c));x=v.x+g.mid.x*v.z;y=v.y+g.mid.y*v.z+20;below=true}
  t.classList.add('on');t.classList.toggle('below',below);
  const hw=t.offsetWidth/2+8;t.style.left=clamp(x,hw,Math.max(hw,w.clientWidth-hw))+'px';t.style.top=clamp(y,8,Math.max(8,w.clientHeight-50))+'px'}
 /* ---- menú de tipos (doble clic / doble toque / botón Nodo / tecla N) ---- */
@@ -4244,7 +4366,7 @@ function bAddNode(type,pt){
  const b=bw();if(!hasOwn(BOARD_TYPES,type))return;
  if(b.nodes.length>=BOARD_MAX_NODES){toast(tr(`Límite de ${BOARD_MAX_NODES} nodos por pizarra.`,`Limit of ${BOARD_MAX_NODES} nodes per board.`),{icon:'warn'});return}
  const sz=bSize({type});
- const n={id:'bn_'+uid(),type,x:Math.round(clamp(pt.x-sz.w/2,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(pt.y-sz.h/2,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:null,refId:null,color:type==='cinta'?B.lastTape:'amarillo',img:null,ruler:null,mark:0};
+ const n={id:'bn_'+uid(),type,x:Math.round(clamp(pt.x-sz.w/2,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(pt.y-sz.h/2,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:null,refId:null,color:type==='cinta'?B.lastTape:'amarillo',img:null,ruler:null,mark:0,tag:'',tagText:'',tagColor:'verde'};
  const r=bFindRuler(n.x+sz.w/2,n.y+sz.h/2);if(r)bAnchorNode(n,r);
  b.nodes.push(n);B.fresh.add(n.id);touch();persist();bRefresh();bSelect({k:'n',id:n.id});bEditNode(n.id,true)}
 /* Trae a la pizarra lo que ya existe y aún no está: fichas (novela), capítulos (capítulos) o novelas de la biblioteca (cronología). */
@@ -4269,7 +4391,7 @@ const bAddChars=bBring;
 function bArrange(){
  const b=bw(),free=b.nodes.filter(n=>!n.ruler);
  if(free.length<2){toast(tr('No hay nodos sueltos que ordenar.','There are no loose nodes to arrange.'),{icon:'check'});return}
- const before=free.map(n=>({n,x:n.x,y:n.y})),order=['personaje','antagonista','capitulo','novela','escenario','evento','objeto','nota','cinta'],rank={protagonista:0,secundario:1,antagonista:2};
+ const before=free.map(n=>({n,x:n.x,y:n.y})),order=['personaje','antagonista','asesino','capitulo','novela','escenario','evento','objeto','nota','cinta'],rank={protagonista:0,secundario:1,antagonista:2};
  const nm=n=>{const c=bChar(n.charId);return((c?c.name:n.title)||'').trim().toLowerCase()},rk=n=>{const c=bChar(n.charId);return c&&hasOwn(rank,c.role)?rank[c.role]:3};
  const ix=n=>{const i=n.type==='capitulo'&&cur?cur.chapters.findIndex(c=>c.id===n.refId):-1;return i<0?1e6:i};
  let x0=Math.min(...free.map(n=>n.x)),y0=Math.min(...free.map(n=>n.y));
@@ -4305,13 +4427,19 @@ function bEditNode(id,isNew){
  const types=BOARD_KIND_ADD[B.kind].slice();if(!types.includes(n.type))types.push(n.type);
  const typeOpts=types.map(k=>`<option value="${k}"${n.type===k?' selected':''}>${esc(btLabel(k))}</option>`).join('');
  const sw=Object.keys(BOARD_TAPE_COLORS).map(k=>{const nm=tr(BOARD_TAPE_COLORS[k].es,BOARD_TAPE_COLORS[k].en);return`<button type="button" class="bsw" data-c="${k}" style="background:${BOARD_TAPE_COLORS[k].c}" title="${esc(nm)}" aria-label="${esc(nm)}"></button>`}).join('');
+ let tagColor=hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde';
+ const tagOpts=Object.keys(BOARD_TAGS).map(k=>`<option value="${k}"${bTagOf(n)===k?' selected':''}>${esc(tr(BOARD_TAGS[k].es,BOARD_TAGS[k].en))}</option>`).join('');
+ const tsw=Object.keys(BOARD_TAG_COLORS).map(k=>{const nm=tr(BOARD_TAG_COLORS[k].es,BOARD_TAG_COLORS[k].en);return`<button type="button" class="tgsw" data-tc="${k}" style="background:${BOARD_TAG_COLORS[k].c}" title="${esc(nm)}" aria-label="${esc(nm)}"></button>`}).join('');
  const m=openModal({title:isNew?tr('Nuevo nodo','New node'):tr('Editar nodo','Edit node'),foot:true,onClose:()=>{if(!saved){if(typeof newImg==='string')idbDel(newImg).catch(()=>{});if(isNew)bRemoveNode(id,true)}},
   body:`<div class="bfield"><label>${esc(tr('Tipo','Type'))}</label><select id="bnType">${typeOpts}</select></div>
   <div class="bfield" id="bnRefRow"><label id="bnRefLab"></label><select id="bnRef">${shownRef?bRefOptions(shownRef,n.charId||n.refId||''):''}</select><div class="hint" id="bnRefHint"></div></div>
   <div class="bfield" id="bnColorRow"><label>${esc(tr('Color','Color'))}</label><div class="bsw-row">${sw}</div></div>
   <div class="bfield" id="bnTitleRow"><label>${esc(tr('Título','Title'))}</label><input id="bnTitle" maxlength="${BOARD_MAX_TITLE}" value="${esc(n.title)}"></div>
   <div class="bfield"><label id="bnTextLab">${esc(tr('Nota','Note'))}</label><textarea id="bnText" rows="4" maxlength="${BOARD_MAX_TEXT}">${esc(n.text)}</textarea></div>
-  <div class="bfield" id="bnImgRow"><label id="bnImgLab"></label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-sm" id="bnImgPick">${esc(tr('Elegir imagen','Choose image'))}</button><button type="button" class="btn btn-sm btn-ghost" id="bnImgRm" style="color:var(--peligro)">${esc(tr('Quitar','Remove'))}</button><span class="hint" id="bnImgSt"></span></div><div class="hint">${esc(tr('Si el nodo está vinculado y lo vinculado tiene imagen, se usa esa. Sin imagen se muestra una plantilla de color.','If the node is linked and the linked item has an image, that one is used. With no image, a colour template is shown.'))}</div></div>`});
+  <div class="bfield" id="bnImgRow"><label id="bnImgLab"></label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-sm" id="bnImgPick">${esc(tr('Elegir imagen','Choose image'))}</button><button type="button" class="btn btn-sm btn-ghost" id="bnImgRm" style="color:var(--peligro)">${esc(tr('Quitar','Remove'))}</button><span class="hint" id="bnImgSt"></span></div><div class="hint">${esc(tr('Si el nodo está vinculado y lo vinculado tiene imagen, se usa esa. Sin imagen se muestra una plantilla de color.','If the node is linked and the linked item has an image, that one is used. With no image, a colour template is shown.'))}</div></div>
+  <div class="bfield" id="bnTagRow"><label>${esc(tr('Etiqueta de estado','Status tag'))}</label><select id="bnTag"><option value="">${esc(tr('— Sin etiqueta —','— No tag —'))}</option>${tagOpts}</select>
+   <input id="bnTagText" maxlength="${BOARD_MAX_TAGTEXT}" style="margin-top:6px"><div class="bsw-row" id="bnTagColors" style="margin-top:6px">${tsw}</div>
+   <div class="hint">${esc(tr('Aparece en la esquina de la tarjeta. Escribe un texto propio si quieres otro nombre («renacido», «transformado»…). Un camino de sangre puede llegar hasta esta etiqueta.','It shows on the card’s corner. Type your own text for another name (“reborn”, “transformed”…). A blood trail can lead to this tag.'))}</div></div>`});
  const q=s=>m.body.querySelector(s);
  const curImg=()=>newImg===undefined?n.img:newImg;
  const sync=()=>{const t=q('#bnType').value,ref=BOARD_TYPES[t].ref||null;
@@ -4323,7 +4451,13 @@ function bEditNode(id,isNew){
   q('#bnTextLab').textContent=t==='novela'?tr('Descripción (opcional)','Description (optional)'):tr('Nota','Note');
   q('#bnImgLab').textContent=t==='novela'?tr('Portada (opcional)','Cover (optional)'):tr('Imagen (opcional)','Image (optional)');
   q('#bnImgRm').style.display=curImg()?'':'none';q('#bnImgSt').textContent=curImg()?tr('Imagen lista.','Image ready.'):tr('Sin imagen.','No image.');
-  m.body.querySelectorAll('.bsw').forEach(b=>b.classList.toggle('on',b.dataset.c===color))};
+  m.body.querySelectorAll('.bsw').forEach(b=>b.classList.toggle('on',b.dataset.c===color));
+  const tagOk=BOARD_TAG_TYPES.includes(t),tv=q('#bnTag').value;
+  q('#bnTagRow').style.display=tagOk?'':'none';q('#bnTagText').style.display=tagOk&&tv?'':'none';q('#bnTagColors').style.display=tagOk&&tv==='libre'?'':'none';
+  q('#bnTagText').placeholder=hasOwn(BOARD_TAGS,tv)?tr('Texto propio (opcional). Ej.: ','Own text (optional). E.g. ')+tr(BOARD_TAGS[tv].es,BOARD_TAGS[tv].en):'';
+  m.body.querySelectorAll('.tgsw').forEach(b=>b.classList.toggle('on',b.dataset.tc===tagColor))};
+ q('#bnTagText').value=n.tagText||'';
+ m.body.querySelectorAll('.tgsw').forEach(b=>b.onclick=()=>{tagColor=b.dataset.tc;sync()});q('#bnTag').onchange=sync;
  q('#bnType').onchange=sync;q('#bnRef').onchange=sync;
  m.body.querySelectorAll('.bsw').forEach(b=>b.onclick=()=>{color=b.dataset.c;sync()});sync();
  q('#bnImgPick').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
@@ -4339,6 +4473,9 @@ function bEditNode(id,isNew){
   n.charId=ref==='char'&&v&&cur&&cur.story.characters.some(c=>c.id===v)?v:null;
   n.refId=ref==='chapter'&&v&&cur&&cur.chapters.some(c=>c.id===v)?v:(ref==='novel'&&v&&state.novels.some(x=>x.id===v)?v:null);
   n.color=color;if(t==='cinta')B.lastTape=color;
+  const tk=BOARD_TAG_TYPES.includes(t)&&hasOwn(BOARD_TAGS,q('#bnTag').value)?q('#bnTag').value:'';
+  n.tag=tk;n.tagText=tk?q('#bnTagText').value.trim().slice(0,BOARD_MAX_TAGTEXT):'';n.tagColor=tagColor;
+  if(!tk)for(const ed of bw().edges)if(ed.to===n.id&&ed.tag)ed.tag=false; /* sin etiqueta, el camino de sangre vuelve a llegar al borde de la tarjeta */
   n.title=q('#bnTitle').value.trim().slice(0,BOARD_MAX_TITLE);n.text=q('#bnText').value.slice(0,BOARD_MAX_TEXT);
   if(newImg!==undefined){const old=n.img;n.img=newImg;if(old&&old!==newImg)idbDel(old).catch(()=>{})}
   saved=true;touch();persist();m.close();bRefresh()}}
@@ -4368,12 +4505,12 @@ function bEditEdge(id,isNew){
  const e=bEdge(id);if(!e)return;let saved=false;
  const opts=Object.keys(BOARD_LINKS).map(k=>`<option value="${k}"${e.kind===k?' selected':''}>${esc(blLabel(k))}</option>`).join('');
  const m=openModal({title:isNew?tr('Nueva conexión','New link'):tr('Editar conexión','Edit link'),foot:true,onClose:()=>{if(!saved&&isNew)bRemoveEdge(id,true)},
-  body:`<div class="bfield"><label>${esc(tr('Relación','Relationship'))}</label><select id="beKind">${opts}</select></div>
-  <div class="bfield"><label>${esc(tr('Etiqueta (opcional)','Label (optional)'))}</label><input id="beLabel" maxlength="${BOARD_MAX_LABEL}" value="${esc(e.label)}" placeholder="${esc(tr('Ej.: hermanos desde niños','E.g. siblings since childhood'))}"></div>`});
+  body:`${e.tag?'':`<div class="bfield"><label>${esc(tr('Relación','Relationship'))}</label><select id="beKind">${opts}</select></div>`}
+  <div class="bfield"><label>${esc(tr('Etiqueta (opcional)','Label (optional)'))}</label><input id="beLabel" maxlength="${BOARD_MAX_LABEL}" value="${esc(e.label)}" placeholder="${esc(e.tag?tr('Ej.: lo empujó desde el faro','E.g. pushed them off the lighthouse'):tr('Ej.: hermanos desde niños','E.g. siblings since childhood'))}">${e.tag?`<div class="hint">${esc(tr('Sin texto se muestra «Asesino», «Secuestrador» o «Responsable» según la etiqueta.','With no text it shows “Killer”, “Abductor” or “Responsible” depending on the tag.'))}</div>`:''}</div>`});
  m.foot.innerHTML=`<button class="btn" data-x>${esc(tr('Cancelar','Cancel'))}</button><button class="btn btn-pri" data-ok>${esc(tr('Guardar','Save'))}</button>`;
  m.foot.querySelector('[data-x]').onclick=()=>m.close();
  m.foot.querySelector('[data-ok]').onclick=()=>{
-  e.kind=hasOwn(BOARD_LINKS,m.body.querySelector('#beKind').value)?m.body.querySelector('#beKind').value:'otro';e.label=m.body.querySelector('#beLabel').value.trim().slice(0,BOARD_MAX_LABEL);
+  const kSel=m.body.querySelector('#beKind');if(kSel)e.kind=hasOwn(BOARD_LINKS,kSel.value)?kSel.value:'otro';e.label=m.body.querySelector('#beLabel').value.trim().slice(0,BOARD_MAX_LABEL);
   saved=true;touch();persist();m.close();bSelect({k:'e',id:e.id})}}
 /* ---- borrar (con Deshacer) ---- */
 function bRemoveNode(id,silent){
@@ -4401,24 +4538,33 @@ function bRemoveEdge(id,silent){
 function bDeleteSel(){const s=B.sel;if(!s)return;s.k==='n'?bRemoveNode(s.id):s.k==='r'?bRemoveRuler(s.id):bRemoveEdge(s.id)}
 /* ---- conectar ---- */
 function bBeginLink(id){B.link={from:id,armed:true,pt:null};bWrap().classList.add('linking');
- bHint(tr('Toca el nodo de destino · Esc cancela','Tap the target node · Esc cancels'));bMarkSel()}
+ const src=bNode(id),anyTag=bw().nodes.some(n=>bTagOf(n));
+ bHint(src&&src.type==='asesino'?tr('Toca a la víctima: el camino de sangre llega a su etiqueta · Esc cancela','Tap the victim: the blood trail reaches their tag · Esc cancels')
+  :anyTag?tr('Toca el nodo de destino, o una etiqueta para señalar al culpable · Esc cancela','Tap the target node, or a tag to point at the culprit · Esc cancels')
+  :tr('Toca el nodo de destino · Esc cancela','Tap the target node · Esc cancels'));bMarkSel()}
 function bCancelLink(){B.link=null;bWrap().classList.remove('linking');bHint('');bMarkSel();bDrawEdges()}
-function bConnect(a,c){
- const b=bw();if(a===c||!bNode(a)||!bNode(c))return;
- const ex=b.edges.find(e=>(e.from===a&&e.to===c)||(e.from===c&&e.to===a));
- if(ex){toast(tr('Ya están conectados. Puedes editar esa conexión.','They are already linked. You can edit that link.'),{icon:'warn'});bSelect({k:'e',id:ex.id});return}
+/* ¿Esta conexión termina en la etiqueta de c? Sí si se suelta sobre la etiqueta, o si sale de un asesino hacia alguien con etiqueta. */
+const bWantsTag=(a,c,overTag)=>{const f=bNode(a),t=bNode(c);return!!(f&&t&&bTagOf(t)&&(overTag||f.type==='asesino'))};
+function bConnect(a,c,viaTag){
+ const b=bw();if(a===c||!bNode(a)||!bNode(c))return;viaTag=!!viaTag&&!!bTagOf(bNode(c));
+ const ex=b.edges.find(e=>viaTag?(e.tag&&e.from===a&&e.to===c):(!e.tag&&((e.from===a&&e.to===c)||(e.from===c&&e.to===a))));
+ if(ex){toast(viaTag?tr('Ese camino de sangre ya existe.','That blood trail already exists.'):tr('Ya están conectados. Puedes editar esa conexión.','They are already linked. You can edit that link.'),{icon:'warn'});bSelect({k:'e',id:ex.id});return}
  if(b.edges.length>=BOARD_MAX_EDGES){toast(tr(`Límite de ${BOARD_MAX_EDGES} conexiones por pizarra.`,`Limit of ${BOARD_MAX_EDGES} links per board.`),{icon:'warn'});return}
- const e={id:'be_'+uid(),from:a,to:c,kind:'otro',label:''};b.edges.push(e);touch();persist();bSelect({k:'e',id:e.id});bEditEdge(e.id,true)}
+ const e={id:'be_'+uid(),from:a,to:c,kind:viaTag?'culpa':'otro',label:'',tag:viaTag};b.edges.push(e);touch();persist();bSelect({k:'e',id:e.id});
+ if(viaTag)toast(tr('Camino de sangre trazado. Toca la línea para añadirle una nota.','Blood trail laid. Tap the line to add a note.'),{icon:'check'});else bEditEdge(e.id,true)}
 /* ---- interacción: un puntero arrastra, dos hacen zoom, doble clic/toque añade ---- */
 function bStartPinch(){const p=[...B.ptrs.values()],v=bView();B.drag=null;
  B.pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,z:v.z,mx:(p[0].x+p[1].x)/2,my:(p[0].y+p[1].y)/2,vx:v.x,vy:v.y}}
 function bPinchMove(){const p=[...B.ptrs.values()];if(p.length<2||!B.pinch)return;const s=B.pinch,v=bView(),r=bWrap().getBoundingClientRect();
  const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,nz=clamp(s.z*d/s.d,.25,2.5),k=nz/s.z;
  v.x=(mx-r.left)-(s.mx-r.left-s.vx)*k;v.y=(my-r.top)-(s.my-r.top-s.vy)*k;v.z=nz;v.set=true;bApplyView()}
-function bHover(e){const el=document.elementFromPoint(e.clientX,e.clientY),nd=el&&el.closest?el.closest('.bnode'):null,id=nd?nd.getAttribute('data-id'):null;
- if(B.hover&&B.hover!==id&&B.els.get(B.hover))B.els.get(B.hover).classList.remove('target');
- B.hover=id&&B.drag&&id!==B.drag.nid?id:null;if(B.hover&&B.els.get(B.hover))B.els.get(B.hover).classList.add('target')}
-function bClearHover(){if(B.hover&&B.els.get(B.hover))B.els.get(B.hover).classList.remove('target');B.hover=null}
+/* Al arrastrar una conexión: el nodo bajo el dedo se resalta; si el destino sería su etiqueta, se resalta la etiqueta. */
+function bHover(e){const el=document.elementFromPoint(e.clientX,e.clientY),nd=el&&el.closest?el.closest('.bnode'):null,tg=el&&el.closest?el.closest('.btag'):null,id=nd?nd.getAttribute('data-id'):null;
+ bClearHover();
+ B.hover=id&&B.drag&&id!==B.drag.nid?id:null;
+ const he=B.hover&&B.els.get(B.hover);
+ if(he){if(bWantsTag(B.drag.nid,B.hover,!!tg)){const t=he.querySelector('.btag');if(t)t.classList.add('target')}else he.classList.add('target')}}
+function bClearHover(){const he=B.hover&&B.els.get(B.hover);if(he){he.classList.remove('target');const t=he.querySelector('.btag');if(t)t.classList.remove('target')}B.hover=null}
 function bDown(e){
  if(!bShown()||(e.pointerType==='mouse'&&e.button!==0))return;
  if(e.target.closest('.bctl,.btool,.bmenu,.bbox .row'))return;
@@ -4430,7 +4576,7 @@ function bDown(e){
  const port=e.target.closest('.bport'),nd=e.target.closest('.bnode'),ed=e.target.closest('[data-eid]'),rl=e.target.closest('.bruler-bar'),v=bView();
  const d={id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false,mode:'pan',ox:v.x,oy:v.y};
  if(port&&nd){d.mode='link';d.nid=nd.getAttribute('data-id')}
- else if(nd){d.mode='node';d.nid=nd.getAttribute('data-id');const n=bNode(d.nid);if(!n)return;d.ox=n.x;d.oy=n.y}
+ else if(nd){d.mode='node';d.nid=nd.getAttribute('data-id');d.tag=!!e.target.closest('.btag');const n=bNode(d.nid);if(!n)return;d.ox=n.x;d.oy=n.y}
  else if(ed){d.mode='edge';d.eid=ed.getAttribute('data-eid')}
  else if(rl){d.mode='ruler';d.rid=rl.getAttribute('data-rid');const r=bRuler(d.rid);if(!r)return;d.ox=r.x;d.oy=r.y;d.kids=bw().nodes.filter(n=>n.ruler===r.id).map(n=>({n,x:n.x,y:n.y}))}
  B.drag=d}
@@ -4467,14 +4613,14 @@ function bUp(e){
  const d=B.drag;if(!d||d.id!==e.pointerId)return;B.drag=null;bClearHover();
  if(d.mode==='link'){
   if(!d.moved){bBeginLink(d.nid);return}
-  B.link=null;const el=document.elementFromPoint(e.clientX,e.clientY),tn=el&&el.closest?el.closest('.bnode'):null;
-  if(tn&&tn.getAttribute('data-id')!==d.nid)bConnect(d.nid,tn.getAttribute('data-id'));else bDrawEdges();
+  B.link=null;const el=document.elementFromPoint(e.clientX,e.clientY),tn=el&&el.closest?el.closest('.bnode'):null,tg=el&&el.closest?el.closest('.btag'):null;
+  if(tn&&tn.getAttribute('data-id')!==d.nid){const to=tn.getAttribute('data-id');bConnect(d.nid,to,bWantsTag(d.nid,to,!!tg))}else bDrawEdges();
   return}
  if(d.moved){if(d.mode==='node'){bDropNode(d.nid);touch();bSelect({k:'n',id:d.nid})}else if(d.mode==='ruler'){touch();bSelect({k:'r',id:d.rid})}else if(d.mode==='pan')persistSoon();return}
  const now=Date.now(),dbl=now-B.lastTap.t<380&&Math.hypot(e.clientX-B.lastTap.x,e.clientY-B.lastTap.y)<28;
  B.lastTap={t:dbl?0:now,x:e.clientX,y:e.clientY};
  if(d.mode==='node'){
-  if(B.link&&B.link.armed){if(B.link.from===d.nid)bCancelLink();else{const from=B.link.from;bCancelLink();bConnect(from,d.nid)}return}
+  if(B.link&&B.link.armed){if(B.link.from===d.nid)bCancelLink();else{const from=B.link.from;bCancelLink();bConnect(from,d.nid,bWantsTag(from,d.nid,d.tag))}return}
   if(dbl){bEditNode(d.nid);return}
   bSelect({k:'n',id:d.nid});return}
  if(d.mode==='ruler'){bSelect({k:'r',id:d.rid});if(dbl)bEditRuler(d.rid);return}
