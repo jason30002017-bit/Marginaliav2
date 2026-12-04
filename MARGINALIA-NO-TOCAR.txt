@@ -266,6 +266,12 @@ no asumas que ya están cubiertos.
      se procesan antes que los nodos: su id no puede repetir el de un nodo o conexión, y un nodo solo conserva
      ruler si esa línea existe (mark acotado a su count).
      type y kind terminan en nombres de clase CSS: no los ensanches a texto libre.
+     Conexión: edges:[{id,from,to,kind,label,tag,skin}]. skin (diseño de la línea) solo de BOARD_LINK_SKINS ('' normal, rosa,
+     violeta, pacto) y siempre '' si kind es 'culpa' (hasOwn en normBoard); termina en una clase CSS (sk-*): no lo ensanches.
+     Nodo de zona «escenario»: campo deco (decoración de borde) solo de BOARD_ZONE_DECOS ('' ninguna, hojas, nieve, crimen); en
+     normBoard solo vale si type==='escenario' y hasOwn; termina en una clase CSS (zd-*): no lo ensanches. bZoneDeco() dibuja un
+     SVG fijo (sin datos del usuario, texto constante) y se rehace al redimensionar.
+     El aspecto del nodo «asesino» (visible: «Culpable») NO se guarda: bCulpritRole() lo deriva de las conexiones culpa+tag.
    - validateBackup rechaza (no recorta) pizarras que no sean objeto, con más de BOARD_MAX_NODES nodos
      o BOARD_MAX_EDGES conexiones, con más de BOARD_MAX_RULERS líneas, o con ids repetidos (claim, también entre
      líneas, nodos y conexiones). No subas esos límites sin razón.

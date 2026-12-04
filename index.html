@@ -243,8 +243,9 @@ body.board-full #dockScrim,body:not(.in-app) #dockScrim{display:none}
 #bulkBar{display:none;border-top:1px solid var(--line);padding:10px 12px;flex-direction:column;gap:8px;background:var(--surface2)}
 #bulkBar.on{display:flex}
 #bulkBar .row{display:flex;gap:6px;flex-wrap:wrap}
-#writeMain{display:flex;flex-direction:column;min-height:0;min-width:0;max-width:100%;padding:12px 14px 20px}
-@media(min-width:980px){#writeMain{padding:14px 20px 20px}}
+#writeMain{display:flex;flex-direction:column;min-height:0;min-width:0;max-width:100%;padding:6px 6px 8px}
+@media(min-width:980px){#writeMain{padding:14px 14px 10px}}
+#tab-write.on{padding-bottom:0}
 .wt-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
 #btnDrawer{display:inline-flex}
 @media(min-width:980px){#btnDrawer{display:none}}
@@ -325,15 +326,26 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 .help-duo{width:min(640px,100%);height:auto;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.18))}
 @media(max-width:600px){.help-bubbles{grid-template-columns:1fr;gap:8px;margin-bottom:4px}.help-bubble::after{display:none}}
 /* ---------- editor ---------- */
-#editorWrap{--sheet-text:var(--ink);--sheet-accent:var(--rubro);--edh:clamp(340px,calc(100vh - 350px),1000px);position:relative;height:clamp(340px,calc(100vh - 350px),1000px);height:clamp(340px,calc(100dvh - 350px),1000px);min-height:320px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--shadow2)}
-@supports (height:100dvh){#editorWrap{--edh:clamp(340px,calc(100dvh - 350px),1000px)}}
+#editorWrap{--sheet-text:var(--ink);--sheet-accent:var(--rubro);--edh:max(320px,calc(100vh - var(--topbar) - 22px));position:relative;height:var(--edh);min-height:320px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--shadow2)}
+@supports (height:100dvh){#editorWrap{--edh:max(320px,calc(100dvh - var(--topbar) - 22px))}}
+@media(min-width:980px){#editorWrap{--edh:max(320px,calc(100vh - var(--topbar) - 30px))}@supports (height:100dvh){#editorWrap{--edh:max(320px,calc(100dvh - var(--topbar) - 30px))}}}
+/* Herramientas: la rana vive en una ancla sticky de alto 0 FUERA de #editorWrap (que tiene overflow:hidden y rompería el sticky). Así queda pegada bajo la barra superior aunque la página se desplace. */
+#sheetArea{position:relative}
+#wtAnchor{position:sticky;top:var(--topbar);height:0;z-index:20}
+#btnTools{position:absolute;right:10px;top:8px;z-index:22;width:40px;height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--verdin);background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid color-mix(in srgb,var(--verdin) 30%,var(--line));box-shadow:0 2px 10px rgba(30,40,30,.16);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:.78;transition:opacity .15s}
+#btnTools svg{width:23px;height:23px}
+#btnTools:hover,#btnTools:focus-visible,#btnTools[aria-expanded=true]{opacity:1}
+#btnTools[aria-expanded=true]{background:color-mix(in srgb,var(--verdin) 16%,var(--surface))}
+#wtPanel{position:absolute;left:0;right:0;top:0;z-index:21;max-height:calc(100dvh - var(--topbar) - 16px);overflow-y:auto;padding:10px 58px 4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px);transition:transform .2s ease,opacity .2s ease,visibility 0s linear .2s}
+#wtPanel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:transform .2s ease,opacity .2s ease,visibility 0s}
+@media(prefers-reduced-motion:reduce){#wtPanel,#wtPanel.open,#btnTools{transition:none}}
 #sheetBg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #sheetBg .sb-img{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 #sheetBg .sb-veil{position:absolute;inset:0}
 #sheetBg .sb-pat{position:absolute;inset:0}
-#editor{text-align:var(--editor-align,left);position:relative;z-index:1;width:100%;height:100%;border:none;border-radius:0;background:transparent;font-family:var(--editor-font);font-size:17.5px;line-height:31px;padding:18px 22px 40vh;caret-color:var(--sheet-accent);color:var(--sheet-text);resize:none;outline:none!important}
+#editor{text-align:var(--editor-align,left);position:relative;z-index:1;width:100%;height:100%;border:none;border-radius:0;background:transparent;font-family:var(--editor-font);font-size:17.5px;line-height:31px;padding:18px 52px 40vh 22px;caret-color:var(--sheet-accent);color:var(--sheet-text);resize:none;outline:none!important}
 #editor::placeholder{color:color-mix(in srgb,var(--sheet-text) 45%,transparent)}
-#reviewView,#readView{text-align:var(--editor-align,left);position:relative;z-index:1;display:none;height:100%;overflow-y:auto;font-family:var(--editor-font);font-size:17.5px;line-height:1.78;padding:20px 24px 40vh;color:var(--sheet-text)}
+#reviewView,#readView{text-align:var(--editor-align,left);position:relative;z-index:1;display:none;height:100%;overflow-y:auto;font-family:var(--editor-font);font-size:17.5px;line-height:1.78;padding:20px 52px 40vh 24px;color:var(--sheet-text)}
 #reviewView{padding:0;overflow:hidden}
 .rev-layout{display:grid;grid-template-columns:1fr;height:100%}
 @media(min-width:900px){.rev-layout{grid-template-columns:minmax(0,1fr) clamp(325px,32vw,400px)}}
@@ -486,6 +498,9 @@ details.sum textarea{border:none;border-top:1px solid var(--line);border-radius:
 .cand-b{display:flex;flex-direction:column;gap:5px;flex:none}
 #newCharBar{position:fixed;right:calc(var(--rail) + 12px);bottom:calc(var(--dock) + 62px);z-index:55;display:none;align-items:stretch;max-width:min(300px,86vw);background:var(--ink);color:var(--paper);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 #newCharBar.on{display:flex;animation:rise .25s both}
+#charLast{position:fixed;left:calc((100% - var(--rail))/2);bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:54;box-shadow:var(--shadow);gap:6px;border-radius:999px}
+#charLast[hidden]{display:none}#charLast.on{animation:blastIn .2s both}
+@media(prefers-reduced-motion:reduce){#charLast.on{animation:none}}
 @media(min-width:980px){#newCharBar{right:calc(var(--rail) + 24px);bottom:24px}}
 #ncbGo{display:flex;align-items:center;gap:8px;padding:10px 6px 11px 13px;font-weight:700;font-size:13px;color:inherit;min-width:0;text-align:left}
 #ncbGo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -741,9 +756,11 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 #boardWorld{position:absolute;left:0;top:0;transform-origin:0 0}
 #boardEdges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 #boardNodes,#boardLabels,#boardZones{position:absolute;left:0;top:0}
-.k-pareja{--kc:var(--loto)}.k-familia{--kc:var(--ambar)}.k-amistad{--kc:var(--verdin)}.k-alianza{--kc:var(--azul)}.k-rivalidad{--kc:var(--rubro)}.k-mentor{--kc:var(--oro)}.k-culpa{--kc:#b3182b}.k-otro{--kc:var(--ink2)}
+.k-pareja{--kc:var(--loto)}.k-familia{--kc:var(--ambar)}.k-amistad{--kc:var(--verdin)}.k-alianza{--kc:var(--azul)}.k-rivalidad{--kc:var(--rubro)}.k-mentor{--kc:var(--oro)}.k-culpa{--kc:#b3182b}.k-otro{--kc:var(--ink2)}.k-guion{--kc:var(--ink3,var(--ink2))}.k-secuestro{--kc:#8a8f96}
 .be{fill:none;stroke:var(--kc);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
 .be.sel{stroke-width:4.2}
+.be.k-guion{stroke-width:1.8;stroke-opacity:.6;stroke-dasharray:7 5}.be.k-guion.sel{stroke-opacity:1;stroke-width:3.4}
+.be-dot.k-guion{fill-opacity:.6}
 .be-temp{stroke:var(--verdin);stroke-dasharray:6 6}
 .be-dot{fill:var(--kc);pointer-events:none}
 .be-hit{fill:none;stroke:transparent;stroke-width:24;pointer-events:stroke;cursor:pointer}
@@ -793,6 +810,45 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 [data-theme="dark"] .bb-body{fill:#98121f}[data-theme="dark"] .bb-core{fill:#d02a3c}[data-theme="dark"] .bb-drop{fill:#c02033}[data-theme="dark"] .bb-drip{stroke:#b01c2d}
 @keyframes bbShine{to{stroke-dashoffset:-110}}
 @media(prefers-reduced-motion:reduce){.bb-hi{animation:none}}
+/* Diseños de línea (skins): rosa, violeta y pacto. Sin animaciones. Las medidas salen de bSkinLine(). */
+.be-skin,.be-rope{pointer-events:none}
+.be-skin-halo{fill:none;stroke-linecap:round}
+.be-skin-halo.sk-rosa{stroke:#e88aa8;stroke-opacity:.12;stroke-width:11}.be-skin.sel .be-skin-halo.sk-rosa{stroke-opacity:.32;stroke-width:17}
+.skr-a{fill:#e88aa8;stroke:#c9567d;stroke-width:.5;stroke-linejoin:round}
+.skr-b{fill:#f7bfd1;stroke:#d98aa5;stroke-width:.5;stroke-linejoin:round}
+.skh-f{fill:#d9658e;stroke:#ffd6e3;stroke-width:.6}
+.skh-s{fill:#e88aa8}
+.be-dot.sk-rosa{fill:#e88aa8;fill-opacity:1}
+.be-skin-halo.sk-violeta{stroke:#8a4fc4;stroke-opacity:.13;stroke-width:11}.be-skin.sel .be-skin-halo.sk-violeta{stroke-opacity:.3;stroke-width:16}
+.be.sk-violeta{stroke:#8a4fc4;stroke-width:1.7;stroke-opacity:1;stroke-dasharray:none}.be.sk-violeta.sk-b{stroke:#b58be0}.be.sk-violeta.sel{stroke-width:2.8}
+.be-skin.sk-violeta .skh-f{fill:#8a4fc4}
+.be-skin.sk-violeta .skh-o{fill:var(--paper2);stroke:#8a4fc4;stroke-width:1.3}
+.be-dot.sk-violeta{fill:#8a4fc4;fill-opacity:1}
+:root{--skp-ink:#1a0d16}[data-theme="dark"]{--skp-ink:#e6c6da}
+.be-skin-halo.sk-pacto{stroke:#7a1f4d;stroke-opacity:.12;stroke-width:12}.be-skin.sel .be-skin-halo.sk-pacto{stroke-opacity:.35;stroke-width:18}
+.skp-base{fill:none;stroke:var(--skp-ink);stroke-opacity:.35;stroke-width:1;stroke-linecap:round}
+.skp-rh{fill:none;stroke:#8a2a5c;stroke-opacity:.34;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+.skp-r{fill:none;stroke:var(--skp-ink);stroke-width:1.7;stroke-linecap:square;stroke-linejoin:miter}.be-skin.sel .skp-r{stroke-width:2.2}
+.skp-s,.skp-o{fill:none;stroke:#7a1f4d;stroke-width:.9;stroke-linejoin:round}
+.skp-d{fill:#7a1f4d}.skp-k{fill:#8a2a5c}
+.be-dot.sk-pacto{fill:#1a0d16;fill-opacity:1}
+[data-theme="dark"] .be-dot.sk-pacto{fill:#e6c6da}[data-theme="dark"] .skp-s,[data-theme="dark"] .skp-o{stroke:#c46a80}[data-theme="dark"] .skp-d{fill:#c46a80}[data-theme="dark"] .skp-k{fill:#d38aa0}[data-theme="dark"] .skp-rh{stroke:#b0426f;stroke-opacity:.5}
+.bskin-row{display:flex;gap:8px;flex-wrap:wrap}
+.bskin{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border:1.5px solid var(--line2);border-radius:10px;background:var(--paper2);color:var(--ink);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.bskin.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+/* Cuerda del secuestrador (bRopeTrail) */
+.br-halo{fill:none;stroke:#5d5547;stroke-opacity:.14;stroke-width:12;stroke-linecap:round}.be-rope.sel .br-halo{stroke-opacity:.34;stroke-width:20}
+.br-sh{fill:none;stroke:#5d5547;stroke-opacity:.5;stroke-width:6.2;stroke-linecap:round}
+.br-s{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.br-s1{stroke:#b9ad94}.br-s2{stroke:#8c816b}.br-s3{stroke:#a39880}
+.br-tw{fill:none;stroke:#5d5547;stroke-opacity:.45;stroke-width:1;stroke-linecap:round;stroke-dasharray:1.5 6}
+.br-fr{fill:none;stroke:#b9ad94;stroke-width:1.1;stroke-linecap:round}
+.br-bd{fill:#5d5547}
+.br-kn{fill:#8c816b;stroke:#5d5547;stroke-width:1}.br-kn2{fill:none;stroke:#b9ad94;stroke-width:.9}
+.br-lp{fill:none;stroke:#8c816b;stroke-width:2.6}
+.br-tail{fill:none;stroke:#b9ad94;stroke-width:2.4;stroke-linecap:round}
+[data-theme="dark"] .br-sh,[data-theme="dark"] .br-halo{stroke:#000}
+.belabel.k-guion{border-style:dashed}
 .belabel.k-culpa{border-color:#8e101c;background:color-mix(in srgb,#b3182b 12%,var(--surface));font-style:italic}
 .belabel.k-culpa.sel{background:#b3182b;color:#fff}
 /* Líneas de tiempo. El ancho de cada marca (.bc) = BOARD_MARK_GAP en JS (310). */
@@ -827,6 +883,11 @@ body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 .bm-dot{width:12px;height:12px;border-radius:50%;background:var(--bc);flex:none}
 .bempty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;padding:16px}
 .bempty.on{display:flex}
+.blast{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;box-shadow:var(--shadow);gap:6px}
+.blast[hidden]{display:none}
+.blast.on{animation:blastIn .2s both}
+@keyframes blastIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.blast.on{animation:none}}
 .bbox{pointer-events:none;max-width:360px;text-align:center;background:var(--surface);border:1px dashed var(--line2);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow2)}
 .bbox b{display:block;font-size:16px;margin-bottom:6px}
 .bbox p{font-size:13.5px;color:var(--ink2);line-height:1.55;margin-bottom:14px}
@@ -861,20 +922,37 @@ body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 .bn-chip.ap{background:var(--bc);color:#fff}
 .bn-none{font-size:11px;font-style:italic;color:var(--ink2)}
 .tp-exp.open .bn-text{margin-top:4px;flex:1 1 0}
-/* ---- asesino: casi sin esquinas redondeadas y degradado rojo de abajo hacia arriba, por encima de la imagen ---- */
-.bnode.bt-asesino{border-radius:.5px;border:1px solid #4a0610;color:#fff;background:linear-gradient(0deg,#7a0c18,#240b10 78%,#170a0c);box-shadow:0 1px 2px rgba(30,6,8,.4),0 10px 20px -8px rgba(110,8,20,.6)}
+/* ---- Culpable (clave interna «asesino»): casi sin esquinas redondeadas. Tres variantes que salen de bCulpritRole():
+   neutral (sin clase: gris plano, sin decoración), .cul-asesino (rojo oscuro suave con vetas) y .cul-secuestro (gris claro con una cuerda enrollada). ---- */
+.bnode.bt-asesino{--bc:#6a6f77;border-radius:.5px;border:1px solid #7d8189;color:#1f2226;background:#a4a8ae;box-shadow:0 1px 2px rgba(20,22,26,.25),0 8px 16px -8px rgba(20,22,26,.35)}
 .bt-asesino .bn-media,.bt-asesino.tp-foto .bn-media,.bt-asesino.tp-exp .bn-media,.bt-asesino.tp-exp:not(.open) .bn-media,.bt-asesino.tp-exp.open .bn-media{border-radius:.5px}
-.bkill{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;background:linear-gradient(0deg,rgba(176,14,32,.97) 0%,rgba(176,14,32,.66) 30%,rgba(176,14,32,.22) 60%,transparent 88%)}
 .bt-asesino .bn-body{position:relative;z-index:2}
-.bt-asesino .bn-title{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.bt-asesino .bn-meta{color:#ffb9c0}
-.bt-asesino .bn-text{color:#f2d4d7}
-.bt-asesino .bn-chip{background:rgba(255,255,255,.14);color:#ffd6da}
-.bt-asesino .bn-chip.ap{background:#d02a3c;color:#fff}
-.bt-asesino .bn-apps b{color:#ffb9c0}
-.bt-asesino .bn-none{color:#f2b9bf}
-.bt-asesino .bexp{background:#c4222f;border-color:#240b10}
+.bt-asesino .bn-title{color:#1d2024}
+.bt-asesino .bn-meta{color:#3b3f45}
+.bt-asesino .bn-text{color:#2c3036}
+.bt-asesino .bn-chip{background:rgba(255,255,255,.35);color:#2a2d33}
+.bt-asesino .bn-chip.ap{background:#5e636b;color:#fff}
+.bt-asesino .bn-apps b{color:#3b3f45}
+.bt-asesino .bn-none{color:#3b3f45}
+.bt-asesino .bexp{background:#6a6f77;border-color:#a4a8ae}
 .bt-asesino .bn-media::after{box-shadow:none}
+.bnode.bt-asesino.cul-asesino::before,.bnode.bt-asesino.cul-asesino::after,.bnode.bt-asesino.cul-secuestro::before,.bnode.bt-asesino.cul-secuestro::after{content:"";position:absolute;pointer-events:none;z-index:1;border-radius:inherit}
+/* Asesino: degradado rojo oscuro largo y de poco contraste, viñeteado leve, y vetas rojas finas en los bordes (SVG en línea fijo) */
+.bnode.bt-asesino.cul-asesino{--bc:#8a1020;border-color:#2a070c;color:#fff;background:radial-gradient(130% 100% at 50% 45%,rgba(0,0,0,0) 45%,rgba(16,3,6,.3) 100%),linear-gradient(160deg,#3a0d14,#4a1018 55%,#5a121d);box-shadow:0 1px 2px rgba(30,6,8,.4),0 10px 20px -8px rgba(110,8,20,.5)}
+.bnode.bt-asesino.cul-asesino::before{inset:0;opacity:.8;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23c0303f' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M0 12C9 14 14 22 22 20'/%3E%3Cpath d='M0 34C7 36 10 44 17 43'/%3E%3Cpath d='M0 58C10 56 15 66 25 64'/%3E%3Cpath d='M0 80C6 82 11 90 20 88'/%3E%3Cpath d='M100 8C92 10 87 17 79 16'/%3E%3Cpath d='M100 30C91 33 88 40 80 39'/%3E%3Cpath d='M100 55C93 54 86 62 77 60'/%3E%3Cpath d='M100 77C92 80 89 88 80 87'/%3E%3C/g%3E%3Cg fill='%23c0303f' fill-opacity='.5'%3E%3Ccircle cx='27' cy='19' r='.9'/%3E%3Ccircle cx='21' cy='47' r='.8'/%3E%3Ccircle cx='74' cy='14' r='.9'/%3E%3Ccircle cx='72' cy='59' r='.8'/%3E%3Ccircle cx='25' cy='86' r='.7'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.bnode.bt-asesino.cul-asesino::after{inset:0;background:radial-gradient(60% 45% at 0 100%,rgba(150,20,34,.3),transparent 70%),radial-gradient(55% 40% at 100% 0,rgba(150,20,34,.22),transparent 70%)}
+.bnode.bt-asesino.cul-asesino .bn-title{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.bnode.bt-asesino.cul-asesino .bn-meta{color:#ffb9c0}
+.bnode.bt-asesino.cul-asesino .bn-text{color:#f2d4d7}
+.bnode.bt-asesino.cul-asesino .bn-chip{background:rgba(255,255,255,.14);color:#ffd6da}
+.bnode.bt-asesino.cul-asesino .bn-chip.ap{background:#d02a3c;color:#fff}
+.bnode.bt-asesino.cul-asesino .bn-apps b{color:#ffb9c0}
+.bnode.bt-asesino.cul-asesino .bn-none{color:#f2b9bf}
+.bnode.bt-asesino.cul-asesino .bexp{background:#c4222f;border-color:#240b10}
+/* Secuestrador: gris claro con degradado suave, texto oscuro y una cuerda enrollada en la esquina (por debajo del texto) */
+.bnode.bt-asesino.cul-secuestro{--bc:#6a6f77;border-color:#9ea3aa;color:#1f2226;background:linear-gradient(160deg,#d9dbde,#b7bbc1);box-shadow:0 1px 2px rgba(20,22,26,.2),0 8px 16px -8px rgba(20,22,26,.35)}
+.bnode.bt-asesino.cul-secuestro::before{right:6px;bottom:6px;width:50px;height:50px;opacity:.42;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%236b6f77' stroke-width='3' stroke-linecap='round' stroke-dasharray='4 2.2'%3E%3Cellipse cx='36' cy='36' rx='24' ry='20'/%3E%3Cellipse cx='36' cy='36' rx='17' ry='13'/%3E%3Cellipse cx='36' cy='36' rx='10' ry='7'/%3E%3C/g%3E%3Cpath d='M58 44C66 52 61 62 51 66' fill='none' stroke='%236b6f77' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.bnode.bt-asesino.cul-secuestro::after{inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 35%)}
 /* ---- zonas (escenario y grupo): grandes, detrás de todo, redimensionables ---- */
 .bzone{position:absolute;pointer-events:none;border-radius:20px;border:2.5px dashed color-mix(in srgb,var(--zc) 80%,#000);background:color-mix(in srgb,var(--zc) 16%,transparent)}
 .bzone.bt-escenario{border-style:solid;border-width:3px;border-radius:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--zc) 24%,transparent),color-mix(in srgb,var(--zc) 8%,transparent));box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--zc) 10%,transparent),inset 0 0 46px color-mix(in srgb,var(--zc) 20%,transparent)}
@@ -889,6 +967,28 @@ body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 .bz-title.ghost{font-style:italic;font-weight:600;opacity:.7}
 .bz-kind{flex:0 100 auto;min-width:0;overflow:hidden;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.65}
 .bz-text{position:absolute;left:16px;right:16px;top:54px;max-height:calc(100% - 72px);overflow:hidden;font-size:12.5px;line-height:1.45;color:var(--ink2);white-space:pre-wrap;word-break:break-word;pointer-events:none}
+/* Decoraciones de escenario (bZoneDeco): SVG a todo el recuadro, sin toques, debajo de la cabecera. Sin animaciones. */
+:root{--zd-ink:#4a3a2a;--zd-ice:#4f8fc8;--zd-chalk:#8f8a80}[data-theme="dark"]{--zd-ink:#d9c9ad;--zd-ice:#cfe6ff;--zd-chalk:#e6e2d8}
+.bz-deco{position:absolute;left:-3px;top:-3px;overflow:visible;pointer-events:none;z-index:0}
+.bz-deco *{pointer-events:none}
+.zdl-stem{fill:none;stroke:#6b5a34;stroke-width:1.3;stroke-linecap:round}
+.zdl-g{fill:none;stroke:color-mix(in srgb,#4f8a3a 80%,var(--zc));stroke-width:1.5;stroke-linecap:round}
+.zdl-1{fill:color-mix(in srgb,#4f8a3a 82%,var(--zc))}.zdl-2{fill:color-mix(in srgb,#7bb04e 82%,var(--zc))}.zdl-3{fill:color-mix(in srgb,#2f6b3a 82%,var(--zc))}
+.zdl-v{fill:none;stroke:#1f4d2a;stroke-opacity:.5;stroke-width:.6}
+.zdf-w{fill:#fffdf4;stroke:#c9bfa0;stroke-width:.4}.zdf-y{fill:#ffd84a;stroke:#c9a020;stroke-width:.4}.zdf-p{fill:#f5a3c2;stroke:#c76f93;stroke-width:.4}.zdf-c{fill:#e8a418}
+.bzone.zd-nieve.bt-escenario{background:linear-gradient(180deg,rgba(176,214,246,.34),transparent 38%),linear-gradient(180deg,color-mix(in srgb,var(--zc) 24%,transparent),color-mix(in srgb,var(--zc) 8%,transparent));border-color:color-mix(in srgb,var(--zc) 55%,#8ec5f0);box-shadow:inset 0 0 0 6px rgba(196,226,252,.26),inset 0 0 40px rgba(150,200,245,.38)}
+.zds-sn{fill:#f6fbff;stroke:#bcd8ee;stroke-width:.8;stroke-linejoin:round}
+.zds-ic{fill:#d6ecfb;stroke:#8fc3ea;stroke-width:.7;stroke-linejoin:round}
+.zds-fl{fill:none;stroke:var(--zd-ice);stroke-width:1.2;stroke-linecap:round;stroke-opacity:.9}.zds-fl2{fill:none;stroke:var(--zd-ice);stroke-width:.9;stroke-linecap:round;stroke-opacity:.65}
+.zds-dt{fill:var(--zd-ice);fill-opacity:.6}
+.zds-cr{fill:#bfe3ff;fill-opacity:.78;stroke:#6ea6d8;stroke-width:.9;stroke-linejoin:round}.zds-cf{fill:none;stroke:#fff;stroke-opacity:.85;stroke-width:.8;stroke-linejoin:round}
+.zdc-st{fill:#8e101c;fill-opacity:.17}
+.zdc-bt{fill:var(--zd-ink);fill-opacity:.2}.zdc-bl{fill:none;stroke:var(--zd-chalk);stroke-opacity:.5;stroke-width:1}
+.zdc-ch{fill:none;stroke:var(--zd-chalk);stroke-opacity:.7;stroke-width:1.4;stroke-dasharray:5 3;stroke-linecap:round}
+.zdc-mk{fill:#f2c230;stroke:#1c1a16;stroke-width:.9;stroke-linejoin:round}
+.zdc-num{font:800 8px/1 var(--sans,system-ui,sans-serif);fill:#1c1a16;text-anchor:middle}
+.zdc-tsh{fill:#000;fill-opacity:.22}.zdc-tb{fill:#f2c230;stroke:#1c1a16;stroke-width:.6}.zdc-ts{fill:#1c1a16}
+.zdc-tt{font:800 8.5px/1 var(--sans,system-ui,sans-serif);fill:#1c1a16;letter-spacing:.04em}
 .bzone .bport{background:color-mix(in srgb,var(--zc) 80%,#000)}
 .bzone:not(.sel) .bport{pointer-events:none}
 .bzone.sel .bport{opacity:1}
@@ -1079,48 +1179,6 @@ body.tl-open{overflow:hidden}
       </div>
     </aside>
     <div id="writeMain">
-      <div class="wt-row">
-        <button class="btn btn-icon" id="btnDrawer" aria-label="Capítulos"><svg class="ic"><use href="#i-menu"/></svg></button>
-        <input id="chTitle" placeholder="Capítulo 1" aria-label="Título del capítulo">
-        <div class="seg" id="modeSeg">
-          <button data-mode="write" class="on">Escribir</button>
-          <button data-mode="review">Revisar</button>
-          <button data-mode="read">Leer</button>
-        </div>
-      </div>
-      <div class="wt-row">
-        <span id="wordCount">0 palabras</span>
-        <div class="wt-actions">
-          <button class="btn btn-sm" id="btnFmt" type="button" title="Mostrar herramientas de formato" aria-label="Mostrar herramientas de formato" aria-expanded="false" aria-controls="formatBar"><span class="fmt-aa" aria-hidden="true">Aa</span></button>
-          <button class="btn btn-sm" id="btnFind" title="Buscar en el capítulo (Ctrl+F)" aria-label="Buscar en el capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-search"/></svg><span class="lbl">Buscar</span></button>
-          <button class="btn btn-sm" id="btnSheet" title="Fondo de la hoja"><svg class="ic" style="width:15px;height:15px;color:var(--oro)"><use href="#i-sheet"/></svg><span class="lbl">Hoja</span></button>
-          <button class="btn btn-sm" id="btnConsult"><svg class="ic" style="width:15px;height:15px;color:var(--verdin)"><use href="#i-frog"/></svg><span class="lbl">Consultar al compañero</span></button>
-          <button class="btn btn-sm" id="btnInsertImg" title="Insertar imagen"><svg class="ic" style="width:15px;height:15px"><use href="#i-image"/></svg><span class="lbl">Imagen</span></button>
-          <button class="btn btn-sm" id="btnGallery" title="Imágenes de este capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-copy"/></svg><span class="lbl">Galería</span><span id="galCount"></span></button>
-          <button class="btn btn-sm" id="btnExport" title="Exportar PDF"><svg class="ic" style="width:15px;height:15px"><use href="#i-print"/></svg><span class="lbl">PDF</span></button>
-          <button class="btn btn-sm btn-ghost" id="btnDelCh" title="Borrar capítulo" style="color:var(--peligro)"><svg class="ic" style="width:15px;height:15px"><use href="#i-trash"/></svg></button>
-        </div>
-      </div>
-      <div id="formatBar" class="collapsed">
-        <select id="fontPick" aria-label="Tipografía del manuscrito">
-          <option value="literata">Literata (Editorial)</option>
-          <option value="lora">Lora (Novela clásica)</option>
-          <option value="garamond">EB Garamond (Literaria)</option>
-          <option value="manrope">Manrope (Sans limpia)</option>
-          <option value="mono">JetBrains Mono (Máquina)</option>
-        </select>
-        <span class="fmt-sep"></span>
-        <button class="fmt-btn" data-fmt="bold" title="Negrita (Ctrl+B)" aria-label="Negrita"><b>N</b></button>
-        <button class="fmt-btn" data-fmt="italic" title="Cursiva (Ctrl+I)" aria-label="Cursiva"><i style="font-family:var(--serif)">K</i></button>
-        <button class="fmt-btn" data-fmt="underline" title="Subrayado (Ctrl+U)" aria-label="Subrayado"><u>S</u></button>
-        <span class="fmt-sep"></span>
-        <button class="fmt-btn fmt-al" data-align="left" title="Alinear a la izquierda" aria-label="Alinear a la izquierda" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
-        <button class="fmt-btn fmt-al" data-align="center" title="Centrar" aria-label="Centrar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
-        <button class="fmt-btn fmt-al" data-align="right" title="Alinear a la derecha" aria-label="Alinear a la derecha" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
-        <button class="fmt-btn fmt-al" data-align="justify" title="Justificar" aria-label="Justificar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
-        <button class="fmt-btn fmt-all" id="alignAll" type="button" title="Aplicar la alineación a todos los capítulos" aria-label="Aplicar la alineación a todos los capítulos" aria-pressed="false">Todos</button>
-        <span class="fmt-hint">**negrita** · *cursiva* · __subrayado__ (visible en Leer y PDF)</span>
-      </div>
       <div id="findBar" role="search" aria-label="Buscar en el capítulo">
         <div class="find-row">
           <input id="findInput" placeholder="Buscar palabra o frase en el capítulo…">
@@ -1206,11 +1264,60 @@ body.tl-open{overflow:hidden}
         <div class="hint" style="margin-bottom:10px">Cada imagen es una línea <b>[[img:…]]</b> dentro del texto. Muévela o bórrala como cualquier texto. La IA no ve las imágenes, solo su pie de foto.</div>
         <div class="gal-grid" id="galGrid"></div>
       </div>
-      <div id="editorWrap">
-        <div id="sheetBg"><div class="sb-img"></div><div class="sb-veil"></div><div class="sb-pat"></div></div>
-        <textarea id="editor" spellcheck="false" placeholder="Escribe aquí. La ortografía la marca tu teclado; las repeticiones las marca Revisar."></textarea>
-        <div id="reviewView"></div>
-        <div id="readView"></div>
+      <div id="sheetArea">
+        <div id="wtAnchor">
+          <button type="button" id="btnTools" title="Herramientas" aria-label="Herramientas" aria-expanded="false" aria-controls="wtPanel"><svg class="ic" aria-hidden="true"><use href="#i-frog"/></svg></button>
+          <div id="wtPanel" role="region" aria-label="Herramientas de escritura" inert>
+        <div class="wt-row">
+          <button class="btn btn-icon" id="btnDrawer" aria-label="Capítulos"><svg class="ic"><use href="#i-menu"/></svg></button>
+          <input id="chTitle" placeholder="Capítulo 1" aria-label="Título del capítulo">
+          <div class="seg" id="modeSeg">
+            <button data-mode="write" class="on">Escribir</button>
+            <button data-mode="review">Revisar</button>
+            <button data-mode="read">Leer</button>
+          </div>
+        </div>
+        <div class="wt-row">
+          <span id="wordCount">0 palabras</span>
+          <div class="wt-actions">
+            <button class="btn btn-sm" id="btnFmt" type="button" title="Mostrar herramientas de formato" aria-label="Mostrar herramientas de formato" aria-expanded="false" aria-controls="formatBar"><span class="fmt-aa" aria-hidden="true">Aa</span></button>
+            <button class="btn btn-sm" id="btnFind" title="Buscar en el capítulo (Ctrl+F)" aria-label="Buscar en el capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-search"/></svg><span class="lbl">Buscar</span></button>
+            <button class="btn btn-sm" id="btnSheet" title="Fondo de la hoja"><svg class="ic" style="width:15px;height:15px;color:var(--oro)"><use href="#i-sheet"/></svg><span class="lbl">Hoja</span></button>
+            <button class="btn btn-sm" id="btnConsult"><svg class="ic" style="width:15px;height:15px;color:var(--verdin)"><use href="#i-frog"/></svg><span class="lbl">Consultar al compañero</span></button>
+            <button class="btn btn-sm" id="btnInsertImg" title="Insertar imagen"><svg class="ic" style="width:15px;height:15px"><use href="#i-image"/></svg><span class="lbl">Imagen</span></button>
+            <button class="btn btn-sm" id="btnGallery" title="Imágenes de este capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-copy"/></svg><span class="lbl">Galería</span><span id="galCount"></span></button>
+            <button class="btn btn-sm" id="btnExport" title="Exportar PDF"><svg class="ic" style="width:15px;height:15px"><use href="#i-print"/></svg><span class="lbl">PDF</span></button>
+            <button class="btn btn-sm btn-ghost" id="btnDelCh" title="Borrar capítulo" style="color:var(--peligro)"><svg class="ic" style="width:15px;height:15px"><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+        <div id="formatBar" class="collapsed">
+          <select id="fontPick" aria-label="Tipografía del manuscrito">
+            <option value="literata">Literata (Editorial)</option>
+            <option value="lora">Lora (Novela clásica)</option>
+            <option value="garamond">EB Garamond (Literaria)</option>
+            <option value="manrope">Manrope (Sans limpia)</option>
+            <option value="mono">JetBrains Mono (Máquina)</option>
+          </select>
+          <span class="fmt-sep"></span>
+          <button class="fmt-btn" data-fmt="bold" title="Negrita (Ctrl+B)" aria-label="Negrita"><b>N</b></button>
+          <button class="fmt-btn" data-fmt="italic" title="Cursiva (Ctrl+I)" aria-label="Cursiva"><i style="font-family:var(--serif)">K</i></button>
+          <button class="fmt-btn" data-fmt="underline" title="Subrayado (Ctrl+U)" aria-label="Subrayado"><u>S</u></button>
+          <span class="fmt-sep"></span>
+          <button class="fmt-btn fmt-al" data-align="left" title="Alinear a la izquierda" aria-label="Alinear a la izquierda" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+          <button class="fmt-btn fmt-al" data-align="center" title="Centrar" aria-label="Centrar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+          <button class="fmt-btn fmt-al" data-align="right" title="Alinear a la derecha" aria-label="Alinear a la derecha" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+          <button class="fmt-btn fmt-al" data-align="justify" title="Justificar" aria-label="Justificar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+          <button class="fmt-btn fmt-all" id="alignAll" type="button" title="Aplicar la alineación a todos los capítulos" aria-label="Aplicar la alineación a todos los capítulos" aria-pressed="false">Todos</button>
+          <span class="fmt-hint">**negrita** · *cursiva* · __subrayado__ (visible en Leer y PDF)</span>
+        </div>
+          </div>
+        </div>
+        <div id="editorWrap">
+          <div id="sheetBg"><div class="sb-img"></div><div class="sb-veil"></div><div class="sb-pat"></div></div>
+          <textarea id="editor" spellcheck="false" placeholder="Escribe aquí. La ortografía la marca tu teclado; las repeticiones las marca Revisar."></textarea>
+          <div id="reviewView"></div>
+          <div id="readView"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1239,6 +1346,7 @@ body.tl-open{overflow:hidden}
         <div class="btool" id="boardTool"></div>
         <div class="bmenu" id="boardMenu"></div>
         <div class="bempty" id="boardEmpty"></div>
+        <button type="button" class="btn btn-sm btn-pri blast" id="boardLast" hidden></button>
       </div>
       <div id="boardHoja" aria-label="Menú de pizarras"></div>
     </div>
@@ -1371,6 +1479,7 @@ body.tl-open{overflow:hidden}
 <div id="toasts"></div>
 <div id="busyPill"><span class="pulse"><i></i><i></i><i></i></span><span id="busyText"></span></div>
 <div id="newCharBar" role="status" aria-live="polite"><button id="ncbGo"><svg class="ic" style="width:16px;height:16px"><use href="#i-frog"/></svg><span id="ncbText">Nuevo personaje</span></button><button id="ncbX" aria-label="Cerrar"><svg class="ic" style="width:15px;height:15px"><use href="#i-x"/></svg></button><i class="ncb-time"></i></div>
+<button type="button" class="btn btn-sm btn-pri" id="charLast" hidden></button>
 <div id="ofiWelcome" role="status" aria-live="polite"></div>
 <div id="chatIntroOverlay" role="dialog" aria-modal="true" aria-label="Bienvenida al Compañero"></div>
 <div id="tourOverlay" role="dialog" aria-modal="true" aria-label="Guía de bienvenida"></div>
@@ -1442,7 +1551,7 @@ function openModal({title,body,foot,wide,busy,onClose}){
  wrap.querySelector('.mclose').onclick=()=>{if(!m.busy)m.close()};
  wrap.querySelector('.modal-scrim').onclick=()=>{if(!m.busy)m.close()};
  modalStack.push(m);
- const f=m.body.querySelector('input,textarea,select');f&&setTimeout(()=>f.focus(),60);
+ const f=m.body.querySelector('input,textarea,select');f&&setTimeout(()=>f.focus({preventScroll:true}),60);
  return m}
 function confirmModal(title,msg,{danger,label}={}){return new Promise(res=>{
  const m=openModal({title,body:`<p style="line-height:1.6;font-size:14.5px">${esc(msg)}</p>`,foot:true,onClose:()=>res(false)});
@@ -1525,7 +1634,7 @@ function newChapter(title,text){return{id:'ch_'+uid(),title:title||'',text:text|
 const BOARD_TYPES={
  personaje:{es:'Personaje',en:'Character',link:true,ref:'char'},
  antagonista:{es:'Antagonista',en:'Antagonist',link:true,ref:'char'},
- asesino:{es:'Asesino / secuestrador',en:'Killer / abductor'},
+ asesino:{es:'Culpable',en:'Culprit'}, /* la clave interna sigue siendo «asesino» (compatibilidad con respaldos); su aspecto sale de bCulpritRole() */
  capitulo:{es:'Capítulo',en:'Chapter',link:true,ref:'chapter'},
  novela:{es:'Novela',en:'Novel',link:true,ref:'novel'},
  escenario:{es:'Escenario',en:'Setting'},
@@ -1569,6 +1678,7 @@ const BOARD_TAG_TYPES=['personaje','antagonista','asesino'],BOARD_MAX_TAGTEXT=24
 const BOARD_NOTE_SIZE=168;
 const CH_ALIGNS=['left','center','right','justify'];
 const BOARD_LINKS={
+ guion:{es:'Guion (sin tipo)',en:'Dash (no type)'},
  pareja:{es:'Pareja',en:'Partners'},
  familia:{es:'Familia',en:'Family'},
  amistad:{es:'Amistad',en:'Friends'},
@@ -1577,6 +1687,18 @@ const BOARD_LINKS={
  mentor:{es:'Mentor',en:'Mentor'},
  culpa:{es:'Culpable',en:'Culprit'},
  otro:{es:'Otro',en:'Other'}};
+/* Diseño (skin) de la línea: independiente de kind. '' = normal. Las conexiones «culpa» no lo usan (su diseño es fijo). */
+const BOARD_LINK_SKINS={
+ '':{es:'Normal',en:'Plain'},
+ rosa:{es:'Pareja · corazones',en:'Couple · hearts'},
+ violeta:{es:'Amantes',en:'Lovers'},
+ pacto:{es:'Pacto',en:'Pact'}};
+/* Decoración de borde de las zonas «escenario» (campo deco del nodo). '' = ninguna. Termina en una clase CSS (zd-*): no lo ensanches a texto libre. */
+const BOARD_ZONE_DECOS={
+ '':{es:'Sin decoración',en:'None'},
+ hojas:{es:'Naturaleza',en:'Nature'},
+ nieve:{es:'Frío',en:'Cold'},
+ crimen:{es:'Escena del crimen',en:'Crime scene'}};
 const BOARD_MAX_NODES=400,BOARD_MAX_EDGES=1200,BOARD_MAX_TITLE=120,BOARD_MAX_TEXT=2000,BOARD_MAX_LABEL=60,BOARD_COORD=20000;
 /* Tarjeta de tamaño fijo y líneas de tiempo. BOARD_CARD_W/H y BOARD_MARK_GAP deben coincidir con el CSS (.bnode, .bc). */
 /* Plantillas de las tarjetas de persona (personaje, antagonista, asesino). w/h por defecto; el usuario puede cambiarlos a voluntad.
@@ -1623,14 +1745,17 @@ function normBoard(b,kind){
    /* tamaño propio (0 = el de la plantilla), plantilla, ficha abierta y color de zona: solo claves/números acotados */
    w:n.w>0?Math.round(num(n.w,60,BOARD_SIZE_MAX,0)):0,h:n.h>0?Math.round(num(n.h,60,BOARD_SIZE_MAX,0)):0,
    tpl:BOARD_TAG_TYPES.includes(type)&&hasOwn(BOARD_TPLS,n.tpl)?n.tpl:'mitad',open:n.open===true,
-   zc:hasOwn(BOARD_TAPE_COLORS,n.zc)?n.zc:(type==='escenario'?'azul':'verde')})}
+   zc:hasOwn(BOARD_TAPE_COLORS,n.zc)?n.zc:(type==='escenario'?'azul':'verde'),
+   deco:type==='escenario'&&typeof n.deco==='string'&&hasOwn(BOARD_ZONE_DECOS,n.deco)?n.deco:''})}
  const nmap=new Map(out.nodes.map(n=>[n.id,n])),eids=new Set();
  for(const e of (Array.isArray(b.edges)?b.edges:[]).slice(0,BOARD_MAX_EDGES)){
   if(!e||typeof e!=='object'||!isSafeId(e.id)||eids.has(e.id)||ids.has(e.id)||rmap.has(e.id))continue;
   if(!ids.has(e.from)||!ids.has(e.to)||e.from===e.to)continue;eids.add(e.id);
   /* tag:true = la conexión termina en la etiqueta del nodo «to» (camino de sangre). Solo vale si ese nodo tiene etiqueta. */
   const viaTag=e.tag===true&&!!nmap.get(e.to).tag;
-  out.edges.push({id:e.id,from:e.from,to:e.to,kind:viaTag?'culpa':(hasOwn(BOARD_LINKS,e.kind)?e.kind:'otro'),label:str(e.label,BOARD_MAX_LABEL),tag:viaTag})}
+  const ek=viaTag?'culpa':(hasOwn(BOARD_LINKS,e.kind)?e.kind:'otro');
+  /* skin: solo claves de BOARD_LINK_SKINS y nunca en «culpa» (termina en una clase CSS) */
+  out.edges.push({id:e.id,from:e.from,to:e.to,kind:ek,label:str(e.label,BOARD_MAX_LABEL),tag:viaTag,skin:(ek!=='culpa'&&typeof e.skin==='string'&&hasOwn(BOARD_LINK_SKINS,e.skin))?e.skin:''})}
  const v=b.view&&typeof b.view==='object'&&!Array.isArray(b.view)?b.view:{};
  out.view={x:num(v.x,-1e6,1e6,0),y:num(v.y,-1e6,1e6,0),z:num(v.z,.25,2.5,1),set:v.set===true};
  return out}
@@ -1863,10 +1988,10 @@ function setStage(emo,line){
  setTimeout(finish,reduced?350:2350);
 })();
 /* ============ library ============ */
-function showLibrary(){if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();closeDock();renderLibrary();window.scrollTo(0,0)}
-function openNovel(id){cur=state.novels.find(n=>n.id===id);if(!cur)return;curChId=cur.chapters[0].id;selMode=false;selSet.clear();chQuery='';$('#chSearch').value='';
+function showLibrary(){clHide();if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();closeDock();renderLibrary();window.scrollTo(0,0)}
+function openNovel(id){clHide();cur=state.novels.find(n=>n.id===id);if(!cur)return;curChId=cur.chapters[0].id;selMode=false;selSet.clear();chQuery='';$('#chSearch').value='';
  document.body.classList.add('in-app');$('#novelTitle').value=cur.title;
- setFmtOpen(false);setTab('write');setMode('write');loadChapter(curChId,true);renderSidebar();renderNotesBadge();persist();refreshCand();window.scrollTo(0,0)}
+ setFmtOpen(false);setToolsOpen(false);setTab('write');setMode('write');loadChapter(curChId,true);renderSidebar();renderNotesBadge();persist();refreshCand();window.scrollTo(0,0)}
 $('#btnBack').onclick=()=>{persist();showLibrary()};
 $('#novelTitle').addEventListener('input',e=>{if(!cur)return;cur.title=e.target.value;touch()});
 const POND_QUOTES={
@@ -2068,7 +2193,7 @@ function updateCounts(){const c=curCh();if(!c)return;$('#wordCount').textContent
  const ids=[...new Set([...c.text.matchAll(IMG_RE)].map(m=>m[1]))];$('#galCount').textContent=ids.length?` (${ids.length})`:''}
 $('#chTitle').addEventListener('input',e=>{const c=curCh();if(!c)return;c.title=e.target.value;touch();renderSidebar()});
 $('#chSearch').addEventListener('input',e=>{chQuery=e.target.value;renderSidebar()});
-$('#btnAddCh').onclick=()=>{const c=newChapter();cur.chapters.push(c);touch();persist();loadChapter(c.id);closeDrawer();$('#chTitle').focus();toast(tr('Capítulo creado','Chapter created'))};
+$('#btnAddCh').onclick=()=>{const c=newChapter();cur.chapters.push(c);touch();persist();loadChapter(c.id);closeDrawer();setToolsOpen(true);$('#chTitle').focus({preventScroll:true});toast(tr('Capítulo creado','Chapter created'))};
 $('#btnSelMode').onclick=()=>{selMode=!selMode;selSet.clear();renderSidebar()};
 $('#btnBulkCancel').onclick=()=>{selMode=false;selSet.clear();renderSidebar()};
 $('#btnBulkAll').onclick=()=>{if(selSet.size===cur.chapters.length)selSet.clear();else cur.chapters.forEach(c=>selSet.add(c.id));renderSidebar()};
@@ -2096,7 +2221,7 @@ function closeDrawer(){$('#chSidebar').classList.remove('open');$('#drawerScrim'
 $('#btnDrawer').onclick=()=>{$('#chSidebar').classList.add('open');$('#drawerScrim').classList.add('on')};
 $('#drawerScrim').onclick=closeDrawer;
 /* ============ tabs / modes ============ */
-function setTab(t){tab=t;$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+function setTab(t){tab=t;clHide();setToolsOpen(false);$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
  $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
  if(t==='history')renderHistory();if(t==='board')renderBoard();else bLeave();if(t==='companion'){renderCompanionMeta();renderNotes();setStage('saludo',COMP[CFG().persona].say.idle());maybeStartChatIntro()}if(t==='settings')renderSettings();
  if(t==='write'){renderMode();paintSheet()}
@@ -2143,6 +2268,16 @@ document.addEventListener('keydown',e=>{
 /* barra de formato: plegada por defecto (no se guarda el estado) */
 function fmtSync(){const o=!$('#formatBar').classList.contains('collapsed'),t=o?tr('Ocultar herramientas de formato','Hide formatting tools'):tr('Mostrar herramientas de formato','Show formatting tools');
  const b=$('#btnFmt');b.setAttribute('aria-expanded',String(o));b.title=t;b.setAttribute('aria-label',t)}
+/* panel de herramientas (rana): se despliega desde arriba sobre la hoja; empieza cerrado */
+function setToolsOpen(o){o=!!o;const p=$('#wtPanel'),b=$('#btnTools');p.classList.toggle('open',o);p.inert=!o;b.setAttribute('aria-expanded',String(o))}
+$('#btnTools').onclick=()=>setToolsOpen(!$('#wtPanel').classList.contains('open'));
+['#btnFind','#btnSheet','#btnGallery'].forEach(id=>$(id).addEventListener('click',()=>setToolsOpen(false)));
+document.addEventListener('pointerdown',e=>{if($('#wtPanel').classList.contains('open')&&!e.target.closest('#wtPanel,#btnTools'))setToolsOpen(false)});
+/* Escape: solo si no hay buscador, modal ni superposición que ya lo gestionen (el global y el de captura del dock siguen intactos) */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!$('#wtPanel').classList.contains('open'))return;
+ if($('#findBar').classList.contains('on')||modalStack.length||dockIsOpen()||$('#helpOverlay').classList.contains('on'))return;
+ setToolsOpen(false);$('#btnTools').focus({preventScroll:true})});
 function setFmtOpen(o){$('#formatBar').classList.toggle('collapsed',!o);fmtSync()}
 $('#btnFmt').onclick=()=>setFmtOpen($('#formatBar').classList.contains('collapsed'));
 function setMode(m){mode=m;$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
@@ -2755,9 +2890,22 @@ function renderCandidates(){
   +candList.slice(0,8).map(x=>{const sn=snippetFor(x.name);
    return`<div class="cand-row" data-w="${esc(x.name)}"><div class="cand-t"><b>${esc(x.name)}</b><em>${x.n}×</em>${sn?`<div class="cand-s">${esc(sn)}</div>`:''}</div><div class="cand-b"><button class="btn btn-sm btn-accent" data-cadd>${tr('Agregar','Add')}</button><button class="btn btn-sm" data-cign>${tr('No es personaje','Not a character')}</button></div></div>`}).join('')
   +(candList.length>8?`<div class="hint" style="margin-top:6px">${tr(`Y ${candList.length-8} más…`,`And ${candList.length-8} more…`)}</div>`:'')+`</div>`}
+/* Al agregar una ficha NO se mueve la vista: si la ficha nueva queda fuera de pantalla se ofrece el botón «Ir al último» (#charLast). */
+var clId=null,clIO=null;
+function clHide(){const b=$('#charLast');if(b){b.hidden=true;b.classList.remove('on')}if(clIO){clIO.disconnect();clIO=null}clId=null}
+function clFind(id){return document.querySelector(`.pj[data-id="${CSS.escape(id)}"]`)}
+function afterAddChar(c){
+ clHide();const el=clFind(c.id);if(!el)return;const r=el.getBoundingClientRect();
+ if(r.bottom>0&&r.top<innerHeight){const i=el.querySelector('[data-n]');i&&i.focus({preventScroll:true});return}
+ const b=$('#charLast');if(!b)return;clId=c.id;
+ b.replaceChildren();b.insertAdjacentHTML('beforeend',icon('fit','width:15px;height:15px'));b.appendChild(document.createTextNode(tr('Ir al último','Go to latest')));
+ b.setAttribute('aria-label',tr('Ir a la última ficha agregada','Go to the latest sheet added'));b.hidden=false;b.classList.add('on');
+ if('IntersectionObserver' in window){clIO=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))clHide()});clIO.observe(el)}}
+function clGo(){const el=clId&&clFind(clId);if(!el){clHide();return}
+ el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ const i=el.querySelector('[data-n]');i&&i.focus({preventScroll:true});clHide()}
 function addCandidate(w){
- const c=newChar(w);cur.story.characters.push(c);pjOpen.add(c.id);touch();persist();renderChars();updateTravel();
- const el=document.querySelector(`.pj[data-id="${esc(c.id)}"]`);el&&el.scrollIntoView({block:'center',behavior:'smooth'});
+ const c=newChar(w);cur.story.characters.push(c);pjOpen.add(c.id);touch();persist();renderChars();updateTravel();afterAddChar(c);
  toast(tr('Personaje agregado. Completa su ficha.','Character added. Fill in their sheet.'),{icon:'frog'})}
 function ignoreCandidate(w){
  const novel=cur,lw=ignKey(w);novel.story.ignored=novel.story.ignored||[];novel.story.ignored.push(lw);touch();persist();refreshCand();
@@ -2983,9 +3131,8 @@ function updateTravel(){
 $('#hSynopsis').addEventListener('input',e=>{cur.story.synopsis=e.target.value;touch();updateTravel()});
 $('#hRules').addEventListener('input',e=>{cur.story.rules=e.target.value;touch();updateTravel()});
 $('#hTone').addEventListener('input',e=>{cur.story.tone=e.target.value;touch();updateTravel()});
-$('#btnAddChar').onclick=()=>{const c=newChar();cur.story.characters.push(c);pjOpen.add(c.id);touch();persist();renderChars();
- const el=document.querySelector(`.pj[data-id="${esc(c.id)}"]`);
- if(el){el.scrollIntoView({block:'center',behavior:'smooth'});const i=el.querySelector('[data-n]');i&&i.focus()}};
+$('#btnAddChar').onclick=()=>{const c=newChar();cur.story.characters.push(c);pjOpen.add(c.id);touch();persist();renderChars();afterAddChar(c)};
+$('#charLast').onclick=clGo;
 $('#candBox').addEventListener('click',e=>{const row=e.target.closest('.cand-row');if(!row)return;const w=row.dataset.w;
  if(e.target.closest('[data-cadd]'))addCandidate(w);
  else if(e.target.closest('[data-cign]'))ignoreCandidate(w)});
@@ -4002,6 +4149,9 @@ function applyLang(){
  setTxt('#btnBulkCancel',en?'Cancel':'Cancelar');
  /* write toolbar */
  setAttr('#btnDrawer','aria-label',en?'Chapters':'Capítulos');
+ setAttr('#btnTools','title',en?'Tools':'Herramientas');
+ setAttr('#btnTools','aria-label',en?'Tools':'Herramientas');
+ setAttr('#wtPanel','aria-label',en?'Writing tools':'Herramientas de escritura');
  setAttr('#chTitle','aria-label',en?'Chapter title':'Título del capítulo');
  setTxt('#modeSeg [data-mode=write]',en?'Write':'Escribir');
  setTxt('#modeSeg [data-mode=review]',en?'Review':'Revisar');
@@ -4266,7 +4416,7 @@ function bMinSize(n){
  if(n.type==='cinta')return{w:110,h:90};
  if(!BOARD_TAG_TYPES.includes(n.type))return{w:200,h:90};
  const d=BOARD_TPLS[bTpl(n)];return{w:d.mw,h:d.mh}}
-function bUseKind(k){B.kind=k;B.sel=null;B.link=null;B.drag=null;B.pinch=null;B.ptrs.clear();B.hover=null;B.dropRuler=null;bWrap().classList.remove('linking');bHint('');bCloseMenu()}
+function bUseKind(k){bLastHide();B.kind=k;B.sel=null;B.link=null;B.drag=null;B.pinch=null;B.ptrs.clear();B.hover=null;B.dropRuler=null;bWrap().classList.remove('linking');bHint('');bCloseMenu()}
 const bView=()=>bw().view;
 const btLabel=k=>tr(BOARD_TYPES[k].es,BOARD_TYPES[k].en);
 const blLabel=k=>tr(BOARD_LINKS[k].es,BOARD_LINKS[k].en);
@@ -4276,7 +4426,29 @@ function bRect(n){const z=bSize(n);return{x:n.x,y:n.y,w:z.w,h:z.h}}
 function bApplyView(){const v=bView(),w=bWrap();
  $('#boardWorld').style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;
  const g=24*v.z;w.style.backgroundSize=g+'px '+g+'px';w.style.backgroundPosition=v.x+'px '+v.y+'px';
- bPlaceTool()}
+ bPlaceTool();bLastCheck()}
+/* ---- «Ir al último»: al crear nodos la vista NO se mueve; si el último queda fuera, se ofrece este botón ---- */
+function bLastHide(){B.last=null;const b=$('#boardLast');if(b){b.hidden=true;b.classList.remove('on')}}
+function bNodeVisible(n){const w=bWrap(),v=bView(),r=bRect(n);
+ return r.x*v.z+v.x>=0&&r.y*v.z+v.y>=0&&(r.x+r.w)*v.z+v.x<=w.clientWidth&&(r.y+r.h)*v.z+v.y<=w.clientHeight}
+function bLastCheck(){
+ const L=B.last,btn=$('#boardLast');if(!btn)return;
+ if(!L||!bShown()||L.kind!==B.kind||L.novel!==(cur?cur.id:null)){if(L)bLastHide();return}
+ const n=bNode(L.id);if(!n||bNodeVisible(n)){bLastHide();return}
+ btn.replaceChildren();btn.insertAdjacentHTML('beforeend',icon('fit','width:15px;height:15px'));btn.appendChild(document.createTextNode(tr('Ir al último','Go to latest')));
+ btn.setAttribute('aria-label',tr('Ir al último nodo creado','Go to the latest node created'));btn.hidden=false;btn.classList.add('on')}
+function bLastShow(id){B.last={id,kind:B.kind,novel:cur?cur.id:null};bLastCheck()}
+function bGoLast(){
+ const L=B.last,n=L&&bNode(L.id);if(!n){bLastHide();return}
+ const w=bWrap(),v=bView(),r=bRect(n),tx=w.clientWidth/2-(r.x+r.w/2)*v.z,ty=w.clientHeight/2-(r.y+r.h/2)*v.z,x0=v.x,y0=v.y;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.x=tx;v.y=ty;v.set=true;bApplyView();persistSoon();return}
+ const t0=performance.now(),D=280;
+ const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);v.x=x0+(tx-x0)*e;v.y=y0+(ty-y0)*e;v.set=true;bApplyView();if(k<1)requestAnimationFrame(step);else persistSoon()};
+ requestAnimationFrame(step)}
+/* Evita que el foco de un campo o el teclado muevan el scroll de la página o del lienzo al crear nodos. */
+function bKeepScroll(){const x=window.scrollX,y=window.scrollY,w=bWrap(),sl=w.scrollLeft,st=w.scrollTop;
+ const fix=()=>{if(window.scrollX!==x||window.scrollY!==y)window.scrollTo(x,y);if(w.scrollLeft!==sl||w.scrollTop!==st){w.scrollLeft=sl;w.scrollTop=st}};
+ fix();setTimeout(fix,100);setTimeout(fix,400)}
 function bZoomAt(px,py,f){const v=bView(),nz=clamp(v.z*f,.25,2.5),k=nz/v.z;v.x=px-(px-v.x)*k;v.y=py-(py-v.y)*k;v.z=nz;v.set=true;bApplyView();persistSoon()}
 function bZoomCenter(f){const w=bWrap();bZoomAt(w.clientWidth/2,w.clientHeight/2,f)}
 function bFit(){const b=bw(),w=bWrap(),W=w.clientWidth,H=w.clientHeight,v=b.view,G=BOARD_MARK_GAP;
@@ -4369,23 +4541,251 @@ function bBloodTrail(g,id,sel){
  for(let i=0;i<4;i++){const a=ang+(rnd()-.5)*2.6,r0=7,r1=r0+5+rnd()*9;
   grp.appendChild(mk('path','bb-drip',{d:'M'+f(p2.x+Math.cos(a)*r0)+' '+f(p2.y+Math.sin(a)*r0)+'L'+f(p2.x+Math.cos(a)*r1)+' '+f(p2.y+Math.sin(a)*r1),'stroke-width':f(1.4+rnd()*.9)}))}
  return grp}
+/* ---- helpers compartidos por los diseños de línea (skins) y la cuerda del secuestrador ----
+   Muestrean la curva bezier de la conexión por longitud de arco. Todo lo que dibujan es geométrico y fijo (ningún dato del usuario);
+   el número de elementos por línea está acotado con clamp y sale del id (bRng), así que no parpadea al redibujar. */
+const bSvgEl=(tag,cls,at)=>{const x=document.createElementNS(SVGNS,tag);x.setAttribute('class',cls);for(const k in at)x.setAttribute(k,at[k]);return x};
+function bCurveSampler(g){
+ const p1=g.p1,c1=g.c1,c2=g.c2,p2=g.p2,M=40,S=[0];
+ const at=t=>{const u=1-t;return{x:u*u*u*p1.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*p2.x,y:u*u*u*p1.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*p2.y}};
+ const tn=t=>{const u=1-t,dx=3*u*u*(c1.x-p1.x)+6*u*t*(c2.x-c1.x)+3*t*t*(p2.x-c2.x),dy=3*u*u*(c1.y-p1.y)+6*u*t*(c2.y-c1.y)+3*t*t*(p2.y-c2.y),l=Math.hypot(dx,dy)||1;return{x:dx/l,y:dy/l}};
+ let prev=at(0),acc=0;for(let i=1;i<=M;i++){const p=at(i/M);acc+=Math.hypot(p.x-prev.x,p.y-prev.y);S.push(acc);prev=p}
+ const len=acc,tOf=s=>{if(s<=0)return 0;if(s>=len)return 1;let lo=0,hi=M;while(hi-lo>1){const mid=(lo+hi)>>1;if(S[mid]<=s)lo=mid;else hi=mid}return(lo+(s-S[lo])/((S[lo+1]-S[lo])||1))/M};
+ /* pt(s): punto a s px del origen, con su tangente (dx,dy) y su normal (nx,ny) */
+ return{len,pt:s=>{const t=tOf(s),p=at(t),d=tn(t);return{x:p.x,y:p.y,dx:d.x,dy:d.y,nx:-d.y,ny:d.x}}}}
+const bR1=v=>Math.round(v*10)/10;
+/* Polilínea que serpentea sobre la curva: desplazamiento amp*sin(s/wl*2π+ph), que se apaga en los extremos. */
+function bStrand(K,amp,wl,ph,N){const a=[];for(let i=0;i<=N;i++){const s=K.len*i/N,q=K.pt(s),o=amp*Math.min(1,s/10,(K.len-s)/10)*Math.sin(s/wl*6.2832+ph);a.push(bR1(q.x+q.nx*o)+' '+bR1(q.y+q.ny*o))}return'M'+a.join('L')}
+/* Formas fijas (centradas en 0,0): corazón de ~10 px y pentagrama de radio ~4.8. */
+const BOARD_HEART='M0 4.2C-1.2 3.2-5.2 .6-5.2-2.2C-5.2-4.2-3.7-5.2-2.5-5.2C-1.3-5.2-.4-4.5 0-3.6C.4-4.5 1.3-5.2 2.5-5.2C3.7-5.2 5.2-4.2 5.2-2.2C5.2 .6 1.2 3.2 0 4.2Z';
+const BOARD_PENTA=(()=>{const P=[0,1,2,3,4].map(k=>{const a=-Math.PI/2+k*2*Math.PI/5;return[bR1(Math.cos(a)*4.8),bR1(Math.sin(a)*4.8)]});return'M'+[0,2,4,1,3].map(k=>P[k].join(' ')).join('L')+'Z'})();
+/* Alfabeto fijo de 10 glifos tipo runa (futhark inventado): segmentos [x1,y1,x2,y2] en una caja x -2.5..2.5, y -5..5. */
+const BOARD_RUNES=[
+ [[0,-5,0,5],[0,-2,2.5,-4.5],[0,.5,2.5,-2]],
+ [[-2,5,-2,-5],[-2,-5,2,-2],[2,-2,2,5]],
+ [[-1.5,-5,-1.5,5],[-1.5,-3,2,0],[2,0,-1.5,3]],
+ [[-1.5,-5,-1.5,5],[-1.5,-5,2,-2.5],[2,-2.5,-1.5,0],[-1.5,0,2,5]],
+ [[2,-3.5,-2,0],[-2,0,2,3.5]],
+ [[-2,-4,2,4],[2,-4,-2,4]],
+ [[-2,-5,-2,5],[2,-5,2,5],[-2,-1.5,2,1.5]],
+ [[0,-5,0,5],[-2.5,-2,0,-5],[0,-5,2.5,-2]],
+ [[-1.5,-5,-1.5,5],[-1.5,-5,1.5,-2.5],[1.5,-2.5,-1.5,0],[-1.5,0,1.5,2.5],[1.5,2.5,-1.5,5]],
+ [[0,-5,2.5,-2.5],[0,-5,-2.5,-2.5],[2.5,-2.5,-2.5,5],[-2.5,-2.5,2.5,5]]];
+/* Runa gi colocada en q (x,y + tangente dx,dy + normal nx,ny), escala sc. Si la línea va hacia la izquierda se gira 180° para que no quede boca abajo. */
+function bRuneD(gi,q,sc){const f=q.dx<0?-1:1;
+ return BOARD_RUNES[gi].map(s=>{const p=(x,y)=>bR1(q.x+f*(x*q.dx+y*q.nx)*sc)+' '+bR1(q.y+f*(x*q.dy+y*q.ny)*sc);return'M'+p(s[0],s[1])+'L'+p(s[2],s[3])}).join('')}
+/* Muestra del diseño para el editor de conexión: SVG fijo (sin datos del usuario). */
+function bSkinSwatch(sk){
+ const H=(x,s,c,o)=>`<path d="${BOARD_HEART}" transform="translate(${x} 12) scale(${s})" ${o?`style="fill:var(--paper2)" stroke="${c}" stroke-width="1.3"`:`fill="${c}"`}/>`;
+ let inner;
+ const Hr=(x,y,s,c,op)=>`<path d="${BOARD_HEART}" transform="translate(${x} ${y}) rotate(-90) scale(${s})" fill="${c}" opacity="${op}"/>`;
+ if(sk==='rosa')inner=`<path d="M3 12C10 6 17 18 24 12S38 6 45 12S59 18 66 12S73 9 77 12" stroke="#e88aa8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M3 12C10 18 17 6 24 12S38 18 45 12S59 6 66 12S73 15 77 12" stroke="#f7bfd1" stroke-width="3" fill="none" stroke-linecap="round"/>${Hr(24,12,.95,'#d9658e',1)}${Hr(45,12,.75,'#d9658e',1)}${Hr(64,12,.95,'#d9658e',1)}${Hr(34,3.5,.35,'#e88aa8',.5)}${Hr(55,21,.4,'#e88aa8',.6)}${Hr(73,4,.3,'#e88aa8',.45)}${Hr(13,21,.3,'#e88aa8',.5)}`;
+ else if(sk==='violeta')inner=`<path d="M3 12H77" stroke="#8a4fc4" stroke-opacity=".2" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M3 12C10 7 17 17 24 12S38 7 45 12S59 17 66 12S73 9 77 12M3 12C10 17 17 7 24 12S38 17 45 12S59 7 66 12S73 15 77 12" stroke="#8a4fc4" stroke-width="1.5" fill="none"/>${H(20,.7,'#8a4fc4')}${H(40,.9,'#8a4fc4',1)}${H(60,.7,'#8a4fc4')}`;
+ else if(sk==='pacto'){const rd=[0,3,6,1,8,4,7].map((gi,i)=>bRuneD(gi,{x:8+i*10.6,y:12,dx:1,dy:0,nx:0,ny:1},1.05)).join('');
+  inner=`<path d="${rd}" stroke="#8a2a5c" stroke-opacity=".35" stroke-width="4.6" stroke-linecap="round" fill="none"/><path d="${rd}" style="stroke:var(--skp-ink)" stroke-width="1.7" fill="none"/><path d="${BOARD_PENTA}" transform="translate(70 5) scale(.6)" fill="none" stroke="#7a1f4d" stroke-width="1.3"/><circle cx="21" cy="21" r="2.6" fill="none" stroke="#7a1f4d" stroke-width=".8"/><circle cx="40" cy="3.5" r="1.1" fill="#7a1f4d"/><circle cx="58" cy="21" r="1.4" fill="#7a1f4d"/>`}
+ else inner=`<path d="M3 12H77" style="stroke:var(--ink2)" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+ return`<svg viewBox="0 0 80 24" width="80" height="24" aria-hidden="true">${inner}</svg>`}
+/* Línea con diseño propio (kind no «culpa»): rosa = dos cintas entrelazadas con corazones orientados; violeta = doble hebra trenzada con corazones alternos;
+   pacto = cadena de runas con pentagramas y chispas sueltos a los lados.
+   Límites por línea: rosa ≤28 elementos, violeta ≤19, pacto ≤39. */
+function bSkinLine(g,id,sel,k,sk){
+ const rnd=bRng(String(id)),K=bCurveSampler(g),grp=bSvgEl('g','be-skin sk-'+sk+(sel?' sel':''),{}),len=K.len;
+ const heart=(s,sc,cls)=>{const q=K.pt(s);grp.appendChild(bSvgEl('path',cls,{d:BOARD_HEART,transform:'translate('+bR1(q.x)+' '+bR1(q.y)+') scale('+sc+')'}))};
+ if(sk==='rosa'){
+  /* dos cintas (rosa y rosa claro) que se cruzan en diagonal, de ancho variable y entrelazadas (la de arriba alterna en cada cruce);
+     corazones orientados según la tangente sobre los cruces y dispersos a los lados */
+  grp.appendChild(bSvgEl('path','be-skin-halo sk-rosa',{d:g.d}));
+  const N=clamp(Math.round(len/4),16,220),ph=rnd()*6.28,ph2=rnd()*6.28,wl=40,AM=3.4;
+  const pt=(s,sg)=>{const q=K.pt(s),o=sg*AM*Math.min(1,s/12,(len-s)/12)*Math.sin(s/wl*6.2832+ph),w=(2.5+1.9*(.5+.5*Math.sin(s/10+ph2+(sg>0?0:2))))*Math.min(1,.4+s/10,.4+(len-s)/10);return{x:q.x+q.nx*o,y:q.y+q.ny*o,nx:q.nx,ny:q.ny,w}};
+  const poly=a=>{const L=a.map(p=>bR1(p.x+p.nx*p.w/2)+' '+bR1(p.y+p.ny*p.w/2)),R=a.map(p=>bR1(p.x-p.nx*p.w/2)+' '+bR1(p.y-p.ny*p.w/2)).reverse();return'M'+L.join('L')+'L'+R.join('L')+'Z'};
+  const run=(sg,s0,s1,n)=>{const a=[];for(let i=0;i<=n;i++)a.push(pt(clamp(s0+(s1-s0)*i/n,0,len),sg));return a};
+  grp.appendChild(bSvgEl('path','skr-b',{d:poly(run(-1,0,len,N))}));
+  grp.appendChild(bSvgEl('path','skr-a',{d:poly(run(1,0,len,N))}));
+  const cr=[];for(let j=0;j<400;j++){const s=(j*Math.PI-ph)*wl/6.2832;if(s>=len)break;if(s>0)cr.push(s)}
+  let over='';for(let j=0;j<cr.length&&j<80;j+=2)over+=poly(run(-1,cr[j]-7,cr[j]+7,6));
+  if(over)grp.appendChild(bSvgEl('path','skr-b',{d:over}));
+  const put=(x,y,ang,sc,cls,op)=>grp.appendChild(bSvgEl('path',cls,{d:BOARD_HEART,transform:'translate('+bR1(x)+' '+bR1(y)+') rotate('+bR1(ang*57.2958-90)+') scale('+sc+')',opacity:op}));
+  const onLine=(s,sc)=>{const q=K.pt(s);put(q.x,q.y,Math.atan2(q.dy,q.dx),sc,'skh-f',1)};
+  const big=len>50;
+  if(big){onLine(Math.min(18,len*.14),1.5);onLine(len-16,1.2)}
+  let hn=0;for(let j=1;j<cr.length&&hn<10;j+=3)if(!big||(cr[j]>30&&cr[j]<len-30)){onLine(cr[j],.75);hn++}
+  const E=clamp(Math.round(len/34),3,9);
+  for(let i=0;i<E;i++){const s=Math.pow(rnd(),1.3)*len,q=K.pt(s),side=rnd()<.5?-1:1,off=9+rnd()*rnd()*20,sc=bR1(.3+rnd()*.35),wob=(rnd()-.5)*.9,op=bR1(.25+rnd()*.55);
+   put(q.x+q.nx*side*off,q.y+q.ny*side*off,Math.atan2(q.dy,q.dx)+wob,sc,'skh-s',op)}}
+ else if(sk==='violeta'){
+  grp.appendChild(bSvgEl('path','be-skin-halo sk-violeta',{d:g.d}));
+  const N=clamp(Math.round(len/5),12,160),ph=rnd()*6.28;
+  grp.appendChild(bSvgEl('path','be k-'+k+' sk-violeta sk-a'+(sel?' sel':''),{d:bStrand(K,2.7,15,ph,N)}));
+  grp.appendChild(bSvgEl('path','be k-'+k+' sk-violeta sk-b'+(sel?' sel':''),{d:bStrand(K,2.7,15,ph+Math.PI,N)}));
+  const n=clamp(Math.round(len/64),1,14);for(let i=0;i<n;i++)i%2?heart((i+.5)*len/n,.9,'skh-o'):heart((i+.5)*len/n,.7,'skh-f')}
+ else{
+  /* cadena de runas oscuras que siguen la curva (un solo path, ≤90 glifos) con halo rojo-morado; los pentagramas y chispas quedan FUERA de la línea */
+  grp.appendChild(bSvgEl('path','be-skin-halo sk-pacto',{d:g.d}));
+  grp.appendChild(bSvgEl('path','skp-base',{d:g.d}));
+  const step=Math.max(10,len/90),n=Math.max(1,Math.floor((len-6)/step));let dr='',last=-1;
+  for(let i=0;i<n;i++){const s=3+(i+.5)*(len-6)/n;let gi=Math.floor(rnd()*BOARD_RUNES.length);if(gi===last)gi=(gi+1)%BOARD_RUNES.length;last=gi;dr+=bRuneD(gi,K.pt(s),1.15)}
+  grp.appendChild(bSvgEl('path','skp-rh',{d:dr}));grp.appendChild(bSvgEl('path','skp-r',{d:dr}));
+  const E=clamp(Math.round(len/26),4,16);
+  for(let i=0;i<E;i++){const q=K.pt(Math.pow(rnd(),1.4)*len),side=rnd()<.5?-1:1,off=11+rnd()*rnd()*24,x=bR1(q.x+q.nx*side*off),y=bR1(q.y+q.ny*side*off),r=rnd(),op=bR1(.25+rnd()*.6),sc=bR1(.6+rnd()*.9),rot=bR1(rnd()*360);
+   const tf='translate('+x+' '+y+') rotate('+rot+') scale('+sc+')';
+   if(r<.45){grp.appendChild(bSvgEl('path','skp-s',{d:BOARD_PENTA,transform:tf,opacity:op}));if(rnd()<.4)grp.appendChild(bSvgEl('circle','skp-o',{r:5.6,transform:tf,opacity:op}))}
+   else if(r<.62)grp.appendChild(bSvgEl('circle','skp-o',{cx:x,cy:y,r:bR1(2+rnd()*2.4),opacity:op}));
+   else if(r<.82)grp.appendChild(bSvgEl('circle','skp-d',{cx:x,cy:y,r:bR1(.9+rnd()*1.5),opacity:op}));
+   else grp.appendChild(bSvgEl('path','skp-k',{d:'M0 -3.2L.8 -.8L3.2 0L.8 .8L0 3.2L-.8 .8L-3.2 0L-.8 -.8Z',transform:tf,opacity:op}))}}
+ for(const pt of [g.p1,g.p2])grp.appendChild(bSvgEl('circle','be-dot k-'+k+' sk-'+sk,{cx:pt.x,cy:pt.y,r:4.5}));
+ return grp}
+/* ---- cuerda del secuestrador ----
+   Tres hebras retorcidas (sinusoides desfasadas sobre la curva), sombra, vuelta de nudo cerca de la víctima y extremo deshilachado en el origen.
+   ≈18 elementos por línea, siempre. */
+function bRopeTrail(g,id,sel){
+ const rnd=bRng(String(id)),K=bCurveSampler(g),len=K.len,grp=bSvgEl('g','be-rope'+(sel?' sel':''),{});
+ const N=clamp(Math.round(len/4),20,220),ph=rnd()*6.28,P=bR1;
+ grp.appendChild(bSvgEl('path','br-halo',{d:g.d}));
+ grp.appendChild(bSvgEl('path','br-sh',{d:g.d,transform:'translate(.6 1.8)'}));
+ for(let i=0;i<3;i++)grp.appendChild(bSvgEl('path','br-s br-s'+(i+1),{d:bStrand(K,2.1,13,ph+i*2.0944,N)}));
+ grp.appendChild(bSvgEl('path','br-tw',{d:g.d}));
+ /* extremo deshilachado y atadura en el origen */
+ const q0=K.pt(0),a0=Math.atan2(q0.dy,q0.dx)+Math.PI;
+ for(let i=0;i<5;i++){const a=a0+(rnd()-.5)*1.1,l=5+rnd()*6;grp.appendChild(bSvgEl('path','br-fr',{d:'M'+P(q0.x)+' '+P(q0.y)+'L'+P(q0.x+Math.cos(a)*l)+' '+P(q0.y+Math.sin(a)*l)}))}
+ const qb=K.pt(Math.min(7,len*.1));grp.appendChild(bSvgEl('ellipse','br-bd',{rx:2.2,ry:5.4,transform:'translate('+P(qb.x)+' '+P(qb.y)+') rotate('+P(Math.atan2(qb.dy,qb.dx)*57.2958)+')'}));
+ /* nudo: vuelta que rodea la cuerda, un lazo y dos cabos sueltos, a unos 18 px de la etiqueta */
+ const ks=Math.max(len*.5,len-18),q=K.pt(ks),deg=P(Math.atan2(q.dy,q.dx)*57.2958),side=rnd()<.5?-1:1;
+ grp.appendChild(bSvgEl('ellipse','br-kn',{rx:3.4,ry:7.6,transform:'translate('+P(q.x)+' '+P(q.y)+') rotate('+deg+')'}));
+ grp.appendChild(bSvgEl('ellipse','br-kn2',{rx:1.4,ry:5.2,transform:'translate('+P(q.x)+' '+P(q.y)+') rotate('+deg+')'}));
+ grp.appendChild(bSvgEl('circle','br-lp',{cx:P(q.x+q.nx*side*9),cy:P(q.y+q.ny*side*9),r:4.6}));
+ for(const sg of [-1,1]){const ex=q.x+q.dx*11+q.nx*sg*5,ey=q.y+q.dy*11+q.ny*sg*5;
+  grp.appendChild(bSvgEl('path','br-tail',{d:'M'+P(q.x)+' '+P(q.y)+'Q'+P(q.x+q.dx*8)+' '+P(q.y+q.dy*8)+' '+P(ex)+' '+P(ey)}))}
+ return grp}
+/* ---- decoraciones de zona (nodo «escenario», campo deco de BOARD_ZONE_DECOS) ----
+   SVG de borde construido según el tamaño actual de la zona (se rehace al redimensionar) y sembrado con bRng(id del nodo): no parpadea.
+   Todo es geométrico y fijo; los únicos textos son constantes (cinta policial y números de evidencia). Ningún dato del usuario entra aquí.
+   Los trazos del mismo tipo se funden en un solo <path>, así que salen ≤24 elementos por zona (hojas 10, nieve 7, crimen ≤23). */
+function bXf(d,x,y,a,s){const c=Math.cos(a)*s,sn=Math.sin(a)*s,t=d.match(/[A-Za-z]|-?\d*\.?\d+/g)||[],o=[];
+ for(let i=0;i<t.length;i++){if(/[A-Za-z]/.test(t[i])){o.push(t[i]);continue}const px=+t[i],py=+t[++i];o.push(bR1(x+px*c-py*sn)+' '+bR1(y+px*sn+py*c))}
+ return o.join(' ')}
+const bCirc=(x,y,r)=>'M'+bR1(x+r)+' '+bR1(y)+'a'+bR1(r)+' '+bR1(r)+' 0 1 0 '+bR1(-2*r)+' 0a'+bR1(r)+' '+bR1(r)+' 0 1 0 '+bR1(2*r)+' 0';
+/* Copo de 6 brazos con dos ramitas por brazo */
+function bFlakeD(x,y,r,rot){let d='';for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,c=Math.cos(a),s=Math.sin(a),bx=x+c*r*.62,by=y+s*r*.62;
+ d+='M'+bR1(x)+' '+bR1(y)+'L'+bR1(x+c*r)+' '+bR1(y+s*r);
+ for(const o of [-.75,.75])d+='M'+bR1(bx)+' '+bR1(by)+'L'+bR1(bx+Math.cos(a+o)*r*.34)+' '+bR1(by+Math.sin(a+o)*r*.34)}
+ return d}
+const BZ_LEAF='M0 0C3 -4.5 9 -4.5 13 0C9 4.5 3 4.5 0 0Z',BZ_VEIN='M1 0L10.5 0',BZ_CRYS='M0 -7L5 -3.5L5 3.5L0 7L-5 3.5L-5 -3.5Z',BZ_CRYF='M0 -7L0 0L5 3.5M0 0L-5 3.5',
+ BZ_BOOT='M0 -16C-5 -16 -7 -10 -6 -4C-5 0 -4 2 -4 4L4 4C4 2 5 0 6 -4C7 -10 5 -16 0 -16ZM-4 7L4 7L4 14L-4 14Z',BZ_TREAD='M-5 -11L5 -11M-5.5 -7L5.5 -7M-5 -3L5 -3',BZ_TRI='M0 -7L7.5 6L-7.5 6Z';
+function bPerim(w,h,u,inset){const P=2*(w+h);let s=(((u%1)+1)%1)*P,x,y,nx,ny;
+ if(s<w){x=s;y=0;nx=0;ny=-1}else if((s-=w)<h){x=w;y=s;nx=1;ny=0}else if((s-=h)<w){x=w-s;y=h;nx=0;ny=1}else{s-=w;x=0;y=h-s;nx=-1;ny=0}
+ return{x:x-nx*inset,y:y-ny*inset,nx,ny,an:Math.atan2(ny,nx)}}
+function bZoneDeco(n,w,h){
+ const kind=n.deco;if(n.type!=='escenario'||typeof kind!=='string'||!kind||!hasOwn(BOARD_ZONE_DECOS,kind))return null;
+ const rnd=bRng(String(n.id)+'z'),svg=bSvgEl('svg','bz-deco',{width:w,height:h,viewBox:'0 0 '+w+' '+h,'aria-hidden':'true'});
+ const acc={};const add=(c,d)=>{acc[c]+=d};
+ const flush=()=>{for(const c of Object.keys(acc))if(acc[c])svg.appendChild(bSvgEl('path',c,{d:acc[c]}))};
+ const P=2*(w+h),CO=[[0,0,-1,-1],[w,0,1,-1],[w,h,1,1],[0,h,-1,1]],R=(a,b)=>a+rnd()*(b-a);
+ if(kind==='hojas'){
+  for(const c of ['zdl-stem','zdl-g','zdl-1','zdl-2','zdl-3','zdl-v','zdf-w','zdf-y','zdf-p','zdf-c'])acc[c]='';
+  const leaf=(x,y,a,s)=>{add('zdl-'+(1+Math.floor(rnd()*3)),bXf(BZ_LEAF,x,y,a,s));add('zdl-v',bXf(BZ_VEIN,x,y,a,s))};
+  const sprig=(x,y,a,L)=>{const ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L,mx=(x+ex)/2-Math.sin(a)*L*.18,my=(y+ey)/2+Math.cos(a)*L*.18;
+   add('zdl-stem','M'+bR1(x)+' '+bR1(y)+'Q'+bR1(mx)+' '+bR1(my)+' '+bR1(ex)+' '+bR1(ey));
+   const m=2+Math.floor(rnd()*3);for(let i=0;i<m;i++){const t=(i+1)/(m+1);leaf(x+(ex-x)*t,y+(ey-y)*t,a+(i%2?-1:1)*R(.6,1.1),R(.5,.95))}
+   leaf(ex,ey,a+R(-.3,.3),R(.6,1))};
+  const flower=(x,y,s)=>{const cl=['zdf-w','zdf-y','zdf-p'][Math.floor(rnd()*3)],rot=rnd()*6.28;
+   for(let k=0;k<5;k++){const a=rot+k*1.2566;add(cl,bCirc(x+Math.cos(a)*2.7*s,y+Math.sin(a)*2.7*s,1.9*s))}add('zdf-c',bCirc(x,y,1.3*s))};
+  const tuft=(x,y,a)=>{for(const o of [-.5,0,.5]){const b=a+o,L=R(9,15);add('zdl-g','M'+bR1(x)+' '+bR1(y)+'Q'+bR1(x+Math.cos(b)*L*.5-Math.sin(b)*3)+' '+bR1(y+Math.sin(b)*L*.5+Math.cos(b)*3)+' '+bR1(x+Math.cos(b+.25)*L)+' '+bR1(y+Math.sin(b+.25)*L))}};
+  const M=clamp(Math.round(P/64),8,30);
+  for(let i=0;i<M;i++){const q=bPerim(w,h,(i+rnd()*.8)/M,0),r=rnd(),inw=rnd()<.3,a=q.an+(inw?Math.PI:0)+R(-.55,.55);
+   if(r<.55)sprig(q.x,q.y,a,R(14,30));else if(r<.78)flower(q.x+q.nx*R(3,9),q.y+q.ny*R(3,9),R(.8,1.3));else tuft(q.x,q.y,q.an+R(-.4,.4))}
+  CO.forEach((c,ci)=>{const a0=Math.atan2(c[3],c[2]);
+   for(const o of [-.95,0,.95])sprig(c[0],c[1],a0+o+R(-.2,.2),R(20,34));
+   if(ci)sprig(c[0],c[1],a0+Math.PI+R(-.3,.3),R(12,18));
+   flower(c[0]+Math.cos(a0)*R(10,18),c[1]+Math.sin(a0)*R(10,18),R(1,1.5));flower(c[0]+Math.cos(a0+.9)*R(16,26),c[1]+Math.sin(a0+.9)*R(16,26),R(.8,1.2))});
+  flush()}
+ else if(kind==='nieve'){
+  for(const c of ['zds-sn','zds-ic','zds-fl','zds-fl2','zds-dt','zds-cr','zds-cf'])acc[c]='';
+  /* nieve acumulada y carámbanos en el borde de arriba */
+  const segs=clamp(Math.round(w/26),4,60),x0=14,sw=(w-28)/segs;let sn='M'+x0+' 5';
+  for(let i=0;i<segs;i++)sn+='Q'+bR1(x0+(i+.5)*sw)+' '+bR1(-6-rnd()*3)+' '+bR1(x0+(i+1)*sw)+' 4';
+  add('zds-sn',sn+'L'+(w-14)+' 7L'+x0+' 7Z');
+  const ni=clamp(Math.round(w/30),4,24);
+  for(let i=0;i<ni;i++){const x=(i+.5)*w/ni+R(-4,4),wd=R(5,10),L=R(7,i%3?14:28);if(x<20||x>w-20)continue;add('zds-ic','M'+bR1(x-wd/2)+' 4L'+bR1(x+wd/2)+' 4L'+bR1(x+R(-1.5,1.5))+' '+bR1(4+L)+'Z')}
+  const F=clamp(Math.round(P/80),6,18);
+  for(let i=0;i<F;i++){const q=bPerim(w,h,(i+rnd()*.8)/F,R(-14,38)),r=R(3,9);add(r>6?'zds-fl':'zds-fl2',bFlakeD(q.x,q.y,r,rnd()*1.05));
+   const q2=bPerim(w,h,rnd(),R(-8,30));add('zds-dt',bCirc(q2.x,q2.y,R(.8,1.8)))}
+  /* cristales de hielo en las esquinas */
+  CO.forEach((c,ci)=>{const pos=[[c[0]+c[2]*4,c[1]+c[3]*4],ci?[c[0]-c[2]*20,c[1]-c[3]*20]:[4,70]];
+   for(const p of pos){const s=R(.8,1.5),a=R(-.5,.5);add('zds-cr',bXf(BZ_CRYS,p[0],p[1],a,s));add('zds-cf',bXf(BZ_CRYF,p[0],p[1],a,s))}});
+  flush()}
+ else{
+  for(const c of ['zdc-st','zdc-bt','zdc-bl','zdc-ch','zdc-mk'])acc[c]='';
+  const d=clamp(Math.round(Math.min(w,h)*.38),44,120),word=tr('NO PASAR · POLICÍA · ','DO NOT CROSS · POLICE · '),three=w>=300&&h>=200;
+  const x0=d+24,x1=w-(three?d+24:20);
+  /* mancha tenue */
+  {const sx=w*.55+rnd()*w*.3,sy=h*.4+rnd()*h*.25,r=R(10,18);add('zdc-st',bCirc(sx,sy,r));for(let i=0;i<4;i++){const a=rnd()*6.28,dd=r+R(4,12);add('zdc-st',bCirc(sx+Math.cos(a)*dd,sy+Math.sin(a)*dd,R(1,3)))}}
+  /* huellas de bota */
+  if(h>=150&&x1-x0>70){const bx=x0+(x1-x0)*R(.35,.65),a=R(-.35,.35);
+   add('zdc-bt',bXf(BZ_BOOT,bx,h-62,a,1.1));add('zdc-bl',bXf(BZ_TREAD,bx,h-62,a,1.1));
+   add('zdc-bt',bXf(BZ_BOOT,bx+14,h-92,a+.12,1.1));add('zdc-bl',bXf(BZ_TREAD,bx+14,h-92,a+.12,1.1))}
+  /* numeradores de evidencia y aro de tiza */
+  const nM=h>=130?clamp(Math.floor((x1-x0)/48),0,3):0,nums=[];
+  for(let i=0;i<nM;i++){const x=x0+(i+.5)*(x1-x0)/nM,y=h-20;add('zdc-mk',bXf(BZ_TRI,x,y,0,1));nums.push([x,y+4.6,i+1]);if(!i)add('zdc-ch',bCirc(x,y,13))}
+  flush();
+  for(const m of nums){const t=bSvgEl('text','zdc-num',{x:bR1(m[0]),y:bR1(m[1])});t.textContent=String(m[2]);svg.appendChild(t)}
+  /* cintas policiales cruzando las esquinas en diagonal */
+  const tape=(cx,cy,deg)=>{const L=Math.round(d*1.414+70),g=bSvgEl('g','zdc-tape',{transform:'translate('+bR1(cx)+' '+bR1(cy)+') rotate('+bR1(deg+R(-2.5,2.5))+')'});
+   g.appendChild(bSvgEl('rect','zdc-tsh',{x:-L/2+2,y:-8,width:L,height:20}));g.appendChild(bSvgEl('rect','zdc-tb',{x:-L/2,y:-10,width:L,height:20}));
+   let st='';for(let x=-L/2;x<L/2-6;x+=9)st+='M'+bR1(x)+' -10h4.5l-2.2 3.4h-4.5zM'+bR1(x+2.2)+' 10h4.5l-2.2 -3.4h-4.5z';
+   g.appendChild(bSvgEl('path','zdc-ts',{d:st}));
+   const t=bSvgEl('text','zdc-tt',{x:-L/2+6,y:3,textLength:L-12,lengthAdjust:'spacingAndGlyphs'});t.textContent=word.repeat(Math.max(1,Math.round((L-12)/(word.length*5.1))));g.appendChild(t);svg.appendChild(g)};
+  tape(w-d/2,d/2,45);tape(d/2,h-d/2,45);if(three)tape(w-d/2,h-d/2,-45)}
+ return svg}
+/* Rehace la decoración de una zona ya dibujada (al redimensionarla). */
+function bRedeco(n,el){const old=el.querySelector('.bz-deco');if(old)old.remove();
+ const sz=bSize(n),dv=bZoneDeco(n,sz.w,sz.h);if(dv){const hd=el.querySelector('.bz-head');if(hd)el.insertBefore(dv,hd);else el.appendChild(dv)}}
+/* Muestra del diseño de escenario para el editor: SVG fijo (sin datos del usuario). */
+function bDecoSwatch(k){let inner;
+ if(k==='hojas'){let l='',v='';for(const p of [[12,16,-.9],[26,15,-.2],[40,16,-1.1],[54,15,-.3],[68,16,-.8]]){l+=bXf(BZ_LEAF,p[0],p[1],p[2],.85);v+=bXf(BZ_VEIN,p[0],p[1],p[2],.85)}
+  inner=`<path d="M3 19Q40 13 77 19" fill="none" stroke="#6b8f3a" stroke-width="1.4"/><path d="${l}" fill="#5f9a45"/><path d="${v}" fill="none" stroke="#2f6b3a" stroke-width=".6"/><circle cx="33" cy="9" r="2.6" fill="#fff6c8" stroke="#d9a21b" stroke-width=".8"/><circle cx="60" cy="8" r="2.4" fill="#f7a8c4"/><circle cx="21" cy="7" r="2" fill="#fff"/><circle cx="21" cy="7" r=".8" fill="#e0b020"/>`}
+ else if(k==='nieve'){let ic='';for(let i=0;i<8;i++)ic+='M'+(6+i*9.4)+' 3l5 0l-2.5 '+(7+(i%3)*4)+'z';
+  inner=`<path d="${ic}" fill="#cfe6f8" stroke="#8fc3ea" stroke-width=".6"/><path d="M3 3H77" stroke="#f6fbff" stroke-width="4" stroke-linecap="round"/><path d="${bFlakeD(24,15,7,.2)}" fill="none" stroke="#6ea6d8" stroke-width="1.1" stroke-linecap="round"/><path d="${bFlakeD(50,16,4.5,.6)}" fill="none" stroke="#6ea6d8" stroke-width=".9" stroke-linecap="round"/><path d="${bXf(BZ_CRYS,67,15,.2,1.1)}" fill="#bfe3ff" fill-opacity=".8" stroke="#6ea6d8" stroke-width=".8"/>`}
+ else if(k==='crimen'){let st='';for(let x=-28;x<26;x+=9)st+='M'+x+' -10h4.5l-2.2 3.4h-4.5zM'+(x+2.2)+' 10h4.5l-2.2 -3.4h-4.5z';
+  inner=`<g transform="translate(36 12) rotate(-14)"><rect x="-34" y="-8" width="68" height="16" fill="#f2c230" stroke="#1c1a16" stroke-width=".6"/><g transform="scale(1 .8)"><path d="${st}" fill="#1c1a16"/></g></g><path d="${bXf(BZ_TRI,68,15,0,.9)}" fill="#f2c230" stroke="#1c1a16" stroke-width=".8"/>`}
+ else inner=`<rect x="6" y="5" width="68" height="14" rx="4" fill="none" style="stroke:var(--ink2)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+ return`<svg viewBox="0 0 80 24" width="80" height="24" aria-hidden="true">${inner}</svg>`}
+/* ---- Culpable: su aspecto sale de las conexiones, no se guarda ----
+   Mira las conexiones «culpa» con etiqueta (tag) que salen del nodo: víctima «muerto» -> 'asesino'; si no, «desaparecido» -> 'secuestrador'; si no, '' (neutral). */
+function bCulpritMap(){const b=bw(),nm=new Map(b.nodes.map(n=>[n.id,n])),m=new Map();
+ for(const e of b.edges){if(e.kind!=='culpa'||!e.tag)continue;const t=bTagOf(nm.get(e.to));
+  if(t==='muerto')m.set(e.from,'asesino');else if(t==='desaparecido'&&m.get(e.from)!=='asesino')m.set(e.from,'secuestrador')}
+ return m}
+const bCulpritRole=(n,map)=>(map||bCulpritMap()).get(n.id)||'';
+const bCulpClass=r=>r==='asesino'?'cul-asesino':r==='secuestrador'?'cul-secuestro':'';
+/* Actualiza solo la clase de los nodos «asesino» ya dibujados (se llama desde bDrawEdges, que corre al crear/borrar conexiones, cambiar etiquetas y deshacer). */
+function bSyncCulprits(){const ns=bw().nodes.filter(n=>n.type==='asesino');if(!ns.length)return;const m=bCulpritMap();
+ for(const n of ns){const el=B.els.get(n.id);if(!el)continue;const c=bCulpClass(m.get(n.id)||'');
+  el.classList.toggle('cul-asesino',c==='cul-asesino');el.classList.toggle('cul-secuestro',c==='cul-secuestro')}}
 function bDrawEdges(){
  const svg=$('#boardEdges'),lab=$('#boardLabels');svg.replaceChildren();lab.replaceChildren();
  const mk=(tag,cls)=>{const x=document.createElementNS(SVGNS,tag);x.setAttribute('class',cls);return x};
  for(const e of bw().edges){const a=bNode(e.from),c=bNode(e.to);if(!a||!c)continue;
   const via=bViaTag(e,c),g=bGeom(a,c,via),k=hasOwn(BOARD_LINKS,e.kind)?e.kind:'otro',sel=!!(B.sel&&B.sel.k==='e'&&B.sel.id===e.id);
-  if(k==='culpa')svg.appendChild(bBloodTrail(g,e.id,sel));
+  /* Secuestrador: «culpa» hacia una víctima con etiqueta «desaparecido» -> cuerda. Resto de «culpa» -> camino de sangre (diseño fijo, sin skin). */
+  const rope=k==='culpa'&&via&&bTagOf(c)==='desaparecido',kc=rope?'secuestro':k,sk=(k!=='culpa'&&e.skin&&hasOwn(BOARD_LINK_SKINS,e.skin))?e.skin:'';
+  if(rope)svg.appendChild(bRopeTrail(g,e.id,sel));
+  else if(k==='culpa')svg.appendChild(bBloodTrail(g,e.id,sel));
+  else if(sk)svg.appendChild(bSkinLine(g,e.id,sel,k,sk));
   else{
-   const p=mk('path','be k-'+k+(sel?' sel':''));p.setAttribute('d',g.d);svg.appendChild(p);
-   for(const pt of [g.p1,g.p2]){const dot=mk('circle','be-dot k-'+k);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('r',4.5);svg.appendChild(dot)}}
+   const p=mk('path','be k-'+kc+(sel?' sel':''));p.setAttribute('d',g.d);svg.appendChild(p);
+   for(const pt of [g.p1,g.p2]){const dot=mk('circle','be-dot k-'+kc);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('r',4.5);svg.appendChild(dot)}}
   const h=mk('path','be-hit');h.setAttribute('d',g.d);h.setAttribute('data-eid',e.id);svg.appendChild(h);
-  const l=document.createElement('div');l.className='belabel k-'+k+(sel?' sel':'');l.setAttribute('data-eid',e.id);
+  const l=document.createElement('div');l.className='belabel k-'+kc+(sel?' sel':'');l.setAttribute('data-eid',e.id);
   const A=bAge(bChar(a.charId)),C=bAge(bChar(c.charId)),dif=(A!==null&&C!==null&&k!=='culpa')?Math.abs(A-C):null;
-  l.textContent=(e.label||(via?bCulpaWord(c):blLabel(k)))+(dif!==null?'  Δ'+dif:'');
+  /* «guion»: conexión vacía, sin nombre de tipo; solo se rotula si hay label propio o diferencia de edad (la zona be-hit sigue permitiendo tocarla) */
+  const txt=(e.label||(via?bCulpaWord(c):(k==='guion'?'':blLabel(k))))+(dif!==null?(k==='guion'&&!e.label?'Δ':'  Δ')+dif:'');
+  if(!txt)continue;
+  l.textContent=txt;
   if(dif!==null)l.title=tr('Diferencia de edad: '+dif,'Age difference: '+dif);
   l.style.left=g.mid.x+'px';l.style.top=g.mid.y+'px';lab.appendChild(l)}
  if(B.link&&B.link.pt){const a=bNode(B.link.from);if(a){const ra=bRect(a),p=B.link.pt,t=mk('path','be be-temp'),right=ra.x+ra.w/2<=p.x;
-  t.setAttribute('d',bCurve({x:right?ra.x+ra.w:ra.x,y:ra.y+ra.h/2},right?1:-1,p,right?-1:1).d);svg.appendChild(t)}}}
+  t.setAttribute('d',bCurve({x:right?ra.x+ra.w:ra.x,y:ra.y+ra.h/2},right?1:-1,p,right?-1:1).d);svg.appendChild(t)}}
+ bSyncCulprits()}
 function bDraw(){if(B.raf)return;B.raf=requestAnimationFrame(()=>{B.raf=0;if(!bShown())return;bDrawEdges();bPlaceTool()})}
 /* ---- nodos ---- */
 /* Iconos de las plantillas (trazos fijos, sin datos del usuario). */
@@ -4428,6 +4828,7 @@ function bBuildZone(n,R){
  el.style.setProperty('--zc',BOARD_TAPE_COLORS[hasOwn(BOARD_TAPE_COLORS,n.zc)?n.zc:(n.type==='escenario'?'azul':'verde')].c);
  if(B.fresh.has(n.id)){el.classList.add('enter');B.fresh.delete(n.id)}
  if(R.imgId){const bg=bEl('div','bz-bg'),im=document.createElement('img');im.alt='';im.setAttribute('data-img',R.imgId);bg.appendChild(im);el.appendChild(bg)}
+ {const dv=bZoneDeco(n,sz.w,sz.h);if(dv){el.classList.add('zd-'+n.deco);el.appendChild(dv)}} /* decoración de borde: debajo de la cabecera, sin recibir toques */
  const head=bEl('div','bz-head');head.appendChild(bIcon(n.type));
  const nm=bEl('span','bz-title',R.name||btLabel(n.type));if(!R.name)nm.classList.add('ghost');head.appendChild(nm);
  head.appendChild(bEl('span','bz-kind',btLabel(n.type)));el.appendChild(head);
@@ -4437,7 +4838,8 @@ function bBuildNode(n){
  const R=bResolve(n),t=R.t;
  if(bIsZone(n))return bBuildZone(n,R);
  const sz=bSize(n),tp=BOARD_TAG_TYPES.includes(t)?bTpl(n):'',open=tp==='exp'&&n.open;
- const el=bEl('div','bnode bt-'+t+(tp?' tp-'+tp:'')+(open?' open':''));el.setAttribute('data-id',n.id);el.style.left=n.x+'px';el.style.top=n.y+'px';
+ const cul=t==='asesino'?bCulpClass(bCulpritRole(n)):''; /* Culpable: neutral / asesino / secuestrador según sus conexiones */
+ const el=bEl('div','bnode bt-'+t+(cul?' '+cul:'')+(tp?' tp-'+tp:'')+(open?' open':''));el.setAttribute('data-id',n.id);el.style.left=n.x+'px';el.style.top=n.y+'px';
  el.style.width=sz.w+'px';el.style.height=sz.h+'px';
  if(B.fresh.has(n.id)){el.classList.add('enter');B.fresh.delete(n.id)}
  const body=bEl('div','bn-body'),title=bEl('div','bn-title');
@@ -4454,7 +4856,6 @@ function bBuildNode(n){
   else if(R.ini)media.appendChild(bEl('span','bn-ini',R.ini));
   else media.appendChild(bIcon(t));
   el.appendChild(media);
-  if(t==='asesino')el.appendChild(bEl('span','bkill')); /* degradado rojo de abajo hacia arriba, por encima de la imagen */
   if(tp==='foto')body.appendChild(title);                       /* foto: solo el nombre, centrado */
   else if(tp==='exp'&&!open){title.className='bn-title';el.title=R.name||''; }     /* cerrada: solo imagen y «+» */
   else{
@@ -4572,12 +4973,12 @@ function bOpenMenu(cx,cy,spawn){
 function bOpenMenuCenter(){const w=bWrap(),r=w.getBoundingClientRect(),c=bToWorld(r.left+r.width/2,r.top+r.height/2);
  bOpenMenu(r.left+14,r.top+54,{x:c.x+(Math.random()-.5)*60,y:c.y+(Math.random()-.5)*60})}
 function bAddNode(type,pt){
- const b=bw();if(!hasOwn(BOARD_TYPES,type))return;
+ bKeepScroll();const b=bw();if(!hasOwn(BOARD_TYPES,type))return;
  if(b.nodes.length>=BOARD_MAX_NODES){toast(tr(`Límite de ${BOARD_MAX_NODES} nodos por pizarra.`,`Limit of ${BOARD_MAX_NODES} nodes per board.`),{icon:'warn'});return}
  const sz=bSize({type});
- const n={id:'bn_'+uid(),type,x:Math.round(clamp(pt.x-sz.w/2,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(pt.y-sz.h/2,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:null,refId:null,color:type==='cinta'?B.lastTape:'amarillo',img:null,ruler:null,mark:0,tag:'',tagText:'',tagColor:'verde',w:0,h:0,tpl:'mitad',open:false,zc:type==='escenario'?'azul':'verde'};
+ const n={id:'bn_'+uid(),type,x:Math.round(clamp(pt.x-sz.w/2,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(pt.y-sz.h/2,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:null,refId:null,color:type==='cinta'?B.lastTape:'amarillo',img:null,ruler:null,mark:0,tag:'',tagText:'',tagColor:'verde',w:0,h:0,tpl:'mitad',open:false,zc:type==='escenario'?'azul':'verde',deco:''};
  const r=bIsZone(n)?null:bFindRuler(n.x+sz.w/2,n.y+sz.h/2);if(r)bAnchorNode(n,r);
- b.nodes.push(n);B.fresh.add(n.id);touch();persist();bRefresh();bSelect({k:'n',id:n.id});bEditNode(n.id,true)}
+ b.nodes.push(n);B.fresh.add(n.id);touch();persist();bRefresh();bSelect({k:'n',id:n.id});bLastShow(n.id);bEditNode(n.id,true)}
 /* Trae a la pizarra lo que ya existe y aún no está: fichas (novela), capítulos (capítulos) o novelas de la biblioteca (cronología). */
 function bBring(){
  const k=B.kind,b=bw();
@@ -4586,14 +4987,15 @@ function bBring(){
  const todo=src.filter(x=>!have.has(x.id));
  if(!todo.length){toast(k==='novela'?tr('Todos los personajes de la hoja ya están en la pizarra.','Every character sheet is already on the board.'):k==='capitulos'?tr('Todos los capítulos ya están en la pizarra.','Every chapter is already on the board.'):tr('Todas las novelas de tu biblioteca ya están en la pizarra.','Every novel in your library is already on the board.'),{icon:'check'});return}
  const room=BOARD_MAX_NODES-b.nodes.length;if(room<=0){toast(tr(`Límite de ${BOARD_MAX_NODES} nodos por pizarra.`,`Limit of ${BOARD_MAX_NODES} nodes per board.`),{icon:'warn'});return}
- const list=todo.slice(0,room),cols=k==='novela'?Math.max(1,Math.min(5,Math.ceil(Math.sqrt(list.length)))):Math.min(k==='capitulos'?5:4,list.length),gx=BOARD_CARD_W+70,gy=BOARD_CARD_H+30;let ox,oy;
+ bKeepScroll();const hadNodes=b.nodes.length>0,list=todo.slice(0,room),cols=k==='novela'?Math.max(1,Math.min(5,Math.ceil(Math.sqrt(list.length)))):Math.min(k==='capitulos'?5:4,list.length),gx=BOARD_CARD_W+70,gy=BOARD_CARD_H+30;let ox,oy;
  if(b.nodes.length){let x0=1e9,y1=-1e9;for(const n of b.nodes){const r=bRect(n);x0=Math.min(x0,r.x);y1=Math.max(y1,r.y+r.h)}ox=x0;oy=y1+60}
  else if(bRulers().length){const r0=bRulers()[0],rows=Math.ceil(list.length/cols);ox=r0.x+(BOARD_MARK_GAP-BOARD_CARD_W)/2;oy=r0.y-BOARD_BAR_H-60-rows*gy+30} /* sobre la primera línea de tiempo, sin tapar su barra */
  else{const w=bWrap(),r=w.getBoundingClientRect(),c=bToWorld(r.left+r.width/2,r.top+r.height/2);ox=c.x-(cols*gx-70)/2;oy=c.y-(Math.ceil(list.length/cols)*gy-30)/2}
  list.forEach((c,i)=>{const id='bn_'+uid();B.fresh.add(id);
-  const node={id,type:k==='novela'?(c.role==='antagonista'?'antagonista':'personaje'):k==='capitulos'?'capitulo':'novela',x:Math.round(clamp(ox+(i%cols)*gx,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(oy+Math.floor(i/cols)*gy,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:k==='novela'?c.id:null,refId:k==='novela'?null:c.id,color:'amarillo',img:null,ruler:null,mark:0,w:0,h:0,tpl:'mitad',open:false,zc:'verde'};
+  const node={id,type:k==='novela'?(c.role==='antagonista'?'antagonista':'personaje'):k==='capitulos'?'capitulo':'novela',x:Math.round(clamp(ox+(i%cols)*gx,-BOARD_COORD,BOARD_COORD)),y:Math.round(clamp(oy+Math.floor(i/cols)*gy,-BOARD_COORD,BOARD_COORD)),title:'',text:'',charId:k==='novela'?c.id:null,refId:k==='novela'?null:c.id,color:'amarillo',img:null,ruler:null,mark:0,w:0,h:0,tpl:'mitad',open:false,zc:'verde',deco:''};
   b.nodes.push(node)});
- touch();persist();bRefresh();bFit();
+ touch();persist();bRefresh();
+ if(hadNodes)bLastShow(b.nodes[b.nodes.length-1].id);else bFit(); /* con nodos previos la vista no se mueve: solo se ofrece «Ir al último» */
  toast(k==='novela'?tr(`${list.length} personaje(s) añadidos a la pizarra.`,`${list.length} character(s) added to the board.`):k==='capitulos'?tr(`${list.length} capítulo(s) añadidos, en orden de lectura.`,`${list.length} chapter(s) added, in reading order.`):tr(`${list.length} novela(s) añadidas a la cronología.`,`${list.length} novel(s) added to the timeline.`),{icon:'frog'})}
 const bAddChars=bBring;
 /* Ordena por tipo en columnas (personajes por rol y nombre). Los nodos anclados a una línea no se tocan. Se puede deshacer. */
@@ -4636,6 +5038,8 @@ function bEditNode(id,isNew){
  const types=BOARD_KIND_ADD[B.kind].slice();if(!types.includes(n.type))types.push(n.type);
  const typeOpts=types.map(k=>`<option value="${k}"${n.type===k?' selected':''}>${esc(btLabel(k))}</option>`).join('');
  const sw=Object.keys(BOARD_TAPE_COLORS).map(k=>{const nm=tr(BOARD_TAPE_COLORS[k].es,BOARD_TAPE_COLORS[k].en);return`<button type="button" class="bsw" data-c="${k}" style="background:${BOARD_TAPE_COLORS[k].c}" title="${esc(nm)}" aria-label="${esc(nm)}"></button>`}).join('');
+ let deco=typeof n.deco==='string'&&hasOwn(BOARD_ZONE_DECOS,n.deco)?n.deco:'';
+ const decoBtns=Object.keys(BOARD_ZONE_DECOS).map(k=>{const nm=tr(BOARD_ZONE_DECOS[k].es,BOARD_ZONE_DECOS[k].en);return`<button type="button" class="bskin bdeco" data-dk="${esc(k)}" aria-label="${esc(nm)}" title="${esc(nm)}">${bDecoSwatch(k)}<span>${esc(nm)}</span></button>`}).join('');
  let tagColor=hasOwn(BOARD_TAG_COLORS,n.tagColor)?n.tagColor:'verde';
  const tagOpts=Object.keys(BOARD_TAGS).map(k=>`<option value="${k}"${bTagOf(n)===k?' selected':''}>${esc(tr(BOARD_TAGS[k].es,BOARD_TAGS[k].en))}</option>`).join('');
  const tsw=Object.keys(BOARD_TAG_COLORS).map(k=>{const nm=tr(BOARD_TAG_COLORS[k].es,BOARD_TAG_COLORS[k].en);return`<button type="button" class="tgsw" data-tc="${k}" style="background:${BOARD_TAG_COLORS[k].c}" title="${esc(nm)}" aria-label="${esc(nm)}"></button>`}).join('');
@@ -4645,12 +5049,13 @@ function bEditNode(id,isNew){
   <div class="bfield" id="bnTplRow"><label>${esc(tr('Diseño de la tarjeta','Card design'))}</label><select id="bnTpl">${tplOpts}</select><div class="hint">${esc(tr('Mitad y mitad: imagen a la izquierda, nombre y descripción a la derecha. Foto: solo imagen y nombre. Expandible: un cuadrito con «+» que se abre en ficha. Cambiar el diseño restablece el tamaño.','Half and half: image on the left, name and description on the right. Photo: image and name only. Expandable: a small square with “+” that opens into a full card. Changing the design resets the size.'))}</div></div>
   <div class="bfield" id="bnRefRow"><label id="bnRefLab"></label><select id="bnRef">${shownRef?bRefOptions(shownRef,n.charId||n.refId||''):''}</select><div class="hint" id="bnRefHint"></div></div>
   <div class="bfield" id="bnColorRow"><label>${esc(tr('Color','Color'))}</label><div class="bsw-row">${sw}</div></div>
+  <div class="bfield" id="bnDecoRow"><label>${esc(tr('Decoración','Decoration'))}</label><div class="bskin-row">${decoBtns}</div></div>
   <div class="bfield" id="bnTitleRow"><label>${esc(tr('Título','Title'))}</label><input id="bnTitle" maxlength="${BOARD_MAX_TITLE}" value="${esc(n.title)}"></div>
   <div class="bfield"><label id="bnTextLab">${esc(tr('Nota','Note'))}</label><textarea id="bnText" rows="4" maxlength="${BOARD_MAX_TEXT}">${esc(n.text)}</textarea></div>
   <div class="bfield" id="bnImgRow"><label id="bnImgLab"></label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-sm" id="bnImgPick">${esc(tr('Elegir imagen','Choose image'))}</button><button type="button" class="btn btn-sm btn-ghost" id="bnImgRm" style="color:var(--peligro)">${esc(tr('Quitar','Remove'))}</button><span class="hint" id="bnImgSt"></span></div><div class="hint">${esc(tr('Si el nodo está vinculado y lo vinculado tiene imagen, se usa esa. Sin imagen se muestra una plantilla de color.','If the node is linked and the linked item has an image, that one is used. With no image, a colour template is shown.'))}</div></div>
   <div class="bfield" id="bnTagRow"><label>${esc(tr('Etiqueta de estado','Status tag'))}</label><select id="bnTag"><option value="">${esc(tr('— Sin etiqueta —','— No tag —'))}</option>${tagOpts}</select>
    <input id="bnTagText" maxlength="${BOARD_MAX_TAGTEXT}" style="margin-top:6px"><div class="bsw-row" id="bnTagColors" style="margin-top:6px">${tsw}</div>
-   <div class="hint">${esc(tr('Aparece en la esquina de la tarjeta. Escribe un texto propio si quieres otro nombre («renacido», «transformado»…). Un camino de sangre puede llegar hasta esta etiqueta.','It shows on the card’s corner. Type your own text for another name (“reborn”, “transformed”…). A blood trail can lead to this tag.'))}</div></div>`});
+   <div class="hint">${esc(tr('Aparece en la esquina de la tarjeta. Escribe un texto propio si quieres otro nombre («renacido», «transformado»…). Una línea de culpa puede llegar hasta esta etiqueta.','It shows on the card’s corner. Type your own text for another name (“reborn”, “transformed”…). A culprit line can lead to this tag.'))}</div></div>`});
  const q=s=>m.body.querySelector(s);
  const curImg=()=>newImg===undefined?n.img:newImg;
  const sync=()=>{const t=q('#bnType').value,ref=BOARD_TYPES[t].ref||null;
@@ -4663,6 +5068,7 @@ function bEditNode(id,isNew){
   q('#bnImgLab').textContent=t==='novela'?tr('Portada (opcional)','Cover (optional)'):tr('Imagen (opcional)','Image (optional)');
   q('#bnImgRm').style.display=curImg()?'':'none';q('#bnImgSt').textContent=curImg()?tr('Imagen lista.','Image ready.'):tr('Sin imagen.','No image.');
   m.body.querySelectorAll('.bsw').forEach(b=>b.classList.toggle('on',b.dataset.c===color));
+  q('#bnDecoRow').style.display=t==='escenario'?'':'none';m.body.querySelectorAll('.bdeco').forEach(b=>b.classList.toggle('on',b.dataset.dk===deco));
   const tagOk=BOARD_TAG_TYPES.includes(t),tv=q('#bnTag').value;
   q('#bnTagRow').style.display=tagOk?'':'none';q('#bnTagText').style.display=tagOk&&tv?'':'none';q('#bnTagColors').style.display=tagOk&&tv==='libre'?'':'none';
   q('#bnTagText').placeholder=hasOwn(BOARD_TAGS,tv)?tr('Texto propio (opcional). Ej.: ','Own text (optional). E.g. ')+tr(BOARD_TAGS[tv].es,BOARD_TAGS[tv].en):'';
@@ -4670,7 +5076,8 @@ function bEditNode(id,isNew){
  q('#bnTagText').value=n.tagText||'';
  m.body.querySelectorAll('.tgsw').forEach(b=>b.onclick=()=>{tagColor=b.dataset.tc;sync()});q('#bnTag').onchange=sync;
  q('#bnType').onchange=sync;q('#bnRef').onchange=sync;
- m.body.querySelectorAll('.bsw').forEach(b=>b.onclick=()=>{color=b.dataset.c;sync()});sync();
+ m.body.querySelectorAll('.bsw').forEach(b=>b.onclick=()=>{color=b.dataset.c;sync()});
+ m.body.querySelectorAll('.bdeco').forEach(b=>b.onclick=()=>{deco=hasOwn(BOARD_ZONE_DECOS,b.dataset.dk)?b.dataset.dk:'';sync()});sync();
  q('#bnImgPick').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
    try{busyPill(tr('Procesando imagen…','Processing image…'));const rec=await fileToImageRec(f,480);await idbPut(rec);if(typeof newImg==='string')idbDel(newImg).catch(()=>{});newImg=rec.id;busyPill(null);sync()}
@@ -4686,6 +5093,7 @@ function bEditNode(id,isNew){
   n.charId=ref==='char'&&v&&cur&&cur.story.characters.some(c=>c.id===v)?v:null;
   n.refId=ref==='chapter'&&v&&cur&&cur.chapters.some(c=>c.id===v)?v:(ref==='novel'&&v&&state.novels.some(x=>x.id===v)?v:null);
   if(BOARD_ZONES.includes(t))n.zc=color;else n.color=color;if(t==='cinta')B.lastTape=color;
+  n.deco=t==='escenario'&&hasOwn(BOARD_ZONE_DECOS,deco)?deco:'';
   const tk=BOARD_TAG_TYPES.includes(t)&&hasOwn(BOARD_TAGS,q('#bnTag').value)?q('#bnTag').value:'';
   n.tag=tk;n.tagText=tk?q('#bnTagText').value.trim().slice(0,BOARD_MAX_TAGTEXT):'';n.tagColor=tagColor;
   if(!tk)for(const ed of bw().edges)if(ed.to===n.id&&ed.tag)ed.tag=false; /* sin etiqueta, el camino de sangre vuelve a llegar al borde de la tarjeta */
@@ -4717,13 +5125,20 @@ function bEditRuler(id,isNew){
 function bEditEdge(id,isNew){
  const e=bEdge(id);if(!e)return;let saved=false;
  const opts=Object.keys(BOARD_LINKS).map(k=>`<option value="${k}"${e.kind===k?' selected':''}>${esc(blLabel(k))}</option>`).join('');
+ let skin=e.skin&&hasOwn(BOARD_LINK_SKINS,e.skin)?e.skin:'';
+ const skinBtns=Object.keys(BOARD_LINK_SKINS).map(k=>{const nm=tr(BOARD_LINK_SKINS[k].es,BOARD_LINK_SKINS[k].en);return`<button type="button" class="bskin" data-sk="${esc(k)}" aria-label="${esc(nm)}" title="${esc(nm)}">${bSkinSwatch(k)}<span>${esc(nm)}</span></button>`}).join('');
  const m=openModal({title:isNew?tr('Nueva conexión','New link'):tr('Editar conexión','Edit link'),foot:true,onClose:()=>{if(!saved&&isNew)bRemoveEdge(id,true)},
-  body:`${e.tag?'':`<div class="bfield"><label>${esc(tr('Relación','Relationship'))}</label><select id="beKind">${opts}</select></div>`}
+  body:`${e.tag?'':`<div class="bfield"><label>${esc(tr('Relación','Relationship'))}</label><select id="beKind">${opts}</select></div>
+  <div class="bfield" id="beSkinRow"><label>${esc(tr('Diseño','Design'))}</label><div class="bskin-row">${skinBtns}</div></div>`}
   <div class="bfield"><label>${esc(tr('Etiqueta (opcional)','Label (optional)'))}</label><input id="beLabel" maxlength="${BOARD_MAX_LABEL}" value="${esc(e.label)}" placeholder="${esc(e.tag?tr('Ej.: lo empujó desde el faro','E.g. pushed them off the lighthouse'):tr('Ej.: hermanos desde niños','E.g. siblings since childhood'))}">${e.tag?`<div class="hint">${esc(tr('Sin texto se muestra «Asesino», «Secuestrador» o «Responsable» según la etiqueta.','With no text it shows “Killer”, “Abductor” or “Responsible” depending on the tag.'))}</div>`:''}</div>`});
  m.foot.innerHTML=`<button class="btn" data-x>${esc(tr('Cancelar','Cancel'))}</button><button class="btn btn-pri" data-ok>${esc(tr('Guardar','Save'))}</button>`;
  m.foot.querySelector('[data-x]').onclick=()=>m.close();
+ const kSel0=m.body.querySelector('#beKind'),skRow=m.body.querySelector('#beSkinRow');
+ const syncSkin=()=>{if(!skRow)return;skRow.style.display=kSel0&&kSel0.value==='culpa'?'none':'';m.body.querySelectorAll('.bskin').forEach(b=>b.classList.toggle('on',b.dataset.sk===skin))};
+ if(skRow){m.body.querySelectorAll('.bskin').forEach(b=>b.onclick=()=>{skin=hasOwn(BOARD_LINK_SKINS,b.dataset.sk)?b.dataset.sk:'';syncSkin()});if(kSel0)kSel0.onchange=syncSkin;syncSkin()}
  m.foot.querySelector('[data-ok]').onclick=()=>{
-  const kSel=m.body.querySelector('#beKind');if(kSel)e.kind=hasOwn(BOARD_LINKS,kSel.value)?kSel.value:'otro';e.label=m.body.querySelector('#beLabel').value.trim().slice(0,BOARD_MAX_LABEL);
+  const kSel=m.body.querySelector('#beKind');if(kSel)e.kind=hasOwn(BOARD_LINKS,kSel.value)?kSel.value:'otro';
+  e.skin=(!e.tag&&e.kind!=='culpa'&&hasOwn(BOARD_LINK_SKINS,skin))?skin:'';e.label=m.body.querySelector('#beLabel').value.trim().slice(0,BOARD_MAX_LABEL);
   saved=true;touch();persist();m.close();bSelect({k:'e',id:e.id})}}
 /* ---- borrar (con Deshacer) ---- */
 function bRemoveNode(id,silent){
@@ -4752,7 +5167,7 @@ function bDeleteSel(){const s=B.sel;if(!s)return;s.k==='n'?bRemoveNode(s.id):s.k
 /* ---- conectar ---- */
 function bBeginLink(id){B.link={from:id,armed:true,pt:null};bWrap().classList.add('linking');
  const src=bNode(id),anyTag=bw().nodes.some(n=>bTagOf(n));
- bHint(src&&src.type==='asesino'?tr('Toca a la víctima: el camino de sangre llega a su etiqueta · Esc cancela','Tap the victim: the blood trail reaches their tag · Esc cancels')
+ bHint(src&&src.type==='asesino'?tr('Toca a la víctima: la línea llega a su etiqueta · Esc cancela','Tap the victim: the line reaches their tag · Esc cancels')
   :anyTag?tr('Toca el nodo de destino, o una etiqueta para señalar al culpable · Esc cancela','Tap the target node, or a tag to point at the culprit · Esc cancels')
   :tr('Toca el nodo de destino · Esc cancela','Tap the target node · Esc cancels'));bMarkSel()}
 function bCancelLink(){B.link=null;bWrap().classList.remove('linking');bHint('');bMarkSel();bDrawEdges()}
@@ -4761,10 +5176,10 @@ const bWantsTag=(a,c,overTag)=>{const f=bNode(a),t=bNode(c);return!!(f&&t&&bTagO
 function bConnect(a,c,viaTag){
  const b=bw();if(a===c||!bNode(a)||!bNode(c))return;viaTag=!!viaTag&&!!bTagOf(bNode(c));
  const ex=b.edges.find(e=>viaTag?(e.tag&&e.from===a&&e.to===c):(!e.tag&&((e.from===a&&e.to===c)||(e.from===c&&e.to===a))));
- if(ex){toast(viaTag?tr('Ese camino de sangre ya existe.','That blood trail already exists.'):tr('Ya están conectados. Puedes editar esa conexión.','They are already linked. You can edit that link.'),{icon:'warn'});bSelect({k:'e',id:ex.id});return}
+ if(ex){toast(viaTag?tr('Esa línea ya existe.','That line already exists.'):tr('Ya están conectados. Puedes editar esa conexión.','They are already linked. You can edit that link.'),{icon:'warn'});bSelect({k:'e',id:ex.id});return}
  if(b.edges.length>=BOARD_MAX_EDGES){toast(tr(`Límite de ${BOARD_MAX_EDGES} conexiones por pizarra.`,`Limit of ${BOARD_MAX_EDGES} links per board.`),{icon:'warn'});return}
- const e={id:'be_'+uid(),from:a,to:c,kind:viaTag?'culpa':'otro',label:'',tag:viaTag};b.edges.push(e);touch();persist();bSelect({k:'e',id:e.id});
- if(viaTag)toast(tr('Camino de sangre trazado. Toca la línea para añadirle una nota.','Blood trail laid. Tap the line to add a note.'),{icon:'check'});else bEditEdge(e.id,true)}
+ const e={id:'be_'+uid(),from:a,to:c,kind:viaTag?'culpa':'guion',label:'',tag:viaTag,skin:''};b.edges.push(e);touch();persist();bSelect({k:'e',id:e.id});
+ if(viaTag)toast(tr('Línea trazada hasta la etiqueta. Tócala para añadirle una nota.','Line drawn to the tag. Tap it to add a note.'),{icon:'check'});else bEditEdge(e.id,true)}
 /* ---- interacción: un puntero arrastra, dos hacen zoom, doble clic/toque añade ---- */
 function bStartPinch(){const p=[...B.ptrs.values()],v=bView();B.drag=null;
  B.pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,z:v.z,mx:(p[0].x+p[1].x)/2,my:(p[0].y+p[1].y)/2,vx:v.x,vy:v.y}}
@@ -4780,7 +5195,7 @@ function bHover(e){const el=document.elementFromPoint(e.clientX,e.clientY),nd=el
 function bClearHover(){const he=B.hover&&B.els.get(B.hover);if(he){he.classList.remove('target');const t=he.querySelector('.btag');if(t)t.classList.remove('target')}B.hover=null}
 function bDown(e){
  if(!bShown()||(e.pointerType==='mouse'&&e.button!==0))return;
- if(e.target.closest('.bctl,.btool,.bmenu,.bbox .row'))return;
+ if(e.target.closest('.bctl,.btool,.bmenu,.bbox .row,.blast'))return;
  bCloseMenu();
  const w=bWrap();B.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  try{w.setPointerCapture(e.pointerId)}catch(_){}
@@ -4812,7 +5227,7 @@ function bMove(e){
   el.classList.add('drag');el.style.left=n.x+'px';el.style.top=n.y+'px';$('#boardTool').classList.remove('on');bDraw()}
  else if(d.mode==='resize'){const n=bNode(d.nid),el=B.els.get(d.nid);if(!n||!el)return;const m=bMinSize(n);
   n.w=Math.round(clamp(d.w0+dx/v.z,m.w,BOARD_SIZE_MAX));n.h=Math.round(clamp(d.h0+dy/v.z,m.h,BOARD_SIZE_MAX));
-  el.style.width=n.w+'px';el.style.height=n.h+'px';$('#boardTool').classList.remove('on');bDraw()}
+  el.style.width=n.w+'px';el.style.height=n.h+'px';if(bIsZone(n)&&n.deco)bRedeco(n,el);$('#boardTool').classList.remove('on');bDraw()}
  else if(d.mode==='ruler'){const r=bRuler(d.rid);if(!r)return;
   r.x=d.ox+dx/v.z;r.y=d.oy+dy/v.z;bClampRuler(r);const ex=r.x-d.ox,ey=r.y-d.oy,rel=B.rels.get(r.id);
   if(rel){rel.style.left=r.x+'px';rel.style.top=r.y+'px'}
@@ -4870,6 +5285,7 @@ function bBind(){
  w.addEventListener('pointerdown',bDown);w.addEventListener('pointermove',bMove);w.addEventListener('pointerup',bUp);w.addEventListener('pointercancel',bUp);
  w.addEventListener('wheel',e=>{if(!bShown())return;e.preventDefault();const r=w.getBoundingClientRect();bZoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
  w.addEventListener('contextmenu',e=>e.preventDefault());
+ $('#boardLast').onclick=bGoLast;
  window.addEventListener('resize',debounce(()=>{if(bShown()){bApplyView();bPlaceTool()}},150))}
 /* ---- atajos de teclado (solo en la pestaña Pizarra y sin escribir en un campo) ---- */
 document.addEventListener('keydown',e=>{
@@ -4922,7 +5338,7 @@ function bEmptyState(){
  if(T[3]){const x=document.createElement('button');x.type='button';x.className='btn btn-pri';x.textContent=T[2];x.onclick=bBring;row.appendChild(x)}
  const y=document.createElement('button');y.type='button';y.className='btn';y.textContent=tr('Añadir nodo','Add node');y.onclick=bOpenMenuCenter;row.appendChild(y);
  c.append(b,p,row);box.appendChild(c)}
-function bRefresh(){bRenderRulers();bRenderNodes();bMarkSel();bBuildTool();bDrawEdges();bPlaceTool();bEmptyState()}
+function bRefresh(){bRenderRulers();bRenderNodes();bMarkSel();bBuildTool();bDrawEdges();bPlaceTool();bEmptyState();bLastCheck()}
 /* Pinta la pizarra elegida (la hoja de menú ya está oculta y el lienzo visible). */
 function bPaintBoard(){
  bWrap().classList.toggle('linking',!!B.link);
@@ -4934,7 +5350,7 @@ function renderBoard(){
  bBind();
  if(B.novel!==cur.id){B.novel=cur.id;B.sel=null;B.link=null;B.drag=null;B.pinch=null;B.ptrs.clear();B.hoja=true;B.kind='novela'}
  if(B.hoja)bShowHoja(true);else bPaintBoard()}
-function bLeave(){B.hoja=true;$('.board-shell').classList.remove('hoja-on');if(B.full)bSetFull(false);if(!B.bound)return;bCloseMenu();if(B.link)bCancelLink();B.drag=null;B.pinch=null;B.ptrs.clear();bHotRuler(null)}
+function bLeave(){bLastHide();B.hoja=true;$('.board-shell').classList.remove('hoja-on');if(B.full)bSetFull(false);if(!B.bound)return;bCloseMenu();if(B.link)bCancelLink();B.drag=null;B.pinch=null;B.ptrs.clear();bHotRuler(null)}
 /* ---- menú de pizarras: una hoja pegada en un corcho con pestañas que se arrancan ---- */
 const BOARD_HOJA_TABS=[
  {k:'novela',ic:'frog',es:'Personajes',en:'Characters',esA:'Abrir la pizarra de personajes',enA:'Open the character board'},
@@ -4986,7 +5402,7 @@ function bShowHoja(fromRender){
  if(!cur)return;
  if(B.full)bSetFull(false);
  const wasOn=$('.board-shell').classList.contains('hoja-on');
- bCloseMenu();if(B.link)bCancelLink();B.sel=null;B.drag=null;B.pinch=null;B.ptrs.clear();bHotRuler(null);
+ bLastHide();bCloseMenu();if(B.link)bCancelLink();B.sel=null;B.drag=null;B.pinch=null;B.ptrs.clear();bHotRuler(null);
  B.hoja=true;$('.board-shell').classList.add('hoja-on');bBuildHoja(!(fromRender===true&&wasOn))}
 function bOpenBoard(k){
  B.hoja=false;bUseKind(k);$('.board-shell').classList.remove('hoja-on');
@@ -5004,7 +5420,7 @@ function tlClose(){
  if(!B.tlOpen)return;
  if(B.full)bSetFull(false);
  bCloseMenu();if(B.link)bCancelLink();B.drag=null;B.pinch=null;B.ptrs.clear();bHotRuler(null);
- B.tlOpen=false;$('.board-shell').insertBefore(bWrap(),$('#boardHoja'));
+ bLastHide();B.tlOpen=false;$('.board-shell').insertBefore(bWrap(),$('#boardHoja'));
  $('#tlOverlay').classList.remove('on');document.body.classList.remove('tl-open');
  B.kind=B.prevKind||'novela';B.sel=null;persist();
  if(cur&&tab==='board')bShowHoja()}
