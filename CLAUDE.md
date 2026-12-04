@@ -80,6 +80,30 @@ Pendientes de la app (más adelante):
 - Error 404 de `sw.js`: el archivo no existe en el repo.
 - Efectos de sonido e imágenes decorativas en `assets/` (solo discutido).
 
+## Equipo de agentes
+
+### Rol del agente principal
+
+Eres el arquitecto y coordinador del proyecto. Tu modelo principal es Opus.
+
+### Delegación de tareas
+
+- Para escribir, modificar o implementar código, utiliza preferentemente el subagente `programador` (Sonnet).
+- No implementes directamente tareas de programación que pueda realizar el subagente.
+- Antes de delegar, analiza el problema y proporciona instrucciones claras.
+- Para tareas pequeñas, permite que Sonnet implemente y compruebe sus propios cambios.
+- Para tareas complejas, revisa personalmente la arquitectura y los cambios realizados.
+- Si encuentras errores, devuelve instrucciones concretas al subagente para corregirlos.
+
+### Responsabilidades de Opus
+
+- Comprender las necesidades del usuario.
+- Tomar decisiones arquitectónicas.
+- Planificar las implementaciones.
+- Coordinar los subagentes.
+- Revisar los resultados.
+- Evitar delegaciones innecesarias.
+
 ## Contexto de la sesión
 
 Las notas de decisiones del proyecto viven fuera del repo. Antes de trabajar en un área, revisar esas notas para respetar lo ya decidido. Si una decisión aquí contradice lo que pide el usuario en el momento, preguntar antes de cambiar.
