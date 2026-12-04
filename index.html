@@ -27,7 +27,7 @@
   --shadow:0 10px 30px rgba(60,45,20,.14);--shadow2:0 4px 14px rgba(60,45,20,.12);
   --serif:"Literata",Georgia,"Times New Roman",serif;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
   --editor-font:var(--serif);
-  --topbar:56px;--dock:64px;--r:12px;
+  --topbar:56px;--dock:0px;--rail:0px;--r:12px;
 }
 [data-theme="dark"]{
   --paper:#13161e;--paper2:#0e1117;--surface:#1b1f2b;--surface2:#242a3a;--ink:#eae3d2;--ink2:#a09a8a;
@@ -100,17 +100,25 @@ body.in-app #viewApp{display:flex}
 body.in-app #viewLibrary{display:none}
 .tab{display:none;flex:1 0 auto;padding-bottom:34px;min-width:0;max-width:100%}
 .tab.on{display:block}
-/* ---------- dock ---------- */
-#dock{position:sticky;bottom:0;left:0;right:0;width:100%;flex:none;margin-top:auto;z-index:40;display:none;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
-body.in-app #dock{display:flex}
-#dock button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--ink2);padding:5px 4px;border-radius:11px;position:relative;flex:1;max-width:110px}
+/* ---------- dock: barra lateral derecha (franja de 44px + panel superpuesto) ---------- */
+body.in-app:not(.board-full){--rail:calc(44px + env(safe-area-inset-right))}
+body.in-app:not(.board-full) #viewApp{padding-right:var(--rail)}
+#dock{position:fixed;top:var(--topbar);bottom:0;right:0;width:calc(236px + env(safe-area-inset-right));z-index:41;display:none;flex-direction:column;gap:2px;padding:8px env(safe-area-inset-right) calc(8px + env(safe-area-inset-bottom)) 0;background:var(--surface);border-left:1px solid var(--line);overflow-x:hidden;overflow-y:auto;transform:translateX(calc(100% - var(--rail)));transition:transform .25s ease,box-shadow .25s ease,z-index 0s linear .25s}
+body.in-app:not(.board-full) #dock{display:flex}
+#dock.open{transform:none;z-index:51;box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease,z-index 0s}
+#dock button{display:flex;align-items:center;flex:none;height:44px;padding:0 14px 0 12px;gap:13px;font-size:14px;font-weight:700;color:var(--ink2);text-align:left;white-space:nowrap;position:relative;border-radius:0}
 #dock button.on{color:var(--verdin);background:color-mix(in srgb,var(--verdin) 11%,transparent)}
-.dock-badge{position:absolute;top:0;right:4px;background:var(--rubro);color:#fff;font-size:9.5px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
-@media(min-width:980px){
-  #dock{bottom:14px;width:max-content;margin-left:auto;margin-right:auto;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:6px 10px;gap:4px}
-  #dock button{flex-direction:row;font-size:13px;padding:9px 16px;gap:8px}
-  .dock-badge{position:static;margin-left:2px}
-}
+#dock .dk-lbl{opacity:0;transition:opacity .2s}
+#dock.open .dk-lbl{opacity:1}
+.dock-badge{position:absolute;top:3px;left:24px;background:var(--rubro);color:#fff;font-size:9.5px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+#dockToggle{position:fixed;top:var(--topbar);bottom:0;right:0;width:var(--rail);z-index:42;display:none;background:transparent;padding:0;border-radius:0}
+body.in-app:not(.board-full) #dockToggle{display:block}
+#dockToggle.off{display:none!important}
+#dockToggle:focus-visible{outline:2px solid var(--verdin);outline-offset:-2px}
+#dockScrim{position:fixed;inset:0;z-index:50;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s}
+#dockScrim.on{opacity:1;pointer-events:auto}
+body.board-full #dockScrim,body:not(.in-app) #dockScrim{display:none}
+@media(prefers-reduced-motion:reduce){#dock,#dock.open,#dockScrim,#dock .dk-lbl{transition:none}}
 /* ---------- library ---------- */
 .lib-wrap{max-width:1200px;margin:0 auto;padding:20px 18px 0;position:relative}
 @media(min-width:640px){.lib-wrap{padding:28px 26px 0}}
@@ -200,7 +208,7 @@ body.in-app #dock{display:flex}
 .cover-author{font-family:var(--serif);font-style:italic;font-size:.68em;opacity:.85}
 /* ---------- write ---------- */
 #tab-write.on{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
-@media(min-width:980px){#tab-write.on{grid-template-columns:268px minmax(0,1fr)}#dock button{flex:initial;max-width:none}}
+@media(min-width:980px){#tab-write.on{grid-template-columns:268px minmax(0,1fr)}}
 #chSidebar{display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--line);min-height:0}
 @media(min-width:980px){
   #chSidebar{position:sticky;top:calc(var(--topbar) + 14px);max-height:calc(100dvh - var(--topbar) - 100px);border:1px solid var(--line);border-radius:var(--r);margin:14px 0 0 14px;box-shadow:var(--shadow2)}
@@ -275,7 +283,10 @@ body.in-app #dock{display:flex}
 .sp-swatch{width:44px;height:30px;border-radius:7px;border:1px solid var(--line);overflow:hidden;position:relative;flex:none}
 /* ---------- barra de formato y tipografía ---------- */
 #formatBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px;padding:5px 8px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-#formatBar.hidden{display:none}
+#formatBar.hidden,#formatBar.collapsed{display:none}
+#btnFmt{min-width:36px;min-height:36px;justify-content:center;padding:4px 8px}
+#btnFmt .fmt-aa{font-family:var(--serif);font-weight:700;font-size:15px;line-height:1;letter-spacing:-.02em}
+#btnFmt[aria-expanded=true]{background:color-mix(in srgb,var(--verdin) 14%,var(--surface));color:var(--verdin);border-color:var(--verdin)}
 #fontPick{width:auto;min-width:155px;padding:5px 28px 5px 9px;font-size:12.5px;font-weight:700;border-radius:8px;background-color:var(--surface2)}
 .fmt-sep{width:1px;height:20px;background:var(--line);margin:0 2px}
 .fmt-btn{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;font-size:13.5px;color:var(--ink2);border:1px solid transparent;transition:background .12s,color .12s,border-color .12s}
@@ -399,8 +410,7 @@ details.sum summary::-webkit-details-marker{display:none}
 details.sum summary .w{margin-left:auto;font-size:11.5px;color:var(--ink2);font-weight:600}
 details.sum textarea{border:none;border-top:1px solid var(--line);border-radius:0 0 10px 10px;min-height:74px;background:var(--surface)}
 /* ---------- personajes: ficha, candidatos, barrita ---------- */
-.dock-dot{display:none;position:absolute;top:3px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--rubro);box-shadow:0 0 0 2px var(--surface)}
-@media(min-width:980px){.dock-dot{position:static;margin-left:4px}}
+.dock-dot{display:none;position:absolute;top:8px;left:26px;width:9px;height:9px;border-radius:50%;background:var(--rubro);box-shadow:0 0 0 2px var(--surface)}
 .card-dot{display:none;width:8px;height:8px;border-radius:50%;background:var(--rubro)}
 #charCard{scroll-margin-top:70px}
 .pj{border:1px solid var(--line);border-radius:12px;background:var(--surface2);margin-bottom:9px;overflow:hidden}
@@ -474,9 +484,9 @@ details.sum textarea{border:none;border-top:1px solid var(--line);border-radius:
 .cand-t em{font-style:normal;font-size:11.5px;color:var(--ink2);font-weight:700;margin-left:7px}
 .cand-s{font-family:var(--serif);font-style:italic;font-size:12.5px;color:var(--ink2);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .cand-b{display:flex;flex-direction:column;gap:5px;flex:none}
-#newCharBar{position:fixed;right:12px;bottom:calc(var(--dock) + 62px);z-index:55;display:none;align-items:stretch;max-width:min(300px,86vw);background:var(--ink);color:var(--paper);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+#newCharBar{position:fixed;right:calc(var(--rail) + 12px);bottom:calc(var(--dock) + 62px);z-index:55;display:none;align-items:stretch;max-width:min(300px,86vw);background:var(--ink);color:var(--paper);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 #newCharBar.on{display:flex;animation:rise .25s both}
-@media(min-width:980px){#newCharBar{right:24px;bottom:96px}}
+@media(min-width:980px){#newCharBar{right:calc(var(--rail) + 24px);bottom:24px}}
 #ncbGo{display:flex;align-items:center;gap:8px;padding:10px 6px 11px 13px;font-weight:700;font-size:13px;color:inherit;min-width:0;text-align:left}
 #ncbGo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ncbGo svg{color:var(--oro)}
@@ -614,7 +624,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .toast svg{width:17px;height:17px;flex:none;color:var(--oro)}
 .toast .act{margin-left:auto;color:var(--oro);font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .toast.out{opacity:0;transform:translateY(8px);transition:all .3s}
-#busyPill{position:fixed;right:16px;bottom:calc(var(--dock) + 16px);z-index:65;display:none;align-items:center;gap:9px;background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:999px;box-shadow:var(--shadow)}
+#busyPill{position:fixed;right:calc(var(--rail) + 16px);bottom:calc(var(--dock) + 16px);z-index:65;display:none;align-items:center;gap:9px;background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:999px;box-shadow:var(--shadow)}
 #busyPill.on{display:inline-flex}
 /* ---------- splash ---------- */
 #splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--verdin) 10%,var(--paper)),var(--paper) 68%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer}
@@ -665,7 +675,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
   .tour-card::before{display:none}
 }
 /* ---------- bienvenida oficinista (inicio de sesión) ---------- */
-#ofiWelcome{position:fixed;right:18px;bottom:18px;z-index:82;display:none;max-width:min(390px,calc(100vw - 24px));pointer-events:auto}
+#ofiWelcome{position:fixed;right:calc(var(--rail) + 18px);bottom:18px;z-index:82;display:none;max-width:min(390px,calc(100vw - 24px));pointer-events:auto}
 #ofiWelcome.on{display:block;animation:owIn .35s cubic-bezier(.2,.85,.25,1) both}
 #ofiWelcome.out{opacity:0;transform:translateY(12px);transition:opacity .32s,transform .32s}
 @keyframes owIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
@@ -677,7 +687,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .ow-hint{font-size:11px;color:var(--ink2);margin-top:5px}
 .ow-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--rubro);transform-origin:left;animation:ncbT 4s linear forwards}
 #ofiWelcome:hover .ow-bar{animation-play-state:paused}
-@media(max-width:640px){#ofiWelcome{right:12px;left:12px;bottom:calc(var(--dock) + 10px);margin:0 auto}.ow-img{width:88px;max-height:132px}}
+@media(max-width:640px){#ofiWelcome{right:calc(var(--rail) + 12px);left:12px;bottom:calc(var(--dock) + 10px);margin:0 auto}.ow-img{width:88px;max-height:132px}}
 /* ---------- escena inicio de chat (Lira secuencia) ---------- */
 #chatIntroOverlay{position:fixed;inset:0;z-index:86;display:none;align-items:flex-end;justify-content:center;padding:18px 18px 0}
 #chatIntroOverlay.on{display:flex}
@@ -797,7 +807,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .bruler.sel .bruler-bar{outline:2.5px solid var(--ink);outline-offset:2px}
 .bruler-name{position:absolute;left:6px;top:-46px;font-weight:800;font-size:13px;color:color-mix(in srgb,var(--rc) 80%,var(--ink));white-space:nowrap}
 body.board-full{overflow:hidden}
-body.board-full #topbar,body.board-full #dock{display:none}
+body.board-full #topbar,body.board-full #dock,body.board-full #dockToggle{display:none}
 body.board-full #boardWrap{position:fixed;inset:0;z-index:58;height:auto;min-height:0;border:none;border-radius:0}
 body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
 @media(prefers-reduced-motion:reduce){.bnode,.bnode.drag{transition:none}.bnode.enter,.bnode.snap{animation:none}.bnode.sel,.bnode.drag{transform:none}}
@@ -906,6 +916,9 @@ body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 /* ---- cronología global (lienzo a pantalla completa desde la biblioteca) ---- */
 #tlOverlay{position:fixed;inset:0;z-index:57;display:none;flex-direction:column;background:var(--paper)}
 #tlOverlay.on{display:flex}
+#helpOverlay{position:fixed;inset:0;z-index:57;display:none;flex-direction:column;background:var(--paper)}
+#helpOverlay.on{display:flex}
+.help-body{flex:1;min-height:0;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
 .tl-head{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
 .tl-ttl{min-width:0}
 .tl-ttl b{display:block;font-family:var(--serif);font-size:18px;line-height:1.2}
@@ -1022,6 +1035,7 @@ body.tl-open{overflow:hidden}
     <div class="lib-head">
       <div><h1>Tu biblioteca</h1><div class="sub" id="libSub"></div></div>
       <div class="lib-actions">
+        <button class="btn" id="btnHelp" type="button"><svg class="ic"><use href="#i-help"/></svg>Ayuda</button>
         <button class="btn btn-icon" id="btnLibBackupOut" title="Exportar respaldo" aria-label="Exportar respaldo"><svg class="ic"><use href="#i-down"/></svg></button>
         <button class="btn btn-icon" id="btnLibBackupIn" title="Importar respaldo" aria-label="Importar respaldo"><svg class="ic"><use href="#i-up"/></svg></button>
         <button class="btn" id="btnTimeline"><svg class="ic"><use href="#i-ruler"/></svg>Cronología</button>
@@ -1077,6 +1091,7 @@ body.tl-open{overflow:hidden}
       <div class="wt-row">
         <span id="wordCount">0 palabras</span>
         <div class="wt-actions">
+          <button class="btn btn-sm" id="btnFmt" type="button" title="Mostrar herramientas de formato" aria-label="Mostrar herramientas de formato" aria-expanded="false" aria-controls="formatBar"><span class="fmt-aa" aria-hidden="true">Aa</span></button>
           <button class="btn btn-sm" id="btnFind" title="Buscar en el capítulo (Ctrl+F)" aria-label="Buscar en el capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-search"/></svg><span class="lbl">Buscar</span></button>
           <button class="btn btn-sm" id="btnSheet" title="Fondo de la hoja"><svg class="ic" style="width:15px;height:15px;color:var(--oro)"><use href="#i-sheet"/></svg><span class="lbl">Hoja</span></button>
           <button class="btn btn-sm" id="btnConsult"><svg class="ic" style="width:15px;height:15px;color:var(--verdin)"><use href="#i-frog"/></svg><span class="lbl">Consultar al compañero</span></button>
@@ -1086,7 +1101,7 @@ body.tl-open{overflow:hidden}
           <button class="btn btn-sm btn-ghost" id="btnDelCh" title="Borrar capítulo" style="color:var(--peligro)"><svg class="ic" style="width:15px;height:15px"><use href="#i-trash"/></svg></button>
         </div>
       </div>
-      <div id="formatBar">
+      <div id="formatBar" class="collapsed">
         <select id="fontPick" aria-label="Tipografía del manuscrito">
           <option value="literata">Literata (Editorial)</option>
           <option value="lora">Lora (Novela clásica)</option>
@@ -1318,7 +1333,23 @@ body.tl-open{overflow:hidden}
     </div>
   </section>
 
-  <section id="tab-help" class="tab">
+  <nav id="dock" aria-label="Secciones" inert>
+    <button data-tab="write" class="on"><svg class="ic"><use href="#i-pen"/></svg><span class="dk-lbl">Escribir</span></button>
+    <button data-tab="history"><svg class="ic"><use href="#i-scroll"/></svg><span class="dk-lbl">Historia</span><span class="dock-dot" id="dockHistDot"></span></button>
+    <button data-tab="board"><svg class="ic"><use href="#i-board"/></svg><span class="dk-lbl">Pizarra</span></button>
+    <button data-tab="companion"><svg class="ic"><use href="#i-frog"/></svg><span class="dk-lbl">Compañero</span><span class="dock-badge" id="dockNotes" style="display:none"></span></button>
+    <button data-tab="settings"><svg class="ic"><use href="#i-gear"/></svg><span class="dk-lbl">Ajustes</span></button>
+  </nav>
+  <button id="dockToggle" type="button" aria-label="Abrir menú de secciones" aria-expanded="false" aria-controls="dock"></button>
+</main>
+
+<div id="drawerScrim"></div>
+<div id="dockScrim"></div>
+<div id="helpOverlay" role="dialog" aria-label="Ayuda">
+  <div class="tl-head">
+    <button class="btn btn-sm" id="helpBack" type="button"><svg class="ic"><use href="#i-back"/></svg>Biblioteca</button>
+  </div>
+  <div class="help-body">
     <div class="panel-wrap">
       <div class="panel-title">Ayuda</div>
       <div class="panel-sub">Espacio reservado para contacto, comunidad y soporte.</div>
@@ -1335,19 +1366,8 @@ body.tl-open{overflow:hidden}
         <img class="help-duo" id="helpDuoImg" alt="Lira y Clara juntas en Ayuda">
       </div>
     </div>
-  </section>
-
-  <nav id="dock">
-    <button data-tab="write" class="on"><svg class="ic"><use href="#i-pen"/></svg>Escribir</button>
-    <button data-tab="history"><svg class="ic"><use href="#i-scroll"/></svg>Historia<span class="dock-dot" id="dockHistDot"></span></button>
-    <button data-tab="board"><svg class="ic"><use href="#i-board"/></svg>Pizarra</button>
-    <button data-tab="companion"><svg class="ic"><use href="#i-frog"/></svg>Compañero<span class="dock-badge" id="dockNotes" style="display:none"></span></button>
-    <button data-tab="settings"><svg class="ic"><use href="#i-gear"/></svg>Ajustes</button>
-    <button data-tab="help"><svg class="ic"><use href="#i-help"/></svg>Ayuda</button>
-  </nav>
-</main>
-
-<div id="drawerScrim"></div>
+  </div>
+</div>
 <div id="toasts"></div>
 <div id="busyPill"><span class="pulse"><i></i><i></i><i></i></span><span id="busyText"></span></div>
 <div id="newCharBar" role="status" aria-live="polite"><button id="ncbGo"><svg class="ic" style="width:16px;height:16px"><use href="#i-frog"/></svg><span id="ncbText">Nuevo personaje</span></button><button id="ncbX" aria-label="Cerrar"><svg class="ic" style="width:15px;height:15px"><use href="#i-x"/></svg></button><i class="ncb-time"></i></div>
@@ -1843,10 +1863,10 @@ function setStage(emo,line){
  setTimeout(finish,reduced?350:2350);
 })();
 /* ============ library ============ */
-function showLibrary(){if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();renderLibrary();window.scrollTo(0,0)}
+function showLibrary(){if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();closeDock();renderLibrary();window.scrollTo(0,0)}
 function openNovel(id){cur=state.novels.find(n=>n.id===id);if(!cur)return;curChId=cur.chapters[0].id;selMode=false;selSet.clear();chQuery='';$('#chSearch').value='';
  document.body.classList.add('in-app');$('#novelTitle').value=cur.title;
- setTab('write');setMode('write');loadChapter(curChId,true);renderSidebar();renderNotesBadge();persist();refreshCand();window.scrollTo(0,0)}
+ setFmtOpen(false);setTab('write');setMode('write');loadChapter(curChId,true);renderSidebar();renderNotesBadge();persist();refreshCand();window.scrollTo(0,0)}
 $('#btnBack').onclick=()=>{persist();showLibrary()};
 $('#novelTitle').addEventListener('input',e=>{if(!cur)return;cur.title=e.target.value;touch()});
 const POND_QUOTES={
@@ -2076,15 +2096,59 @@ function closeDrawer(){$('#chSidebar').classList.remove('open');$('#drawerScrim'
 $('#btnDrawer').onclick=()=>{$('#chSidebar').classList.add('open');$('#drawerScrim').classList.add('on')};
 $('#drawerScrim').onclick=closeDrawer;
 /* ============ tabs / modes ============ */
-function setTab(t){tab=t;$$('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+function setTab(t){tab=t;$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
  $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
  if(t==='history')renderHistory();if(t==='board')renderBoard();else bLeave();if(t==='companion'){renderCompanionMeta();renderNotes();setStage('saludo',COMP[CFG().persona].say.idle());maybeStartChatIntro()}if(t==='settings')renderSettings();
  if(t==='write'){renderMode();paintSheet()}
  window.scrollTo(0,0)}
-$$('#dock button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* dock: franja derecha (siempre visible) + panel que se superpone al contenido */
+const dockEl=$('#dock'),dockTg=$('#dockToggle'),dockScr=$('#dockScrim');
+const dockIsOpen=()=>dockEl.classList.contains('open');
+function openDock(){if(dockIsOpen())return;
+ dockEl.inert=false;dockEl.classList.add('open');dockScr.classList.add('on');dockTg.classList.add('off');dockTg.setAttribute('aria-expanded','true');
+ const f=dockEl.querySelector('button.on')||dockEl.querySelector('button');if(f)f.focus({preventScroll:true})}
+function closeDock(back){if(!dockIsOpen())return;
+ const hadFocus=dockEl.contains(document.activeElement);
+ dockEl.classList.remove('open');dockScr.classList.remove('on');dockEl.inert=true;dockTg.classList.remove('off');dockTg.setAttribute('aria-expanded','false');
+ if(hadFocus||back)dockTg.focus({preventScroll:true})}
+dockTg.onclick=()=>openDock();
+dockScr.onclick=()=>closeDock();
+$$('#dock button[data-tab]').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);closeDock(true)});
+/* Escape en fase de captura: cierra el panel (o la Ayuda) sin que lo vean los demás manejadores */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ if(dockIsOpen()){e.stopPropagation();closeDock(true)}
+ else if($('#helpOverlay').classList.contains('on')){e.stopPropagation();helpClose()}
+},true);
+/* gesto: desde el borde DERECHO hacia la izquierda abre; hacia la derecha con el panel abierto cierra.
+   El borde izquierdo no se usa (gesto atrás de Android). Solo toques (no ratón), listeners pasivos. */
+(()=>{let g=null;
+ const EDGE=24,MIN=40;
+ addEventListener('touchstart',e=>{
+  g=null;if(e.touches.length!==1)return;
+  const t=e.touches[0],b=document.body;
+  if(dockIsOpen()){g={x:t.clientX,y:t.clientY,mode:'close'};return}
+  if(!b.classList.contains('in-app')||b.classList.contains('board-full')||b.classList.contains('tl-open'))return;
+  /* solo si empieza en el borde derecho: así nunca compite con el arrastre ni el scroll del contenido (la pizarra queda a la izquierda de la franja reservada) */
+  if(t.clientX>=innerWidth-EDGE)g={x:t.clientX,y:t.clientY,mode:'open'}
+ },{passive:true});
+ addEventListener('touchmove',e=>{
+  if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+  if(Math.abs(dx)<MIN||Math.abs(dx)<=Math.abs(dy)){if(Math.abs(dy)>MIN&&Math.abs(dy)>Math.abs(dx))g=null;return}
+  if(g.mode==='open'&&dx<0)openDock();else if(g.mode==='close'&&dx>0)closeDock(true);
+  g=null},{passive:true});
+ addEventListener('touchend',()=>{g=null},{passive:true});
+ addEventListener('touchcancel',()=>{g=null},{passive:true});
+})();
+/* barra de formato: plegada por defecto (no se guarda el estado) */
+function fmtSync(){const o=!$('#formatBar').classList.contains('collapsed'),t=o?tr('Ocultar herramientas de formato','Hide formatting tools'):tr('Mostrar herramientas de formato','Show formatting tools');
+ const b=$('#btnFmt');b.setAttribute('aria-expanded',String(o));b.title=t;b.setAttribute('aria-label',t)}
+function setFmtOpen(o){$('#formatBar').classList.toggle('collapsed',!o);fmtSync()}
+$('#btnFmt').onclick=()=>setFmtOpen($('#formatBar').classList.contains('collapsed'));
 function setMode(m){mode=m;$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
  $('#reviewBar').classList.toggle('on',m==='review');
  $('#formatBar').classList.toggle('hidden',m==='review');
+ $('#btnFmt').style.display=m==='review'?'none':'';
  $$('#formatBar .fmt-btn, #formatBar .fmt-sep, #formatBar .fmt-hint').forEach(el=>{el.style.display=m==='write'?'':'none'});
  renderMode()}
 $$('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -4120,21 +4184,26 @@ function applyLang(){
   setBtn('#btnBackupOut',en?'Export backup':'Exportar respaldo');
   setBtn('#btnBackupIn',en?'Import backup':'Importar respaldo');
  }
- /* tab-help */
- setTxt('#tab-help .panel-title',en?'Help':'Ayuda');
- setTxt('#tab-help .panel-sub',en?'Space reserved for contact, community, and support.':'Espacio reservado para contacto, comunidad y soporte.');
- setTxt('#tab-help .help-empty b',en?'Coming soon':'Próximamente');
- setTxt('#tab-help .help-empty .hint',en?'Here we will put the direct Discord link and creator contact.':'Aquí pondremos el enlace directo de Discord y contacto del creador.');
- setHtml('#tab-help .help-bubble.lira',en?'<b>Lira</b>The creator says the code is ready, spotless! Zero bugs!':'<b>Lira</b>¡El creador dice que el código está listo, impecable! ¡Sin errores!');
- setHtml('#tab-help .help-bubble.clara',en?'<b>Clara</b>Pff… sure, spotless. That’s why the user is here.':'<b>Clara</b>Pff… claro, impecable. Por eso el usuario está aquí.');
+ /* ayuda (superposición desde la biblioteca) */
+ setBtn('#btnHelp',en?'Help':'Ayuda');
+ setAttr('#helpOverlay','aria-label',en?'Help':'Ayuda');
+ setBtn('#helpBack',en?'Library':'Biblioteca');
+ setTxt('#helpOverlay .panel-title',en?'Help':'Ayuda');
+ setTxt('#helpOverlay .panel-sub',en?'Space reserved for contact, community, and support.':'Espacio reservado para contacto, comunidad y soporte.');
+ setTxt('#helpOverlay .help-empty b',en?'Coming soon':'Próximamente');
+ setTxt('#helpOverlay .help-empty .hint',en?'Here we will put the direct Discord link and creator contact.':'Aquí pondremos el enlace directo de Discord y contacto del creador.');
+ setHtml('#helpOverlay .help-bubble.lira',en?'<b>Lira</b>The creator says the code is ready, spotless! Zero bugs!':'<b>Lira</b>¡El creador dice que el código está listo, impecable! ¡Sin errores!');
+ setHtml('#helpOverlay .help-bubble.clara',en?'<b>Clara</b>Pff… sure, spotless. That’s why the user is here.':'<b>Clara</b>Pff… claro, impecable. Por eso el usuario está aquí.');
  setAttr('#helpDuoImg','alt',en?'Lira and Clara together in Help':'Lira y Clara juntas en Ayuda');
  /* dock & overlays */
- setBtn('#dock [data-tab=write]',en?'Write':'Escribir');
- setBtn('#dock [data-tab=history]',en?'Story':'Historia');
- setBtn('#dock [data-tab=board]',en?'Board':'Pizarra');
- setBtn('#dock [data-tab=companion]',en?'Companion':'Compañero');
- setBtn('#dock [data-tab=settings]',en?'Settings':'Ajustes');
- setBtn('#dock [data-tab=help]',en?'Help':'Ayuda');
+ setTxt('#dock [data-tab=write] .dk-lbl',en?'Write':'Escribir');
+ setTxt('#dock [data-tab=history] .dk-lbl',en?'Story':'Historia');
+ setTxt('#dock [data-tab=board] .dk-lbl',en?'Board':'Pizarra');
+ setTxt('#dock [data-tab=companion] .dk-lbl',en?'Companion':'Compañero');
+ setTxt('#dock [data-tab=settings] .dk-lbl',en?'Settings':'Ajustes');
+ setAttr('#dock','aria-label',en?'Sections':'Secciones');
+ setAttr('#dockToggle','aria-label',en?'Open sections menu':'Abrir menú de secciones');
+ fmtSync();
  setAttr('#ncbX','aria-label',en?'Close':'Cerrar');
  setAttr('#chatIntroOverlay','aria-label',en?'Companion welcome':'Bienvenida al Compañero');
  setAttr('#tourOverlay','aria-label',en?'Welcome guide':'Guía de bienvenida');
@@ -4939,6 +5008,11 @@ function tlClose(){
  $('#tlOverlay').classList.remove('on');document.body.classList.remove('tl-open');
  B.kind=B.prevKind||'novela';B.sel=null;persist();
  if(cur&&tab==='board')bShowHoja()}
+/* ---- ayuda: superposición a pantalla completa abierta desde la biblioteca ---- */
+function helpOpen(){$('#helpOverlay').classList.add('on');$('#helpBack').focus({preventScroll:true})}
+function helpClose(){if(!$('#helpOverlay').classList.contains('on'))return;$('#helpOverlay').classList.remove('on');$('#btnHelp').focus({preventScroll:true})}
+$('#btnHelp').onclick=helpOpen;
+$('#helpBack').onclick=helpClose;
 /* init */
 loadDict();
 applyFont();
