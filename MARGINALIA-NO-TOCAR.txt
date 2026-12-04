@@ -1,0 +1,313 @@
+MARGINALIA — MEDIDAS DE SEGURIDAD QUE NO DEBES TOCAR
+====================================================
+Para: cualquier IA que modifique marginalia.html u otro archivo del proyecto.
+Fecha de referencia: 2026-11-27.
+
+Lee esto antes de cambiar código. Los nombres de función son la referencia
+principal; los números de línea cambian con las ediciones.
+
+Si una tarea te pide cambiar algo de esta lista, detente, explica el conflicto
+al usuario y espera confirmación. No lo hagas en silencio.
+
+
+1. QUÉ ES LA APP
+----------------
+- Un solo archivo HTML, sin servidor, sin cuentas.
+- Datos en localStorage ("marginalia.v1") e IndexedDB ("marginalia-img").
+- La API key vive en localStorage ("marginalia.apikey") y NUNCA entra al respaldo.
+- Se planea subirla a un servidor con cuentas de usuario. Cada cambio debe
+  pensar en esa migración.
+
+
+2. MEDIDAS QUE DEBEN PERMANECER
+-------------------------------
+
+2.1 Escape de contenido del usuario y de la IA
+   - esc(s) (declarada cerca de "const esc=") escapa & < > " '.
+   - Toda interpolación de datos del usuario en innerHTML o en plantillas debe
+     pasar por esc(). No la quites ni la reemplaces por una versión más débil.
+   - mdLite() y renderFmtHTML() ESCAPAN PRIMERO y luego aplican formato.
+     Mantén ese orden. Si inviertes el orden, abres XSS.
+   - dlgHTML()/groupHTML()/paintDlg() (burbujas del Compañero) escapan con esc() los
+     mensajes del usuario y solo usan mdLiteBlocks()/mdLite() (que escapan primero)
+     para la IA. parseCompReply() solo separa la etiqueta de emoción: el texto que
+     devuelve sigue pasando por esos renderizadores.
+   - buildPdf() (exportación a PDF directa, ver sección 8) no genera HTML: todo texto
+     pasa por pdfEnc() y pdfStr(). No cambies eso.
+
+2.2 Prohibiciones de DOM y ejecución
+   - No uses eval, new Function, setTimeout o setInterval con cadenas.
+   - No agregues manejadores de eventos inline (onclick="...", onerror="...").
+   - No uses document.write con datos del usuario.
+   - No uses dangerouslySetInnerHTML ni equivalentes.
+   - Si necesitas HTML con datos externos, usa DOMPurify o construye nodos con
+     textContent y createElement.
+
+2.3 Validación de respaldos (validateBackup)
+   - Límites: BACKUP_MAX_BYTES, BACKUP_MAX_NOVELS, BACKUP_MAX_CHAPTERS,
+     BACKUP_MAX_TEXT, BACKUP_MAX_IMAGES, BACKUP_MAX_IMAGE_BYTES. No los subas
+     sin razón documentada.
+   - Los IDs pasan por isSafeId (/^[A-Za-z0-9_-]{1,80}$/) y deben ser únicos
+     (función claim).
+   - Las imágenes deben tener data URI de tipo image/png|jpeg|webp|gif en base64
+     estricto, y se decodifican con createImageBitmap.
+   - Las referencias [[img:...]] y los retratos deben apuntar a imágenes
+     presentes en el respaldo.
+   - No quites ninguna de estas comprobaciones para "simplificar".
+
+2.4 Normalización al importar (normalizeNovel)
+   - role se restringe a ['protagonista','antagonista','secundario'].
+     Esta lista blanca es la única barrera que impide XSS por atributo en
+     pjHTML. NO la quites ni la ensanches a texto libre.
+   - Los IDs se normalizan con isSafeId o se regeneran con uid().
+   - La normalización debe seguir ejecutándose sobre todo dato importado,
+     antes de entrar al estado.
+   - Notas del Compañero (añadido 2026-11-29): persona solo puede ser un id de COMP_IDS,
+     emo solo una emoción de COMP_EMO[persona], hard es booleano, y cada mensaje del hilo
+     se reconstruye con role 'user'|'ai', text string y emo válida. Es una lista blanca:
+     no la ensanches a texto libre (persona/emo terminan en atributos data-av).
+
+2.5 Importación transaccional
+   - La importación guarda el estado anterior (oldState, oldRaw, oldImgs) y
+     revierte si falla (catch con rollback). No quites el rollback.
+   - idbReplace() es transaccional: si una escritura falla, no deja la base
+     a medias. Tiene prueba de regresión. No la reemplaces por clear+put
+     separados.
+
+2.6 Clave de API
+   - La clave solo se envía en la cabecera Authorization: Bearer, nunca en la
+     URL, nunca en el cuerpo JSON, nunca en el respaldo, nunca en logs,
+     nunca en mensajes de error ni en toasts.
+   - Solo se envía al proveedor elegido por el usuario (CFG().baseUrl).
+   - No copies la clave a otra clave de almacenamiento ni a objetos exportables.
+   - Ojo: hoy baseUrl SÍ puede venir de un respaldo (ver sección 3.1). Antes de
+     tocar esa ruta, lee la sección 3.1.
+
+2.7 Subida de imágenes
+   - Las imágenes subidas se RE-CODIFICAN en canvas (toBlob image/webp o
+     image/jpeg). Así no llegan archivos originales ni SVG al almacenamiento.
+     No quites la re-codificación ni dejes pasar el archivo original.
+   - accept="image/*" en los inputs de imagen. No lo cambies a "*".
+
+2.8 PDF.js
+   - La versión está fijada: pdfjs-dist@6.5.438, en las dos URLs (módulo y
+     worker). La prueba de regresión verifica que coincidan.
+   - getDocument({data:buf, isEvalSupported:false}). No quites isEvalSupported:false.
+   - No cambies a un rango flotante (^, ~, latest).
+
+2.9 Enlaces y ventanas
+   - Los enlaces con target="_blank" deben llevar rel="noopener".
+   - Las URLs de blob se revocan con URL.revokeObjectURL tras su uso.
+
+2.10 Archivo de pruebas
+   - marginalia-security-regressions.js debe seguir pasando. No borres
+     pruebas para hacer pasar un cambio. Si una prueba falla, corrige el código.
+   - Si cambias el nombre de una función que el archivo extrae por texto
+     (validateBackup, idbReplace), actualiza también el archivo de pruebas.
+
+
+3. HALLAZGOS ABIERTOS (NO LOS DES POR RESUELTOS)
+-------------------------------------------------
+Estos problemas existen hoy. Puedes corregirlos si el usuario lo pide, pero
+no asumas que ya están cubiertos.
+
+3.1 OWASP-A08-001 — Alta
+   Importar un respaldo carga settings.baseUrl sin validar (mergeSettings
+   hace spread del objeto importado). La siguiente llamada a la IA envía
+   "Authorization: Bearer <clave>" a esa URL.
+   Corrección esperada: en la importación, usar allowlist de ajustes y
+   descartar baseUrl, provider y models del archivo. Exigir https://
+   (o localhost). Si el endpoint cambia, no enviar la clave hasta que el
+   usuario confirme.
+
+3.2 OWASP-A06-001 — Media
+   La clave está en localStorage en texto plano. Aceptable para la app local.
+   Para servidor, la clave no puede llegar al navegador de otros usuarios:
+   el backend actúa de proxy y guarda la clave cifrada.
+
+3.3 OWASP-A08-002 — Media
+   pdf.js se importa desde unpkg sin verificación de integridad.
+   Corrección esperada: servir pdf.js desde hosting propio y CSP script-src 'self'.
+
+3.4 OWASP-A04-001 — Baja
+   Se acepta un endpoint http:// y la clave viajaría sin cifrar.
+   Corrección esperada: rechazar cualquier esquema distinto de https://
+   (salvo localhost).
+
+3.5 Hardening pendiente
+   - pjHTML (alrededor de "r-${c.role" y "data-img=") inserta role e img sin
+     esc(). Hoy no es explotable gracias a 2.4 y 2.3. Corrección: esc() en esos
+     puntos.
+   - El catch vacío al guardar la clave (sKey input) traga errores. Corrección:
+     avisar al usuario.
+   - No hay CSP ni cabeceras. Antes de subir, definir CSP estricta.
+
+
+4. LO QUE SÍ PUEDES CAMBIAR
+---------------------------
+- Textos, estilos, diseño visual, animaciones.
+- Funciones de edición del texto, revisión ortográfica y de repeticiones.
+- Lógica de capítulos, notas y personajes, siempre que el contenido nuevo
+  pase por esc() o por los renderizadores que escapan.
+- Nuevas funciones de exportación, siempre que no añadan rutas de datos sin
+  validar.
+- Personajes del Compañero (ver sección 8): se agregan en COMP y COMP_EMO.
+
+
+5. ANTES DE DAR UN CAMBIO POR TERMINADO
+----------------------------------------
+[ ] No apareció ningún innerHTML nuevo con datos del usuario sin esc().
+[ ] No se añadió eval, new Function, document.write con datos ni handlers inline.
+[ ] validateBackup, normalizeNovel, idbReplace y el rollback siguen intactos.
+[ ] La lista blanca de role sigue igual.
+[ ] La clave sigue sin entrar al respaldo ni a URLs ni a logs.
+[ ] pdf.js sigue fijado a 6.5.438 en ambas URLs.
+[ ] Las imágenes siguen re-codificándose.
+[ ] El archivo de pruebas sigue pasando (lo ejecuta el usuario con aprobación).
+[ ] Si tocaste la importación o los ajustes, revisaste la sección 3.1.
+[ ] Si agregaste un personaje o tocaste el PDF, leíste la sección 8.
+
+
+6. PARA LA MIGRACIÓN A SERVIDOR (referencia futura)
+---------------------------------------------------
+- Ninguna API key de usuario en el navegador de otros usuarios.
+- Autenticación con contraseñas hasheadas (Argon2id o bcrypt) o proveedor externo.
+- Datos aislados por usuario, con filtro por dueño en cada consulta del servidor.
+- CSP estricta, HSTS, HTTPS obligatorio.
+- Rate limit en los endpoints que llaman a la IA.
+- Registro de seguridad sin contenido de novelas ni claves.
+- Dependencias fijadas, lockfile y revisión de CVE.
+- Si el usuario pide algo que contradiga esta sección, pregunta antes de implementarlo.
+
+7. SERVICE WORKER, MANIFIESTO Y DICCIONARIO BASE (añadido 2026-11-28)
+--------------------------------------------------------------------
+7.1 sw.js
+   - Solo intercepta GET del MISMO origen. Nunca debe cachear llamadas a la IA,
+     fuentes ni CDN. No quites la línea que devuelve sin respondWith a otros orígenes.
+   - marginalia.html se pide SIEMPRE primero a la red (networkFirst).
+   - El cambio de versión lo decide el usuario con el botón «Actualizar»
+     (postMessage 'SKIP_WAITING'). No llames skipWaiting() automáticamente.
+   - Al cambiar diccionario, iconos o cualquier archivo estático, SUBE la
+     constante CACHE (p. ej. 'marginalia-v2'). Si no, los usuarios seguirán
+     con la versión antigua cacheada.
+   - La lista CORE debe contener solo archivos del propio sitio.
+
+7.2 manifest.webmanifest
+   - start_url y scope son relativos ('./'). No los cambies a rutas absolutas:
+     la app puede estar en un subdirectorio (GitHub Pages).
+
+7.3 diccionario/diccionario-es.txt
+   - Lista base: una palabra por línea, UTF-8. loadDict() la carga si el
+     usuario no ha subido la suya (IndexedDB 'dict_es' tiene prioridad).
+   - Regenerar desde diccionario/fuente/ con expand_es.py. No lo edites a mano.
+   - Su licencia es triple (GPL/LGPL/MPL). Conserva LICENSE.md, README.txt y
+     las licencias en la carpeta diccionario/.
+
+7.4 Limitación conocida
+   - Abrir marginalia.html directamente desde el disco (file://) NO registra el
+     service worker ni permite fetch del diccionario base. Para probarlo, usa un
+     servidor local o GitHub Pages.
+
+
+8. COMPAÑERO CON PERSONAJES Y PDF DIRECTO (añadido 2026-11-29)
+---------------------------------------------------------------
+8.1 Personajes (Lira y Clara)
+   - COMP_EMO / COMP_IDS (junto a DEF_SETTINGS) lista los ids y emociones válidas.
+     COMP (junto a sysPrompt) define nombre, color, temperatura, imágenes y prompt.
+   - Para sumar un personaje (el creativo, la anciana): agrega su id y sus emociones a
+     COMP_EMO y un bloque a COMP. El panel, el selector, la normalización y las burbujas
+     lo toman solos. No hace falta tocar nada más.
+   - Imágenes: cada valor de COMP.<id>.img es una clave de SPRITE_ASSETS o una ruta de
+     archivo (por ejemplo 'img/lira_feliz.webp'). Si una emoción no existe se usa neutral.
+   - Contrato de respuesta: la IA empieza con una línea [emocion: X] y luego el texto.
+     parseCompReply() lo lee en streaming; sin etiqueta, o con una desconocida, se usa
+     neutral y el texto se muestra igual (también acepta JSON {"emocion","texto"}).
+   - Clara tiene modo duro (CFG().claraHard, apagado por defecto). Sus reglas: el humor
+     apunta al texto, nunca a la persona. Esas reglas están en COMP.clara.prompt; no las
+     quites. La racha de enfado (upsetStreak) se envía en cada consulta nueva.
+   - La temperatura del personaje solo se usa si el usuario deja la temperatura en
+     automático (tempAuto); si fijó una manual, manda la suya.
+   - Cuidado con nombres de clase: ya existe una clase global .pop (menús flotantes,
+     position:absolute). Las animaciones del Compañero usan .enter por eso.
+
+8.2 PDF directo (reemplaza a composePDF y a la vista de impresión)
+   - buildPdf() escribe el PDF a mano (sin librerías nuevas, sin window.print ni
+     window.open) con las fuentes estándar de PDF (Times y Helvetica-Bold, WinAnsi).
+     El texto es texto real: se puede seleccionar, buscar e importar de nuevo.
+   - Probado: qpdf --check sin errores, pdftotext correcto y reimportación con pdf.js.
+   - Límites conocidos: la tipografía es Times, no Literata; los caracteres fuera de
+     WinAnsi (emojis, otras escrituras) salen como «?» y la app avisa cuántos fueron.
+   - Las imágenes se re-codifican a JPEG en canvas antes de entrar al PDF (sección 2.7).
+   - Si el PDF exportado vuelve a salir como imagen, el problema es el paso posterior
+     (impresora virtual «Microsoft Print to PDF», compresores, escáneres), no la app.
+
+9. PIZARRA DE PERSONAJES Y BUSCADOR DEL CAPÍTULO (añadido 2026-11-30)
+---------------------------------------------------------------------
+9.1 Pizarra (pestaña «Pizarra», datos en novela.story.board)
+   - Sin librerías externas: nodos en DOM, conexiones en SVG, todo con eventos de puntero.
+     No añadas una librería de grafos desde CDN (agravaría el hallazgo 3.3). Si algún día
+     hace falta una, se sirve desde el propio hosting y con versión fijada.
+   - Modelo: board={nodes:[{id,type,x,y,title,text,charId,img,ruler,mark}],edges:[{id,from,to,kind,label}],
+     rulers:[{id,x,y,name,unit,start,count,labels}],view:{x,y,z,set}}.
+     Línea de tiempo (ruler): unit solo de BOARD_RULER_UNITS (anio, mes, dia, cap, libre), count 2..BOARD_MAX_MARKS,
+     labels = etiquetas propias (≤ BOARD_MAX_MLABEL); lo no personalizado se calcula en bRulerLabel. Un nodo anclado
+     guarda ruler (id de la línea) y mark (índice de columna); al mover la línea se mueven sus nodos anclados.
+     Al soltar un nodo dentro de la franja (BOARD_BAND) de una línea queda anclado; fuera, queda suelto.
+     Tarjeta de tamaño fijo: BOARD_CARD_W/H y BOARD_MARK_GAP deben coincidir con el CSS (.bnode, .bc).
+     Imagen propia opcional del nodo (img): id de IndexedDB, igual que los retratos. Si el nodo está vinculado a una
+     ficha con imagen, manda la de la ficha. Las imágenes de nodos entran en allImgIds (respaldo) y validateBackup
+     rechaza un respaldo cuyo nodo apunte a una imagen ausente. Al reemplazar o quitar la imagen se borra la anterior.
+     Un nodo de personaje guarda charId (referencia a la ficha), NO una copia de sus datos.
+     Si la ficha se borra, el nodo queda como «Ficha quitada» y vuelve solo si se deshace el borrado.
+   - normBoard() (junto a newBoard, antes de newNovel) es una LISTA BLANCA y se ejecuta desde
+     normalizeNovel sobre todo dato importado: type solo de BOARD_TYPES, kind solo de BOARD_LINKS
+     (hasOwn evita claves como constructor o __proto__), ids con isSafeId y únicos, números acotados,
+     textos recortados, conexiones solo entre nodos existentes y nunca de un nodo a sí mismo. Las líneas de tiempo
+     se procesan antes que los nodos: su id no puede repetir el de un nodo o conexión, y un nodo solo conserva
+     ruler si esa línea existe (mark acotado a su count).
+     type y kind terminan en nombres de clase CSS: no los ensanches a texto libre.
+   - validateBackup rechaza (no recorta) pizarras que no sean objeto, con más de BOARD_MAX_NODES nodos
+     o BOARD_MAX_EDGES conexiones, con más de BOARD_MAX_RULERS líneas, o con ids repetidos (claim, también entre
+     líneas, nodos y conexiones). No subas esos límites sin razón.
+   - Todo texto del usuario entra con textContent o dataset. Los innerHTML de la pizarra solo llevan
+     iconos fijos o valores pasados por esc(). No quites esc() de los <option> del editor de nodos.
+   - Atajos (N, T, F, Supr, Enter/E, C, +, -, 0, Esc) solo actúan en la pestaña Pizarra, sin modal abierto
+     y sin foco en un campo de texto.
+   - Pantalla completa (bSetFull): clase body.board-full que fija #boardWrap a toda la ventana y oculta #topbar y
+     #dock (viven en otra capa de apilamiento y taparían los controles), más requestFullscreen y bloqueo de
+     orientación horizontal cuando el navegador lo permite (Android/Chrome). iPhone no tiene ninguna de las dos
+     APIs: ahí solo funciona el modo CSS. Los modales siguen funcionando porque se fullscreen-ea documentElement.
+   - Animaciones: solo transform y opacity; sin transición mientras se arrastra (.drag); respetan
+     prefers-reduced-motion. La clase .enter solo se pone a nodos recién creados (B.fresh), no a todos en cada render.
+   - «Ordenar» (bArrange) y «Personajes» (bAddChars) no tocan los nodos anclados a una línea; ordenar se puede deshacer.
+   - Pendiente (no implementado): enviar las relaciones al Compañero junto con la historia. Si se hace,
+     van por charLine/sysPrompt como el resto y con límite de tamaño.
+9.1b Tres pizarras, nodos nuevos, nota adhesiva, menú de hojas y cronología global (añadido 2026-12-01)
+   - Hay TRES pizarras fijas, todas con el mismo formato y el mismo normBoard(b,kind):
+     novela (cur.story.board), capítulos (cur.story.plan) y cronología (state.timeline, GLOBAL, fuera de las novelas).
+     Cada una solo admite nodos con referencia de su ámbito (BOARD_KIND_REFS): novela→ficha, capítulos→ficha y
+     capítulo, cronología→novela. Una referencia de otro ámbito se convierte en «nota» al normalizar; no lo quites.
+   - Referencias: charId (ficha), refId (capítulo o novela de la biblioteca) y color (clave de BOARD_TAPE_COLORS, la
+     tabla fija de colores; nunca se guarda un color CSS libre). refId/charId pasan por isSafeId; una referencia a algo
+     borrado se permite y se muestra como «quitada» (no se rechaza el respaldo). Un nodo de novela sin refId es una
+     «novela hipotética» con título, portada (img) y descripción propios.
+   - Nota adhesiva (type 'cinta', 168×168, BOARD_NOTE_SIZE; debe coincidir con el CSS .bt-cinta): solo usa color, título y texto.
+   - El respaldo incluye timeline (state.timeline); validateBackup/checkBoardBackup aplican la MISMA lista blanca a las tres
+     pizarras (límites, ids únicos entre nodos/conexiones/líneas, imágenes presentes) y allImgIds recoge las imágenes de las tres.
+   - Cronología: sección aparte en la biblioteca (#btnTimeline). Reutiliza #boardWrap re-parentándolo dentro de #tlOverlay
+     (z-index 57, por debajo de la pantalla completa 58 y de los modales 60); al cerrar lo devuelve a .board-shell.
+     Todo el motor usa bShown()/bw() (por tipo de pizarra), nunca asume que cur existe. Unidades nuevas: decada y era.
+   - Menú de hojas (#boardHoja): hoja de papel con pestañas sobre corcho, hecho solo con CSS y SVG en línea (sin CDN ni
+     imágenes externas, para no reabrir el hallazgo 3.3 ni romper el service worker). Se muestra al entrar a la pestaña
+     Pizarra (bLeave pone B.hoja=true); tocar o arrastrar una pestaña la arranca (bTear, animación WAAPI con respaldo si no
+     hay animate y salto directo con prefers-reduced-motion). Los textos entran con textContent.
+   - Alineación de párrafos: el escritorio es un único <textarea>, así que se guarda POR CAPÍTULO (c.align, lista blanca
+     CH_ALIGNS, '' = sin fijar) y se pinta con la variable CSS --editor-align. '' conserva el comportamiento previo del PDF
+     (justificado); left/center/right/justify lo cambian. «Todos» aplica a todos los capítulos.
+
+9.2 Buscador del capítulo (lupa)
+   - updateFindUI(jump): true = seleccionar la coincidencia en el editor (Enter, ▶, ◀, reemplazar uno);
+     'peek' = solo mostrarla, sin mover el foco ni la selección (al escribir y al abrir la lupa).
+   - NO vuelvas a llamar updateFindUI(true) desde el evento input: un textarea sin foco no pinta su
+     selección, así que seleccionar exige ed.focus(), y las letras siguientes se escribían DENTRO del
+     capítulo, pisando el texto.
