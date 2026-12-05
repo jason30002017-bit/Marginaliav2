@@ -5856,7 +5856,8 @@ function bBuildHoja(drop){
  const sheet=el('div','hj-sheet'),pr=el('div','hj-print');
  const fit=(cls,txt,max)=>{const p=el('p','hj-fit '+cls);if(max)p.dataset.max=max;p.append(el('span','hj-fit-in',txt));return p};
  const h2=el('h2','hj-h');h2.setAttribute('aria-label',tr('Pizarras','Boards'));
- tr('PIZA-|RRAS','STORY|BOARDS').split('|').forEach(t=>{const s=el('span','hj-fit hj-hl');s.dataset.max='.25';s.setAttribute('aria-hidden','true');s.append(el('span','hj-fit-in',t));h2.append(s)});
+ const hl=tr('PIZARRAS','STORY|BOARDS').split('|');
+ hl.forEach(t=>{const s=el('span','hj-fit hj-hl');s.dataset.max=hl.length>1?'.25':'.4';s.setAttribute('aria-hidden','true');s.append(el('span','hj-fit-in',t));h2.append(s)});
  pr.append(
   fit('hj-kick',cur?((cur.title||'').trim()||tr('Sin título','Untitled')):'','.075'),h2,
   el('p','hj-body',tr('Una para tus personajes, otra para planear capítulos y una cronología con todas tus novelas.','One for your characters, one to plan chapters and a timeline with all your novels.')),
@@ -5871,7 +5872,8 @@ function bBuildHoja(drop){
   lab.append(el('span','hj-name',tr(d.es,d.en)),el('span','hj-n',n?tr(`${n} ${n===1?'nodo':'nodos'}`,`${n} ${n===1?'node':'nodes'}`):tr('vacía','empty')));
   piece.append(lab);btn.append(stub,piece);row.append(btn)});
  sheet.append(pr,row);fl.append(sheet,deco('hj-pin'));h.append(fl);
- requestAnimationFrame(()=>hjFit(h))}
+ /* se vuelve a ajustar cuando termina de cargar la fuente: si no, el título queda medido con la fuente de reserva */
+ requestAnimationFrame(()=>{hjFit(h);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>hjFit(h))})}
 /* Prepara la pestaña para tirar de ella: el fondo pasa del botón al talón y al trozo, cada uno con su borde rasgado. */
 function hjSplit(tab){const stub=tab.querySelector('.hj-stub'),piece=tab.querySelector('.hj-piece');
  piece.style.setProperty('--pt',(piece.offsetTop-stub.offsetTop)+'px');tab.classList.add('pulling');return piece}
