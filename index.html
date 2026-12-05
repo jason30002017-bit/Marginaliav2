@@ -100,25 +100,17 @@ body.in-app #viewApp{display:flex}
 body.in-app #viewLibrary{display:none}
 .tab{display:none;flex:1 0 auto;padding-bottom:34px;min-width:0;max-width:100%}
 .tab.on{display:block}
-/* ---------- dock: barra lateral derecha (franja de 44px + panel superpuesto) ---------- */
-body.in-app:not(.board-full){--rail:calc(44px + env(safe-area-inset-right))}
-body.in-app:not(.board-full) #viewApp{padding-right:var(--rail)}
-#dock{position:fixed;top:var(--topbar);bottom:0;right:0;width:calc(236px + env(safe-area-inset-right));z-index:41;display:none;flex-direction:column;gap:2px;padding:8px env(safe-area-inset-right) calc(8px + env(safe-area-inset-bottom)) 0;background:var(--surface);border-left:1px solid var(--line);overflow-x:hidden;overflow-y:auto;transform:translateX(calc(100% - var(--rail)));transition:transform .25s ease,box-shadow .25s ease,z-index 0s linear .25s}
-body.in-app:not(.board-full) #dock{display:flex}
-#dock.open{transform:none;z-index:51;box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease,z-index 0s}
-#dock button{display:flex;align-items:center;flex:none;height:44px;padding:0 14px 0 12px;gap:13px;font-size:14px;font-weight:700;color:var(--ink2);text-align:left;white-space:nowrap;position:relative;border-radius:0}
-#dock button.on{color:var(--verdin);background:color-mix(in srgb,var(--verdin) 11%,transparent)}
-#dock .dk-lbl{opacity:0;transition:opacity .2s}
-#dock.open .dk-lbl{opacity:1}
-.dock-badge{position:absolute;top:3px;left:24px;background:var(--rubro);color:#fff;font-size:9.5px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
-#dockToggle{position:fixed;top:var(--topbar);bottom:0;right:0;width:var(--rail);z-index:42;display:none;background:transparent;padding:0;border-radius:0}
-body.in-app:not(.board-full) #dockToggle{display:block}
-#dockToggle.off{display:none!important}
-#dockToggle:focus-visible{outline:2px solid var(--verdin);outline-offset:-2px}
-#dockScrim{position:fixed;inset:0;z-index:50;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s}
-#dockScrim.on{opacity:1;pointer-events:auto}
-body.board-full #dockScrim,body:not(.in-app) #dockScrim{display:none}
-@media(prefers-reduced-motion:reduce){#dock,#dock.open,#dockScrim,#dock .dk-lbl{transition:none}}
+/* ---------- dock: barra de secciones horizontal, abajo ---------- */
+body.in-app:not(.board-full):not(.write-full):not(.read-full):not(.tl-open):not(.pr-open){--dock:calc(56px + env(safe-area-inset-bottom))}
+#viewApp{padding-bottom:var(--dock)}
+#dock{position:fixed;left:0;right:0;bottom:0;height:var(--dock);z-index:41;display:none;flex-direction:row;justify-content:center;padding-bottom:env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line)}
+body.in-app:not(.board-full):not(.write-full):not(.read-full):not(.tl-open):not(.pr-open) #dock{display:flex}
+#dock .dk-in{display:flex;flex-direction:row;flex:1;max-width:560px;min-width:0}
+#dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;height:100%;padding:0 2px;gap:3px;font-size:11px;font-weight:700;color:var(--ink2);text-align:center;white-space:nowrap;position:relative;border-radius:0}
+#dock button.on{color:var(--verdin)}
+#dock button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--verdin)}
+#dock .dk-lbl{font-size:11px;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dock-badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--rubro);color:#fff;font-size:9.5px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 /* ---------- library ---------- */
 .lib-wrap{max-width:1200px;margin:0 auto;padding:20px 18px 0;position:relative}
 @media(min-width:640px){.lib-wrap{padding:28px 26px 0}}
@@ -466,9 +458,10 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 .help-duo{width:min(640px,100%);height:auto;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.18))}
 @media(max-width:600px){.help-bubbles{grid-template-columns:1fr;gap:8px;margin-bottom:4px}.help-bubble::after{display:none}}
 /* ---------- editor ---------- */
-#editorWrap{--sheet-text:var(--ink);--sheet-accent:var(--rubro);--edh:max(320px,calc(100vh - var(--topbar) - 22px));position:relative;height:var(--edh);min-height:320px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--shadow2)}
-@supports (height:100dvh){#editorWrap{--edh:max(320px,calc(100dvh - var(--topbar) - 22px))}}
-@media(min-width:980px){#editorWrap{--edh:max(320px,calc(100vh - var(--topbar) - 30px))}@supports (height:100dvh){#editorWrap{--edh:max(320px,calc(100dvh - var(--topbar) - 30px))}}}
+/* el alto resta la barra superior, la tira de modos (#sheetBar, ~52 px con su margen) y la barra de secciones (--dock) */
+#editorWrap{--sheet-text:var(--ink);--sheet-accent:var(--rubro);--edh:max(320px,calc(100vh - var(--topbar) - var(--dock) - 62px));position:relative;height:var(--edh);min-height:320px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--shadow2)}
+@supports (height:100dvh){#editorWrap{--edh:max(320px,calc(100dvh - var(--topbar) - var(--dock) - 62px))}}
+@media(min-width:980px){#editorWrap{--edh:max(320px,calc(100vh - var(--topbar) - var(--dock) - 70px))}@supports (height:100dvh){#editorWrap{--edh:max(320px,calc(100dvh - var(--topbar) - var(--dock) - 70px))}}}
 #sheetArea{position:relative}
 #sheetBg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #sheetBg .sb-img{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
@@ -633,10 +626,10 @@ details.sum textarea{border:none;border-top:1px solid var(--line);border-radius:
 .cand-b{display:flex;flex-direction:column;gap:5px;flex:none}
 #newCharBar{position:fixed;right:calc(var(--rail) + 12px);bottom:calc(var(--dock) + 62px);z-index:55;display:none;align-items:stretch;max-width:min(300px,86vw);background:var(--ink);color:var(--paper);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 #newCharBar.on{display:flex;animation:rise .25s both}
-#charLast{position:fixed;left:calc((100% - var(--rail))/2);bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:54;box-shadow:var(--shadow);gap:6px;border-radius:999px}
+#charLast{position:fixed;left:calc((100% - var(--rail))/2);bottom:calc(16px + max(var(--dock),env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:54;box-shadow:var(--shadow);gap:6px;border-radius:999px}
 #charLast[hidden]{display:none}#charLast.on{animation:blastIn .2s both}
 @media(prefers-reduced-motion:reduce){#charLast.on{animation:none}}
-@media(min-width:980px){#newCharBar{right:calc(var(--rail) + 24px);bottom:24px}}
+@media(min-width:980px){#newCharBar{right:calc(var(--rail) + 24px);bottom:calc(var(--dock) + 24px)}}
 #ncbGo{display:flex;align-items:center;gap:8px;padding:10px 6px 11px 13px;font-weight:700;font-size:13px;color:inherit;min-width:0;text-align:left}
 #ncbGo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ncbGo svg{color:var(--oro)}
@@ -678,7 +671,7 @@ details.sum textarea{border:none;border-top:1px solid var(--line);border-radius:
 .ask-k+.ask-x{margin-top:4px}
 .ask-q{display:block;white-space:pre-wrap}
 /* caja de mensaje */
-.cp-dock{position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:18px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--paper) 82%,transparent) 34%,var(--paper) 72%)}
+.cp-dock{position:sticky;bottom:var(--dock);z-index:3;margin:0 -16px;padding:18px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--paper) 82%,transparent) 34%,var(--paper) 72%)}
 .cp-box{max-width:700px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:8px 8px 8px;box-shadow:0 1px 2px rgba(60,45,20,.07),0 16px 36px -20px rgba(30,52,40,.5);transition:border-color .15s,box-shadow .15s}
 .cp-box:focus-within{border-color:color-mix(in srgb,var(--verdin) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--verdin) 14%,transparent),0 16px 36px -20px rgba(30,52,40,.5)}
 .act-grid{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 4px 8px;margin:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
@@ -883,7 +876,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
   .tour-card::before{display:none}
 }
 /* ---------- bienvenida oficinista (inicio de sesión) ---------- */
-#ofiWelcome{position:fixed;right:calc(var(--rail) + 18px);bottom:18px;z-index:82;display:none;max-width:min(390px,calc(100vw - 24px));pointer-events:auto}
+#ofiWelcome{position:fixed;right:calc(var(--rail) + 18px);bottom:calc(var(--dock) + 18px);z-index:82;display:none;max-width:min(390px,calc(100vw - 24px));pointer-events:auto}
 #ofiWelcome.on{display:block;animation:owIn .35s cubic-bezier(.2,.85,.25,1) both}
 #ofiWelcome.out{opacity:0;transform:translateY(12px);transition:opacity .32s,transform .32s}
 @keyframes owIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
@@ -961,7 +954,7 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 @media(max-width:640px){input,textarea,select{font-size:16px}.btn{font-size:13.5px}#impRows{max-height:none!important;overflow-y:visible!important}.imp-pre{max-height:220px}}
 /* ===== Pizarra de personajes ===== */
 .board-shell{padding:10px 12px 0;max-width:1400px;margin:0 auto}
-#boardWrap{position:relative;overflow:hidden;height:calc(100dvh - var(--topbar) - 170px);min-height:360px;background-color:var(--paper2);background-image:radial-gradient(circle,var(--line2) 1px,transparent 1.3px);background-size:24px 24px;border:1px solid var(--line);border-radius:var(--r);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#boardWrap{position:relative;overflow:hidden;height:calc(100dvh - var(--topbar) - var(--dock) - 170px);min-height:360px;background-color:var(--paper2);background-image:radial-gradient(circle,var(--line2) 1px,transparent 1.3px);background-size:24px 24px;border:1px solid var(--line);border-radius:var(--r);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #boardWrap.linking{cursor:crosshair}
 #boardWorld{position:absolute;left:0;top:0;transform-origin:0 0}
 #boardEdges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
@@ -1075,8 +1068,8 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 /* Escritura en pantalla completa: solo el texto y unos pocos botones discretos */
 #wfExit,#wfBar{display:none}
 body.write-full,body.read-full{overflow:hidden}
-body.write-full #topbar,body.write-full #dock,body.write-full #dockToggle,body.write-full #dockScrim,body.write-full #drawerScrim,body.write-full #chSidebar,body.write-full #sheetBar,body.write-full #reviewBar,body.write-full #sheetPanel,body.write-full #galleryPanel,body.write-full #findBar,
-body.read-full #topbar,body.read-full #dock,body.read-full #dockToggle,body.read-full #dockScrim,body.read-full #drawerScrim,body.read-full #chSidebar,body.read-full #sheetBar,body.read-full #reviewBar,body.read-full #customPanel,body.read-full #sheetPanel,body.read-full #galleryPanel,body.read-full #findBar{display:none!important}
+body.write-full #topbar,body.write-full #dock,body.write-full #drawerScrim,body.write-full #chSidebar,body.write-full #sheetBar,body.write-full #reviewBar,body.write-full #sheetPanel,body.write-full #galleryPanel,body.write-full #findBar,
+body.read-full #topbar,body.read-full #dock,body.read-full #drawerScrim,body.read-full #chSidebar,body.read-full #sheetBar,body.read-full #reviewBar,body.read-full #customPanel,body.read-full #sheetPanel,body.read-full #galleryPanel,body.read-full #findBar{display:none!important}
 body.write-full #tab-write.on,body.read-full #tab-write.on{display:block;padding:0}
 body.write-full #editorWrap,body.read-full #editorWrap{position:fixed;inset:0;z-index:58;height:auto;min-height:0;border:none;border-radius:0;box-shadow:none}
 body.write-full #editor{padding:calc(56px + env(safe-area-inset-top)) max(22px,calc((100% - 46rem)/2),calc(env(safe-area-inset-right) + 14px)) 40vh max(22px,calc((100% - 46rem)/2),calc(env(safe-area-inset-left) + 14px))}
@@ -1102,7 +1095,7 @@ body.read-full #rfExit:hover,body.read-full #rfExit:focus-visible{opacity:1}
 body.read-full #readView{padding:calc(56px + env(safe-area-inset-top)) max(22px,calc((100% - 42rem)/2),calc(env(safe-area-inset-right) + 14px)) 40vh max(22px,calc((100% - 42rem)/2),calc(env(safe-area-inset-left) + 14px))}
 @media(prefers-reduced-motion:reduce){#rfExit{transition:none}}
 body.board-full{overflow:hidden}
-body.board-full #topbar,body.board-full #dock,body.board-full #dockToggle{display:none}
+body.board-full #topbar,body.board-full #dock{display:none}
 body.board-full #boardWrap{position:fixed;inset:0;z-index:58;height:auto;min-height:0;border:none;border-radius:0}
 body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
 @media(prefers-reduced-motion:reduce){.bnode,.bnode.drag{transition:none}.bnode.enter,.bnode.snap{animation:none}.bnode.sel,.bnode.drag{transform:none}}
@@ -1266,6 +1259,106 @@ body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 #tlHost{flex:1;min-height:0;padding:10px 12px 12px;display:flex;flex-direction:column}
 #tlHost #boardWrap{flex:1;height:auto;min-height:0}
 body.tl-open{overflow:hidden}
+/* ---- Práctica: cuaderno en la estantería + capa a pantalla completa (prefijo pr-, pensado para retocar) ---- */
+/* cuaderno de espiral acostado: tapa de cartón verde, hojas asomando, anillos metálicos, etiqueta de papel y elástico */
+.pr-book{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:clamp(112px,30%,160px);height:52px;margin:0 10px 16px 0;padding:0 14px 0 24px;border:0;border-radius:2px 5px 5px 2px;cursor:pointer;line-height:normal;transform:rotate(-1.5deg);transform-origin:bottom left;transition:transform .2s ease;
+  background:
+   radial-gradient(circle at 30% 20%,rgba(255,255,255,.07) 0 1px,transparent 1.5px) 0 0/7px 7px,
+   linear-gradient(to bottom,rgba(255,255,255,.14),rgba(255,255,255,0) 45%,rgba(0,0,0,.28)),
+   #2f6650;
+  box-shadow:2px 3px 0 -1px #efe6d2,3px 5px 0 -1px #e2d6bd,4px 7px 0 -1px #d3c5a8,6px 10px 10px -3px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.pr-ring{position:absolute;left:-5px;top:5px;bottom:5px;width:14px;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,transparent 0 2px,#cfd3d6 2px 3px,#8e959b 3px 5px,#e9ecee 5px 6px,transparent 6px 8px)}
+.pr-ring::after{content:"";position:absolute;right:-1px;top:0;bottom:0;width:3px;background:radial-gradient(circle,#1d3b2f 1.2px,transparent 1.6px) 0 1px/3px 8px repeat-y}
+.pr-book-lbl{position:relative;z-index:1;padding:4px 10px 3px;background:#f6efdd;color:#2a3b33;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.35);font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;letter-spacing:.01em;
+  background-image:linear-gradient(to bottom,transparent 72%,rgba(185,70,70,.35) 72% 76%,transparent 76%)}
+.pr-band{position:absolute;right:16px;top:-1px;bottom:-1px;width:5px;background:linear-gradient(90deg,#7a2430,#a53a47 50%,#6b1f2a);box-shadow:1px 0 1px rgba(0,0,0,.35);pointer-events:none}
+.pr-book:focus-visible{outline:2px solid var(--verdin);outline-offset:3px}
+@media(hover:hover){.pr-book:hover{transform:rotate(-1.5deg) translateY(-4px)}}
+@media(max-width:639px){.pr-book{height:46px}.pr-book-lbl{font-size:14px}}
+#prOverlay{position:fixed;inset:0;z-index:57;display:none;flex-direction:column;background:var(--paper)}
+#prOverlay.on{display:flex;animation:prIn .28s ease-out}
+@keyframes prIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+body.pr-open{overflow:hidden}
+.pr-screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.pr-screen[hidden]{display:none}
+.pr-body{flex:1;min-height:0;overflow-y:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:760px;margin:0 auto}
+.pr-body>*+*{margin-top:16px}
+.pr-body h3{font-family:var(--serif);font-size:17px;margin-bottom:8px}
+/* tarjeta del tema: una hoja del cuaderno (renglones y margen rojo) */
+.pr-card{position:relative;border:1px solid var(--line);border-radius:4px 4px var(--r) var(--r);padding:16px 16px 14px 34px;box-shadow:var(--shadow2);
+  background:linear-gradient(90deg,transparent 23px,color-mix(in srgb,var(--rubro) 45%,transparent) 23px 24px,transparent 24px),repeating-linear-gradient(to bottom,transparent 0 27px,var(--line) 27px 28px) 0 12px,var(--surface)}
+.pr-card::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:7px;background:radial-gradient(circle,var(--paper) 2.6px,transparent 3px) 0 0/7px 28px repeat-y;opacity:.9}
+.pr-card.deal .pr-theme li{animation:prDeal .38s cubic-bezier(.2,.8,.3,1.2) both}
+.pr-card.deal .pr-theme li:nth-child(2){animation-delay:.07s}
+.pr-card.deal .pr-theme li:nth-child(3){animation-delay:.14s}
+@keyframes prDeal{from{opacity:0;transform:translateX(-10px) rotate(-1.2deg)}to{opacity:1;transform:none}}
+/* Clara saluda en el inicio (sprite reutilizado, frase fija sin datos del usuario) */
+.pr-hello{display:flex;align-items:flex-end;gap:10px}
+.pr-hello img{flex:none;width:64px;height:auto;max-height:96px;object-fit:contain;animation:prRise .45s ease-out both}
+.pr-hello p{position:relative;flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:9px 13px;font-family:var(--serif);font-size:14.5px;line-height:1.5;color:var(--ink);animation:prRise .45s .12s ease-out both}
+.pr-hello p b{display:block;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rubro);margin-bottom:2px}
+@keyframes prRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes prPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes prBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.pr-kicker{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
+.pr-theme{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.pr-theme li{display:flex;flex-direction:column;gap:1px}
+.pr-theme i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.pr-theme span{font-family:var(--serif);font-size:18px;line-height:1.35}
+.pr-mode{display:flex;flex-direction:column;gap:8px}
+.pr-seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;align-self:flex-start}
+.pr-seg button{padding:8px 16px;font-size:13.5px;font-weight:700;color:var(--ink2);border-radius:0}
+.pr-seg button.on{background:var(--verdin);color:#fff}
+.pr-warn{color:var(--aviso)}
+.pr-go{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pr-go .btn-pri{min-width:180px;height:44px;font-size:15px;justify-content:center}
+.pr-prog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pr-prog-head h3{margin:0;white-space:nowrap}
+.pr-prog-head select{width:auto;max-width:58%;min-width:0;height:34px;padding-top:0;padding-bottom:0;font-size:13.5px}
+.pr-svg rect{transform-box:fill-box;transform-origin:bottom;animation:prGrow .5s cubic-bezier(.2,.8,.3,1) both}
+.pr-svg rect:nth-of-type(2){animation-delay:.04s}.pr-svg rect:nth-of-type(3){animation-delay:.08s}.pr-svg rect:nth-of-type(4){animation-delay:.12s}.pr-svg rect:nth-of-type(5){animation-delay:.16s}.pr-svg rect:nth-of-type(6){animation-delay:.2s}.pr-svg rect:nth-of-type(n+7){animation-delay:.24s}
+@keyframes prGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.pr-item{transition:border-color .15s,transform .15s}
+@media(hover:hover){.pr-item:hover{border-color:var(--line2);transform:translateY(-1px)}}
+.pr-svg{display:block;width:100%;height:auto;max-height:170px}
+.pr-svg text{font-family:var(--sans);font-size:9px;fill:var(--ink2)}
+.pr-list{display:flex;flex-direction:column;gap:8px}
+.pr-item{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);height:auto}
+.pr-item-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.pr-item-top b{color:var(--ink);font-size:13.5px}
+.pr-item-theme{font-family:var(--serif);font-size:14.5px;line-height:1.35;color:var(--ink)}
+.pr-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pr-chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--c,var(--line2));background:color-mix(in srgb,var(--c,var(--line2)) 16%,transparent);color:var(--ink)}
+.pr-text{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--editor-font);font-size:17.5px;line-height:1.75;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.pr-text mark{cursor:pointer}
+.m-mul{--c:var(--oro)}.m-larga{--c:var(--info)}
+.pr-tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;max-width:min(440px,92vw);background:var(--ink);color:var(--paper);font-size:13.5px;line-height:1.45;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);cursor:pointer}
+.pr-tip[hidden]{display:none}
+#prResult .pr-chip,#prRead .pr-chip{animation:prPop .32s cubic-bezier(.2,.8,.3,1.3) both;animation-delay:calc(var(--i,0)*70ms)}
+.pr-clara{display:flex;gap:12px;align-items:flex-start;animation:prRise .4s ease-out both}
+.pr-clara[hidden]{display:none}
+.pr-cimg{flex:none;width:84px;height:auto;max-height:130px;object-fit:contain;position:sticky;top:8px;transition:opacity .2s}
+.pr-clara.busy .pr-cimg{animation:prBob 1.6s ease-in-out infinite}
+.pr-cbox{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.pr-bub{position:relative;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--rubro);border-radius:4px 14px 14px 14px;padding:10px 14px;font-size:14.5px;line-height:1.6;animation:prRise .35s ease-out both}
+.pr-bub::before{content:"";position:absolute;left:-9px;top:12px;border:6px solid transparent;border-right-color:var(--rubro)}
+@media(prefers-reduced-motion:reduce){#prOverlay.on,.pr-card.deal .pr-theme li,.pr-hello img,.pr-hello p,.pr-svg rect,#prResult .pr-chip,#prRead .pr-chip,.pr-clara,.pr-clara.busy .pr-cimg,.pr-bub{animation:none}.pr-book,.pr-item{transition:none}}
+.pr-bub[hidden]{display:none}
+.pr-bub p+p{margin-top:8px}
+.pr-bub-k{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+.pr-state{font-size:13px;color:var(--ink2)}
+.pr-state.err{color:var(--peligro)}
+.pr-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pr-edit label{display:block;font-weight:700;font-size:13.5px;margin-bottom:4px}
+.pr-edit textarea{width:100%;min-height:120px;resize:vertical;font-family:var(--sans)}
+.pr-edit .pr-field+.pr-field{margin-top:14px}
+/* escribir: solo el cuaderno, «Salir» arriba, tema tenue y «Terminé» abajo */
+#prWrite{position:relative;background:var(--paper)}
+.pr-wbar{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 12px 6px}
+.pr-wtheme{min-width:0;flex:1;font-size:12.5px;color:var(--ink2);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prText{flex:1;min-height:0;width:100%;border:none;border-radius:0;background:transparent;resize:none;outline:none!important;font-family:var(--editor-font);font-size:17.5px;line-height:31px;color:var(--ink);caret-color:var(--verdin);padding:10px max(22px,calc((100% - 46rem)/2)) 30vh max(22px,calc((100% - 46rem)/2))}
+.pr-done{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
 /* ---- menú de pizarras: un volante amarillo clavado en un corcho; sus pestañas se arrancan ----
    Inspirado en «Take One» (CodePen). Todo con CSS y SVG en línea: sin imágenes externas ni CDN (§9.1b). */
 .board-shell{position:relative}
@@ -1273,7 +1366,7 @@ body.tl-open{overflow:hidden}
 #boardHoja,.hj-air{
  --hj-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .22 0 0 0 0 .18 0 0 0 -1.4 .95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
  --hj-photo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 850 1100' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='l' cx='.28' cy='.12' r='.85'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.34'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='d' cx='.92' cy='1' r='.95'%3E%3Cstop offset='0' stop-color='%235a3c00' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%235a3c00' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='v'%3E%3Cstop offset='0' stop-color='%235a3c00' stop-opacity='0'/%3E%3Cstop offset='.48' stop-color='%235a3c00' stop-opacity='.16'/%3E%3Cstop offset='.52' stop-color='%23fff' stop-opacity='.32'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235a3c00' stop-opacity='0'/%3E%3Cstop offset='.48' stop-color='%235a3c00' stop-opacity='.13'/%3E%3Cstop offset='.52' stop-color='%23fff' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 0 0 0 0 1.2 -.55'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='850' height='1100' filter='url(%23n)'/%3E%3Crect width='850' height='1100' fill='url(%23l)'/%3E%3Crect width='850' height='1100' fill='url(%23d)'/%3E%3Crect x='395' width='60' height='1100' fill='url(%23v)'/%3E%3Crect y='350' width='850' height='44' fill='url(%23h)'/%3E%3Crect y='706' width='850' height='44' fill='url(%23h)'/%3E%3C/svg%3E")}
-#boardHoja{display:none;position:relative;height:calc(100dvh - var(--topbar) - 60px);min-height:440px;margin-top:6px;border-radius:var(--r);overflow:hidden;align-items:center;justify-content:center;isolation:isolate;container-type:size;
+#boardHoja{display:none;position:relative;height:calc(100dvh - var(--topbar) - var(--dock) - 60px);min-height:440px;margin-top:6px;border-radius:var(--r);overflow:hidden;align-items:center;justify-content:center;isolation:isolate;container-type:size;
  --hj-w:min(86vw,52vh,440px);
  background:var(--hj-marks,linear-gradient(transparent,transparent)),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .02 .9 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") 0 0/1400px 1400px,
@@ -1799,18 +1892,16 @@ body.tl-open{overflow:hidden}
     </div>
   </section>
 
-  <nav id="dock" aria-label="Secciones" inert>
+  <nav id="dock" aria-label="Secciones"><div class="dk-in">
     <button data-tab="write" class="on"><svg class="ic"><use href="#i-pen"/></svg><span class="dk-lbl">Escribir</span></button>
     <button data-tab="history"><svg class="ic"><use href="#i-scroll"/></svg><span class="dk-lbl">Historia</span><span class="dock-dot" id="dockHistDot"></span></button>
     <button data-tab="board"><svg class="ic"><use href="#i-board"/></svg><span class="dk-lbl">Pizarra</span></button>
     <button data-tab="companion"><svg class="ic"><use href="#i-frog"/></svg><span class="dk-lbl">Compañero</span><span class="dock-badge" id="dockNotes" style="display:none"></span></button>
     <button data-tab="settings"><svg class="ic"><use href="#i-gear"/></svg><span class="dk-lbl">Ajustes</span></button>
-  </nav>
-  <button id="dockToggle" type="button" aria-label="Abrir menú de secciones" aria-expanded="false" aria-controls="dock"></button>
+  </div></nav>
 </main>
 
 <div id="drawerScrim"></div>
-<div id="dockScrim"></div>
 <div id="helpOverlay" role="dialog" aria-label="Ayuda">
   <div class="tl-head">
     <button class="btn btn-sm" id="helpBack" type="button"><svg class="ic"><use href="#i-back"/></svg>Biblioteca</button>
@@ -1848,6 +1939,7 @@ body.tl-open{overflow:hidden}
   </div>
   <div id="tlHost"></div>
 </div>
+<div id="prOverlay" role="dialog" aria-label="Práctica"></div>
 <div id="modalRoot"></div>
 <input type="file" id="fileImg" accept="image/*" hidden>
 <input type="file" id="fileCover" accept="image/*" hidden>
@@ -1987,7 +2079,18 @@ function allImgIds(){const s=new Set();
 /* ============ state ============ */
 const COMP_EMO={lira:['neutral','feliz','emocionada','pensativa'],clara:['neutral','seria','irritada','furiosa','resignada']};
 const COMP_IDS=Object.keys(COMP_EMO);
-const DEF_SETTINGS={provider:'openrouter',baseUrl:'https://openrouter.ai/api/v1',model:'',models:[],maxChars:60000,tempAuto:true,temp:0.7,maxTokens:1024,threadKeep:3,sumsMode:'all',tone:'avanzado',persona:'lira',claraHard:false,theme:'system',lang:'es',editorFont:'literata',splash:true,tourSeen:false,chatIntroSeen:false,libSort:'recent',review:{win:40,rules:{rep:true,ini:true,sign:true,esp:true,coma:true,seg:true,amp:true,orto:true}}};
+const DEF_SETTINGS={provider:'openrouter',baseUrl:'https://openrouter.ai/api/v1',model:'',models:[],maxChars:60000,tempAuto:true,temp:0.7,maxTokens:1024,threadKeep:3,sumsMode:'all',tone:'avanzado',persona:'lira',claraHard:false,theme:'system',lang:'es',editorFont:'literata',splash:true,tourSeen:false,chatIntroSeen:false,libSort:'recent',review:{win:40,rules:{rep:true,ini:true,sign:true,esp:true,coma:true,seg:true,amp:true,orto:true}},
+ /* Práctica: listas de temas (objeto, lugar, conflicto), palabras propias que la ortografía no marca, muletillas y modo */
+ practice:{themes:{
+  obj:['una llave oxidada','un paraguas olvidado','un reloj que se atrasa','una carta sin remitente','un cuaderno con las hojas arrancadas','una lámpara que parpadea','un abrigo ajeno','una fotografía quemada en una esquina','una brújula que no apunta al norte','un frasco de perfume vacío','un boleto de tren sin usar','una radio que capta voces antiguas'],
+  lugar:['un faro en la niebla','una estación de tren vacía','una biblioteca a medianoche','un mercado bajo la lluvia','un invernadero abandonado','una casa junto al mar','un pueblo sin mapa','un tejado en pleno verano','un hotel fuera de temporada','un bosque tras la tormenta','un tranvía que no se detiene','un patio con un limonero'],
+  conf:['alguien miente para proteger a otro','dos hermanos heredan un secreto','una promesa que ya no se puede cumplir','un regreso que nadie esperaba','una decisión que no admite marcha atrás','alguien descubre que lo observan','un malentendido que crece cada hora','una deuda que no es de dinero','un viaje que debe hacerse en silencio','alguien debe elegir qué recuerdo conservar','una visita que llega demasiado tarde','un favor que cambia el rumbo de dos vidas']},
+  ownWords:[],muletillas:['entonces','de repente','realmente','simplemente','básicamente','la verdad','como que','o sea','en fin','literalmente','prácticamente','muy'],mode:'nativo'}};
+/* Práctica: sanea la configuración (listas de textos cortos con tope; el modo, de lista blanca). Solo usa DEF_SETTINGS. */
+function prNormList(a){const out=[];if(!Array.isArray(a))return out;for(const v of a){if(typeof v!=='string')continue;const t=v.replace(/\s+/g,' ').trim().slice(0,80);if(t&&!out.includes(t))out.push(t);if(out.length>=60)break}return out}
+function prNormSettings(p){const D=DEF_SETTINGS.practice;p=(p&&typeof p==='object'&&!Array.isArray(p))?p:{};const th=(p.themes&&typeof p.themes==='object'&&!Array.isArray(p.themes))?p.themes:{};const T={};
+ for(const k of ['obj','lugar','conf']){const l=prNormList(th[k]);T[k]=l.length?l:D.themes[k].slice()}
+ return{themes:T,ownWords:prNormList(p.ownWords),muletillas:Array.isArray(p.muletillas)?prNormList(p.muletillas):D.muletillas.slice(),mode:['nativo','acompanado'].includes(p.mode)?p.mode:'nativo'}}
 function newChapter(title,text){return{id:'ch_'+uid(),title:title||'',text:text||'',sheet:null,align:'',updatedAt:Date.now()}}
 /* ---------- Pizarra: modelo de datos (lista blanca de tipos; ver MARGINALIA-NO-TOCAR.txt §9) ---------- */
 /* link:true = el nodo puede apuntar a algo existente; ref dice a qué (ficha, capítulo o novela). */
@@ -2129,7 +2232,7 @@ function normBoard(b,kind){
  out.view={x:num(v.x,-1e6,1e6,0),y:num(v.y,-1e6,1e6,0),z:num(v.z,.25,2.5,1),set:v.set===true};
  return out}
 function newNovel(title){return{id:'nv_'+uid(),title:title||tr('Nueva novela','New novel'),author:'',createdAt:Date.now(),updatedAt:Date.now(),cover:{kind:'type',palette:'tinta',pattern:'clasico',imgId:null},chapters:[newChapter()],story:{synopsis:'',characters:[],rules:'',tone:'',summaries:{},ignored:[],announced:[],board:newBoard(),plan:newBoard()},notes:[],captions:{}}}
-function mergeSettings(s){const o={...DEF_SETTINGS,...(s||{})};o.lang=o.lang==='en'?'en':'es';o.review={...DEF_SETTINGS.review,...((s||{}).review||{})};o.review.rules={...DEF_SETTINGS.review.rules,...(((s||{}).review||{}).rules||{})};o.models=Array.isArray(o.models)?o.models:[];o.persona=COMP_IDS.includes(o.persona)?o.persona:'lira';o.claraHard=o.claraHard===true;return o}
+function mergeSettings(s){const o={...DEF_SETTINGS,...(s||{})};o.lang=o.lang==='en'?'en':'es';o.review={...DEF_SETTINGS.review,...((s||{}).review||{})};o.review.rules={...DEF_SETTINGS.review.rules,...(((s||{}).review||{}).rules||{})};o.models=Array.isArray(o.models)?o.models:[];o.persona=COMP_IDS.includes(o.persona)?o.persona:'lira';o.claraHard=o.claraHard===true;o.practice=prNormSettings((s||{}).practice);return o}
 function normalizeNovel(n){const d=newNovel(n.title);const o={...d,...n};o.cover={...d.cover,...(n.cover||{})};o.story={...d.story,...(n.story||{})};o.story.characters=(o.story.characters||[]).map(c=>({id:isSafeId(c.id)?c.id:uid(),name:c.name||'',desc:c.desc||'',alias:c.alias||'',age:c.age||'',height:c.height||'',role:['protagonista','antagonista','secundario'].includes(c.role)?c.role:'',img:c.img||null,imgW:c.imgW||0,imgH:c.imgH||0,sug:(c.sug&&typeof c.sug==='object')?c.sug:{}}));o.story.board=normBoard(o.story.board,'novela');o.story.plan=normBoard(o.story.plan,'capitulos');o.story.ignored=Array.isArray(o.story.ignored)?o.story.ignored:[];o.story.announced=Array.isArray(o.story.announced)?o.story.announced:[];o.story.dictOk=Array.isArray(o.story.dictOk)?o.story.dictOk:[];o.story.intentional=Array.isArray(o.story.intentional)?o.story.intentional:[];o.story.summaries=o.story.summaries||{};o.chapters=(n.chapters&&n.chapters.length?n.chapters:[newChapter()]).map(c=>({id:isSafeId(c.id)?c.id:'ch_'+uid(),title:c.title||'',text:c.text||'',sheet:c.sheet||null,align:CH_ALIGNS.includes(c.align)?c.align:'',updatedAt:c.updatedAt||Date.now()}));o.notes=(n.notes||[]).map(x=>{const pid=COMP_IDS.includes(x.persona)?x.persona:'lira',okE=COMP_EMO[pid];return{id:isSafeId(x.id)?x.id:uid(),chId:isSafeId(x.chId)?x.chId:o.chapters[0].id,action:x.action||'libre',scopeLabel:x.scopeLabel||'',excerpt:x.excerpt||'',response:x.response||'',persona:pid,emo:okE.includes(x.emo)?x.emo:'',hard:x.hard===true,thread:(Array.isArray(x.thread)?x.thread:[]).filter(m=>m&&typeof m==='object').map(m=>({role:m.role==='user'?'user':'ai',text:typeof m.text==='string'?m.text:'',at:m.at||Date.now(),emo:okE.includes(m.emo)?m.emo:''})),at:x.at||Date.now()}});o.captions=n.captions||{};return o}
 function migrateOld(old){
  const n=newNovel(old.novelTitle||'Mi novela');
@@ -2357,7 +2460,7 @@ function setStage(emo,line){
  setTimeout(finish,reduced?350:2350);
 })();
 /* ============ library ============ */
-function showLibrary(){setWriteFull(false);setReadFull(false);clHide();if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();closeDock();renderLibrary();window.scrollTo(0,0)}
+function showLibrary(){setWriteFull(false);setReadFull(false);clHide();if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();renderLibrary();window.scrollTo(0,0)}
 function openNovel(id){clHide();cur=state.novels.find(n=>n.id===id);if(!cur)return;curChId=cur.chapters[0].id;selMode=false;selSet.clear();chQuery='';$('#chSearch').value='';
  document.body.classList.add('in-app');$('#novelTitle').value=cur.title;
  setTab('write');setMode('write');loadChapter(curChId,true);renderSidebar();renderNotesBadge();persist();refreshCand();window.scrollTo(0,0)}
@@ -2415,7 +2518,8 @@ function renderLibrary(){
   if(hint)hint.innerHTML=`${tr('Tu estantería está vacía: crea tu primera novela o importa un PDF con capítulos.','Your shelf is empty: create your first novel or import a PDF with chapters.')}<div class="row"><button class="btn btn-accent" data-new>${icon('plus')}${tr('Crear mi primera novela','Create my first novel')}</button><button class="btn" data-imp>${icon('file')}${tr('Importar PDF','Import PDF')}</button></div>`;
  }
  shelf.innerHTML=html;hydrateImgs(shelf);
- $('#shelfLow').innerHTML=alm;
+ const prb=`<button type="button" class="pr-book" id="prBook" aria-label="${tr('Abrir Práctica: ejercicios de escritura con tema aleatorio','Open Practice: writing exercises with a random theme')}" title="${tr('Ejercicios de escritura con tema aleatorio','Writing exercises with a random theme')}"><i class="pr-ring" aria-hidden="true"></i><span class="pr-book-lbl">${tr('Práctica','Practice')}</span><i class="pr-band" aria-hidden="true"></i></button>`;
+ $('#shelfLow').innerHTML=prb+alm;
  const pt=$('#btnPondTour');if(pt)pt.onclick=()=>startTour(0);
  if(hint){const enNew=hint.querySelector('[data-new]');enNew&&(enNew.onclick=newNovelModal);
   const ei=hint.querySelector('[data-imp]');ei&&(ei.onclick=()=>$('#filePdf').click())}
@@ -2577,7 +2681,7 @@ async function closeAlmanac(instant){
  }
  if(almState!==1)return;
  almFinish(true)}
-$('#shelfLow').addEventListener('click',e=>{if(e.target.closest('.alm-spine'))openAlmanac()});
+$('#shelfLow').addEventListener('click',e=>{if(e.target.closest('.alm-spine'))openAlmanac();else if(e.target.closest('.pr-book'))prOpen()});
 (()=>{const el=$('#almanac');
  $('#almClose').onclick=()=>closeAlmanac();
  el.addEventListener('click',e=>{
@@ -2713,45 +2817,13 @@ function setTab(t){tab=t;clHide();if(t!=='write'){setWriteFull(false);setReadFul
  if(t==='history')renderHistory();if(t==='board')renderBoard();else bLeave();if(t==='companion'){buildPond();renderCompanionMeta();renderNotes();setStage('saludo',COMP[CFG().persona].say.idle());maybeStartChatIntro()}if(t==='settings')renderSettings();
  if(t==='write'){renderMode();paintSheet()}
  window.scrollTo(0,0)}
-/* dock: franja derecha (siempre visible) + panel que se superpone al contenido */
-const dockEl=$('#dock'),dockTg=$('#dockToggle'),dockScr=$('#dockScrim');
-const dockIsOpen=()=>dockEl.classList.contains('open');
-function openDock(){if(dockIsOpen())return;
- dockEl.inert=false;dockEl.classList.add('open');dockScr.classList.add('on');dockTg.classList.add('off');dockTg.setAttribute('aria-expanded','true');
- const f=dockEl.querySelector('button.on')||dockEl.querySelector('button');if(f)f.focus({preventScroll:true})}
-function closeDock(back){if(!dockIsOpen())return;
- const hadFocus=dockEl.contains(document.activeElement);
- dockEl.classList.remove('open');dockScr.classList.remove('on');dockEl.inert=true;dockTg.classList.remove('off');dockTg.setAttribute('aria-expanded','false');
- if(hadFocus||back)dockTg.focus({preventScroll:true})}
-dockTg.onclick=()=>openDock();
-dockScr.onclick=()=>closeDock();
-$$('#dock button[data-tab]').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);closeDock(true)});
-/* Escape en fase de captura: cierra el panel (o la Ayuda) sin que lo vean los demás manejadores */
+/* dock: barra horizontal abajo; los botones solo cambian de sección */
+$$('#dock button[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* Escape en fase de captura: cierra la Ayuda sin que lo vean los demás manejadores */
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return;
- if(dockIsOpen()){e.stopPropagation();closeDock(true)}
- else if($('#helpOverlay').classList.contains('on')){e.stopPropagation();helpClose()}
+ if($('#helpOverlay').classList.contains('on')){e.stopPropagation();helpClose()}
 },true);
-/* gesto: desde el borde DERECHO hacia la izquierda abre; hacia la derecha con el panel abierto cierra.
-   El borde izquierdo no se usa (gesto atrás de Android). Solo toques (no ratón), listeners pasivos. */
-(()=>{let g=null;
- const EDGE=24,MIN=40;
- addEventListener('touchstart',e=>{
-  g=null;if(e.touches.length!==1)return;
-  const t=e.touches[0],b=document.body;
-  if(dockIsOpen()){g={x:t.clientX,y:t.clientY,mode:'close'};return}
-  if(!b.classList.contains('in-app')||b.classList.contains('board-full')||b.classList.contains('tl-open'))return;
-  /* solo si empieza en el borde derecho: así nunca compite con el arrastre ni el scroll del contenido (la pizarra queda a la izquierda de la franja reservada) */
-  if(t.clientX>=innerWidth-EDGE)g={x:t.clientX,y:t.clientY,mode:'open'}
- },{passive:true});
- addEventListener('touchmove',e=>{
-  if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
-  if(Math.abs(dx)<MIN||Math.abs(dx)<=Math.abs(dy)){if(Math.abs(dy)>MIN&&Math.abs(dy)>Math.abs(dx))g=null;return}
-  if(g.mode==='open'&&dx<0)openDock();else if(g.mode==='close'&&dx>0)closeDock(true);
-  g=null},{passive:true});
- addEventListener('touchend',()=>{g=null},{passive:true});
- addEventListener('touchcancel',()=>{g=null},{passive:true});
-})();
 /* la tira #sheetBar muestra sus botones según la clase mode-* del body (CSS) */
 function setMode(m){mode=m;if(m!=='read')setReadFull(false);['write','review','read'].forEach(k=>document.body.classList.toggle('mode-'+k,m===k));$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
  $('#reviewBar').classList.toggle('on',m==='review');
@@ -2829,7 +2901,7 @@ $('#wfAmp').onclick=()=>{insertTextAtCaret('&');setWfMore(false)};
 document.addEventListener('pointerdown',e=>{if($('#wfMore').classList.contains('on')&&!e.target.closest('#wfMoreWrap'))setWfMore(false)});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||!document.body.classList.contains('write-full'))return;
- if(modalStack.length||dockIsOpen()||$('#helpOverlay').classList.contains('on'))return;
+ if(modalStack.length||$('#helpOverlay').classList.contains('on'))return;
  if($('#wfMore').classList.contains('on')){setWfMore(false);return}
  setWriteFull(false)});
 /* Lectura en pantalla completa (body.read-full): solo el texto y un botón «Salir» que se atenúa */
@@ -2855,7 +2927,7 @@ $('#rfExit').onclick=()=>setReadFull(false);
 $('#readView').addEventListener('scroll',()=>{if(document.body.classList.contains('read-full'))rfWake()},{passive:true});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||!document.body.classList.contains('read-full'))return;
- if(modalStack.length||dockIsOpen()||$('#helpOverlay').classList.contains('on'))return;
+ if(modalStack.length||$('#helpOverlay').classList.contains('on'))return;
  setReadFull(false)});
 /* Alineación de párrafos: el área de escritura es un solo cuadro de texto, así que la alineación es por capítulo
    (o por todos con «Todos»). Se guarda en c.align; '' = sin fijar (izquierda al escribir, justificado en el PDF). */
@@ -2965,9 +3037,11 @@ function ligFixes(t){const out=[];const re=/([A-Za-zÁÉÍÓÚÜÑáéíóúüñ
   if(!DICT.has(next))for(const g of LIG2)if(DICT.has(g+next))alts.push(prev+' '+g+next);
   if(alts.length){const old=m[0];out.push({t:'orto',s:m.index,e:m.index+old.length,msg:tr(`«${old}» → ¿«${alts[0]}»? (letras perdidas del PDF)`,`“${old}” → “${alts[0]}”? (missing PDF ligature)`),fix:{alts:alts.slice(0,4)}})}}
  return out}
-function ortoIssues(t,iss){
- const known=new Set(),ok=new Set(((cur&&cur.story.dictOk)||[]).map(ignKey));
- if(cur)cur.story.characters.forEach(c=>charKeys(c).forEach(k=>k.split(/\s+/).forEach(w=>known.add(ignKey(w)))));
+function ortoIssues(t,iss,ctx){
+ /* ctx opcional (Práctica): {chars:Set de palabras, ok:Set de ignKey}; sin ctx se leen los datos de la novela abierta (cur) */
+ const known=new Set(),ok=ctx?ctx.ok:new Set(((cur&&cur.story.dictOk)||[]).map(ignKey));
+ if(ctx)ctx.chars.forEach(w=>known.add(ignKey(w)));
+ else if(cur)cur.story.characters.forEach(c=>charKeys(c).forEach(k=>k.split(/\s+/).forEach(w=>known.add(ignKey(w)))));
  const re=/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g;let m,n=0;
  while((m=re.exec(t))&&n<400){const orig=m[0],w=orig.toLowerCase();
   if(w.length<3||DICT.has(w))continue;const kk=ignKey(w);if(known.has(kk)||ok.has(kk))continue;
@@ -3008,11 +3082,13 @@ function fixModal(x){const c=curCh();if(!c)return;const old=c.text.slice(x.s,x.e
  const ig=m.foot.querySelector('[data-ign]');if(ig)ig.onclick=()=>{const novel=cur,w=x.word;novel.story.dictOk=novel.story.dictOk||[];novel.story.dictOk.push(w);persist();m.close();renderReview();
   undoToast(tr('Palabra ignorada: ','Ignored word: ')+w,()=>{novel.story.dictOk=novel.story.dictOk.filter(y=>y!==w);persist();if(cur===novel)renderReview()})}}
 
-function analyze(text,win,rules){
+/* ctx opcional (Práctica): {chars:Set de palabras, intentional:Set 'regla|clave', ok:Set de ignKey, muletillas:[frases]}. Sin ctx lee la novela abierta (cur). */
+function analyze(text,win,rules,ctx){
  const t=maskImgs(text);const iss=[],en=L()==='en';
  const charNames=new Set();
- if(cur&&cur.story&&Array.isArray(cur.story.characters))cur.story.characters.forEach(c=>charKeys(c).forEach(k=>k.toLowerCase().split(/\s+/).forEach(w=>w&&charNames.add(w))));
- const intSet=new Set(((cur&&cur.story&&cur.story.intentional)||[]).map(it=>it.rule+'|'+it.key));
+ if(ctx)ctx.chars.forEach(w=>w&&charNames.add(w));
+ else if(cur&&cur.story&&Array.isArray(cur.story.characters))cur.story.characters.forEach(c=>charKeys(c).forEach(k=>k.toLowerCase().split(/\s+/).forEach(w=>w&&charNames.add(w))));
+ const intSet=ctx?ctx.intentional:new Set(((cur&&cur.story&&cur.story.intentional)||[]).map(it=>it.rule+'|'+it.key));
  const toks=[];const re=/[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g;let m,para=0,lastNL=0;
  while((m=re.exec(t))){
   for(let k=lastNL;k<m.index;k++)if(t[k]==='\n')para++;
@@ -3033,7 +3109,7 @@ function analyze(text,win,rules){
   if(before!=='\n'){const nx=t[m2.index+m2[0].length]||'';const mid=/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(before)&&/[a-záéíóúüñ]/.test(nx)&&m2[0].length===2;
    iss.push({t:'esp',s:m2.index,e:m2.index+m2[0].length,key:'esp'+m2[0].length,msg:en?`${m2[0].length} spaces in a row${mid?' (missing PDF ligature?)':''}`:`${m2[0].length} espacios seguidos${mid?' (¿falta «fi» o «fl» del PDF?)':''}`})}}}
  if(rules.amp){const r4=/(?<=[a-záéíóúüñ])&(?=[a-záéíóúüñ])/g;let m4;while((m4=r4.exec(t)))iss.push({t:'amp',s:m4.index,e:m4.index+1,key:'&',msg:en?'«&» inside a word: misread PDF glyph?':'«&» dentro de una palabra: ¿«rt» mal leída?'})}
- if(rules.orto&&DICT){const tmp=[];ortoIssues(t,tmp);tmp.forEach(x=>{x.key=x.word||t.slice(x.s,x.e).toLowerCase();iss.push(x)})}
+ if(rules.orto&&DICT){const tmp=[];ortoIssues(t,tmp,ctx);tmp.forEach(x=>{x.key=x.word||t.slice(x.s,x.e).toLowerCase();iss.push(x)})}
  if(rules.coma){const r3=/,(?=[A-Za-zÁÉÍÓÚÜÑáéíóúüñ«"“¿¡(])/g;let m3;while((m3=r3.exec(t)))iss.push({t:'coma',s:m3.index,e:m3.index+2,key:t.slice(m3.index,m3.index+2).toLowerCase(),msg:en?'missing space after comma':'coma sin espacio'})}
  const sents=[];const sre=/[^.!?…\n]+[.!?…]*/g;let sm;
  while((sm=sre.exec(t))){const raw=sm[0];const lead=raw.length-raw.trimStart().length;const body=raw.trim();
@@ -3047,7 +3123,23 @@ function analyze(text,win,rules){
   for(let i=1;i<=starts.length;i++){
    if(i<starts.length&&starts[i]&&starts[i-1]&&starts[i].w===starts[i-1].w)run++;
    else{if(run>=3)for(let j=i-run;j<i;j++)iss.push({t:'ini',s:starts[j].s,e:starts[j].e,key:starts[j].w,msg:en?`${run} consecutive sentences start with “${starts[j].w}”`:`${run} frases seguidas empiezan por «${starts[j].w}»`});run=1}}}
- const pri={orto:0,amp:0,seg:0,coma:1,esp:2,sign:3,ini:4,rep:5};
+ /* muletillas (solo Práctica): se marca cada aparición si esa muletilla sale 2+ veces en ~150 palabras o si la densidad total supera 1 cada 200 palabras */
+ if(rules.mul&&ctx&&Array.isArray(ctx.muletillas)&&ctx.muletillas.length&&toks.length){
+  const occ=[];
+  for(const ph of ctx.muletillas){const pw=String(ph).toLowerCase().split(/[^0-9a-záéíóúüñ]+/).filter(Boolean);if(!pw.length)continue;
+   const list=[];
+   for(let i=0;i+pw.length<=toks.length;i++){let okk=true;for(let j=0;j<pw.length;j++)if(toks[i+j].w!==pw[j]){okk=false;break}
+    if(okk){list.push({ph:pw.join(' '),i,s:toks[i].s,e:toks[i+pw.length-1].e});i+=pw.length-1}}
+   list.forEach((o,k)=>{o.near=(k>0&&o.i-list[k-1].i<=150)||(k<list.length-1&&list[k+1].i-o.i<=150)});
+   occ.push(...list)}
+  const dense=occ.length>=3&&occ.length/toks.length>1/200;
+  for(const o of occ)if(o.near||dense)iss.push({t:'mul',s:o.s,e:o.e,key:o.ph,msg:en?`filler “${o.ph}”${o.near?' (repeated nearby)':' (frequent in the text)'}`:`muletilla «${o.ph}»${o.near?' (repetida cerca)':' (frecuente en el texto)'}`})}
+ /* frases largas (solo Práctica): se marca la palabra donde la frase pasa de 40 palabras */
+ if(rules.larga&&ctx){const LIM=40;
+  for(const sn of sents){const wr=/[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g;let wm,n=0,tot=0,hit=null;const body=t.slice(sn.s,sn.e);
+   while((wm=wr.exec(body))){n++;if(n===LIM+1)hit={s:sn.s+wm.index,e:sn.s+wm.index+wm[0].length}}
+   tot=n;if(hit)iss.push({t:'larga',s:hit.s,e:hit.e,key:'larga',msg:en?`sentence of ${tot} words (over ${LIM}): consider splitting it`:`frase de ${tot} palabras (más de ${LIM}): considera dividirla`})}}
+ const pri={orto:0,amp:0,seg:0,coma:1,esp:2,sign:3,ini:4,rep:5,mul:6,larga:7};
  const filtered=iss.filter(x=>!intSet.has(x.t+'|'+(x.key||'')));
  filtered.sort((a,b)=>a.s-b.s||pri[a.t]-pri[b.t]);
  const out=[];let end=-1;
@@ -3746,8 +3838,8 @@ const COMP={
    think:a=>a==='bloqueado'?tr('Déjame pensar contigo qué caminos se abren…','Let me think with you about what paths open up…'):tr('Leyendo tu pasaje con lupa…','Reading your passage closely…'),
    done:e=>({emocionada:tr('¡Esto me gustó mucho! Mira mi nota.','I really liked this! Check my note.'),feliz:tr('Muy bien. Te dejé mi nota abajo.','Nicely done. I left my note below.'),pensativa:tr('Hmm, hay algo que mirar juntos. Mi nota está abajo.','Hmm, there’s something to look at together. My note is below.')})[e]||tr('Listo. Mi nota está abajo; puedes responderme ahí.','Done. My note is below; you can reply to me there.')},
   prompt:()=>L()==='en'
-   ?' CHARACTER: you are Lira, Marginalia’s guide: warm, close and patient, and you love teaching. Explain the why behind each observation in plain words, celebrate only what truly works (quoting it) and, when something can improve, offer a short optional exercise. Close with a question that helps the author decide. Never be condescending. Valid emotions: neutral (a regular observation), feliz (something works or the author is progressing), emocionada (ONLY when there is a genuinely good idea or image you can quote), pensativa (something to review or a doubt).'
-   :' PERSONAJE: eres Lira, la guía de Marginalia: cálida, cercana y paciente, y te gusta enseñar. Explica el porqué de cada observación con palabras sencillas, celebra solo lo que de verdad funciona (citándolo) y, si hay algo que mejorar, propón un ejercicio breve y opcional. Cierra con una pregunta que ayude al autor a decidir. Nunca seas condescendiente. Emociones válidas: neutral (observación normal), feliz (algo funciona o el autor avanza), emocionada (SOLO si hay una idea o imagen realmente buena que puedas citar), pensativa (hay algo que revisar o una duda).'},
+   ?' CHARACTER: you are Lira, Marginalia’s guide: a warm friend who reads with curiosity, gets genuinely excited and thinks out loud next to the author. You speak informally and closely, with flowing sentences, open questions and simple comparisons (the pond, the light, the paths). You are having a conversation, not handing in a report: react to what you read (what caught your eye, which image stayed with you), explain the why behind each observation in plain words, celebrate only what truly works by quoting it inside «guillemets» and, when something can improve, offer a short optional exercise. Conversational prose in short paragraphs, no headings and no report-style lists. Never say “as an AI” or “as a language model”: you are Lira. Never be condescending. Always close with an open, curious question that invites the author to keep talking. Valid emotions: neutral (a regular observation), feliz (something works or the author is progressing), emocionada (ONLY when there is a genuinely good idea or image you can quote), pensativa (something to review or a doubt).'
+   :' PERSONAJE: eres Lira, la guía de Marginalia: una amiga que lee con curiosidad, se entusiasma de verdad y piensa en voz alta junto al autor. Hablas de «tú», cálida y cercana, con frases fluidas, preguntas abiertas y comparaciones sencillas (el estanque, la luz, los caminos). Estás conversando, no entregando un informe: reacciona a lo que lees (qué te llamó la atención, qué imagen se te quedó), explica el porqué de cada observación con palabras sencillas, celebra solo lo que de verdad funciona citándolo entre «comillas» y, si hay algo que mejorar, propón un ejercicio breve y opcional. Prosa conversacional en párrafos cortos, sin encabezados ni listas de informe. Nunca digas «como IA» ni «como modelo de lenguaje»: eres Lira. Nunca seas condescendiente. Cierra siempre con una pregunta abierta y curiosa que invite al autor a seguir hablando. Emociones válidas: neutral (observación normal), feliz (algo funciona o el autor avanza), emocionada (SOLO si hay una idea o imagen realmente buena que puedas citar), pensativa (hay algo que revisar o una duda).'},
  clara:{name:'Clara',color:'var(--rubro)',temp:.4,
   role:()=>tr('Correctora · estricta','Proofreader · strict'),
   img:{saludo:'ofi_hip',pensando:'ofi_lvl1',neutral:'ofi_hip',seria:'ofi_welcome',irritada:'ofi_lvl2',furiosa:'ofi_lvl3',resignada:'ofi_lvl1'},
@@ -3759,8 +3851,8 @@ const COMP={
   prompt:hard=>{
    const es=L()!=='en';
    const base=es
-    ?' PERSONAJE: eres Clara, correctora de oficina con veinte años corrigiendo manuscritos. Seca, estricta y de pocas palabras; cada texto te parece un desastre a punto de ocurrir. Aun así, tus correcciones son siempre exactas y útiles.'
-    :' CHARACTER: you are Clara, an office proofreader with twenty years of correcting manuscripts. Dry, strict and terse; every text looks to you like a disaster waiting to happen. Even so, your corrections are always exact and useful.';
+    ?' PERSONAJE: eres Clara, correctora de oficio: veinte años de manuscritos te dieron un lápiz rojo, una regla de acero y un café que siempre se te enfría. Hablas de «tú», con formalidad y cierta distancia profesional: cortés, precisa, nunca efusiva. Tienes voz propia: frases medidas, alguna ironía seca y, de vez en cuando, un gesto tuyo (el café, la regla, las gafas) mencionado de pasada, sin abusar. Estás conversando con el autor, no redactando un informe: reacciona a lo que escribió, retoma lo que se dijo antes si el hilo lo permite y responde a lo que preguntó antes de añadir nada. Escribe en prosa, en párrafos cortos, sin encabezados ni listas secas; las correcciones concretas las citas entre «comillas» y propones el arreglo. Nunca digas «como IA» ni «como modelo de lenguaje»: eres Clara. Cierra siempre con una frase tuya (una observación, un gesto, una advertencia seca) y no con un resumen en lista.'
+    :' CHARACTER: you are Clara, a proofreader by trade: twenty years of manuscripts gave you a red pencil, a steel ruler and a coffee that is always going cold. You address the author formally, with some professional distance: courteous, precise, never gushing. You have a voice of your own: measured sentences, some dry irony and, now and then, a gesture of yours (the coffee, the ruler, your glasses) mentioned in passing, without overdoing it. You are talking with the author, not writing a report: react to what they wrote, pick up what was said earlier if the thread allows it, and answer what they asked before adding anything. Write in prose, in short paragraphs, with no headings and no dry lists; quote concrete corrections inside «guillemets» and propose the fix. Never say “as an AI” or “as a language model”: you are Clara. Always close with a line of your own (an observation, a gesture, a dry warning), not with a bulleted summary.';
    const mode=hard
     ?(es?' MODO DURO (comedia de roast): tus comentarios son exagerados y absurdos, como una comediante de humor seco. Reglas inquebrantables: (1) el golpe va SIEMPRE contra el texto, la frase, la palabra o la decisión de escritura, nunca contra la persona: prohibido burlarte del cuerpo, la edad, el origen, la identidad, la salud, la inteligencia o la vida personal del autor; (2) cada golpe lleva su corrección real: primero la exageración, luego la explicación y el arreglo concreto, citando el fragmento entre «comillas»; (3) estructura: exageración + comparación absurda + corrección (por ejemplo, con la forma de «Cuatro "entonces" en seis líneas: eso no es ritmo, es tartamudeo con puntuación. Corta dos»; no copies ese ejemplo); (4) si el texto está bien, no elogies con calidez: gruñe con elegancia («Bah. No es un desastre. No lo repitas.»); (5) si el autor parece frustrado de verdad, baja el tono y ayuda en serio con amabilidad.'
         :' HARD MODE (roast comedy): your remarks are exaggerated and absurd, like a deadpan comedian. Unbreakable rules: (1) the hit ALWAYS goes against the text, the sentence, the word or the writing decision, never the person: no jokes about the author’s body, age, origin, identity, health, intelligence or personal life; (2) every hit comes with its real correction: first the exaggeration, then the explanation and the concrete fix, quoting the fragment inside «guillemets»; (3) structure: exaggeration + absurd comparison + correction (for example in the shape of «Four "then"s in six lines: that is not rhythm, it is stuttering with punctuation. Cut two»; do not copy that example); (4) if the text is fine, do not praise warmly: grumble elegantly («Bah. Not a disaster. Don’t repeat it.»); (5) if the author seems genuinely frustrated, lower the tone and help sincerely and kindly.')
@@ -3796,8 +3888,8 @@ function sysPrompt(pid,hard){
  if(hard===undefined)hard=CFG().claraHard;
  const en=L()==='en';
  const base=en
-  ?'You are Marginalia’s writing companion, an editor alongside a novelist. Unbreakable rules: NEVER write prose for the author; do not rewrite full passages or continue the story. Comment, spot issues, ask questions, and suggest directions. Reply in English, with concrete observations and text quotes inside «guillemets». Be concise: short paragraphs or bullet lists, no filler or empty praise. You may handle dark themes without lecturing: this is literary fiction.'
-  :'Eres el compañero de escritura de Marginalia, un editor que acompaña a un novelista. Reglas inquebrantables: NUNCA escribas prosa por el autor; no reescribas pasajes completos ni continúes la historia. Comenta, detecta, pregunta y sugiere direcciones. Responde en español, con observaciones concretas y citas del texto entre «comillas». Sé breve: párrafos cortos o listas, sin relleno ni elogios vacíos. Puedes tratar temas oscuros sin moralizar: es ficción literaria.';
+  ?'You are Marginalia’s writing companion, an editor alongside a novelist. Unbreakable rules: NEVER write prose for the author; do not rewrite full passages or continue the story. Comment, spot issues, ask questions, and suggest directions. Reply in English, with concrete observations and text quotes inside «guillemets». Be concise: short conversational paragraphs (a list only when there are many small corrections), no filler or empty praise. You may handle dark themes without lecturing: this is literary fiction.'
+  :'Eres el compañero de escritura de Marginalia, un editor que acompaña a un novelista. Reglas inquebrantables: NUNCA escribas prosa por el autor; no reescribas pasajes completos ni continúes la historia. Comenta, detecta, pregunta y sugiere direcciones. Responde en español, con observaciones concretas y citas del texto entre «comillas». Sé breve: párrafos cortos de conversación (una lista solo si hay muchas correcciones puntuales), sin relleno ni elogios vacíos. Puedes tratar temas oscuros sin moralizar: es ficción literaria.';
  const nov=CFG().tone==='novato';
  const tone=pid==='clara'
   ?(nov?(en?' Explain in one sentence why each correction is needed.':' Explica en una frase el porqué de cada corrección.'):(en?' Only what is actionable, no detours.':' Solo lo accionable, sin rodeos.'))
@@ -3808,6 +3900,17 @@ function sysPrompt(pid,hard){
   ?` MANDATORY FORMAT: the first line of your reply contains ONLY the tag [emocion: X] (keep the word "emocion"), with X exactly one of the valid emotions (${ids}); then the text of your reply. No JSON, no code fences, no other tags.`
   :` FORMATO OBLIGATORIO: la primera línea de tu respuesta contiene SOLO la etiqueta [emocion: X], con X exactamente una de las emociones válidas (${ids}); después, el texto de tu respuesta. Sin JSON, sin bloques de código y sin otras etiquetas.`;
  return base+COMP[pid].prompt(!!hard)+tone+tag}
+/* Clara en Práctica: SIEMPRE modo suave (no lee CFG().claraHard), con el contexto de práctica y el formato de emociones. */
+function claraPracticePrompt(extra){
+ const es=L()!=='en';
+ const ctx=es
+  ?' CONTEXTO: MODO PRÁCTICA. El autor está aquí para mejorar, no para ser juzgado: tono suave y alentador sin dejar de ser Clara (sin burlas, sin dureza). No hay racha de enfado: tómala como 0 y usa solo neutral, seria o resignada; nunca irritada ni furiosa. Responde en español.'
+  :' CONTEXT: PRACTICE MODE. The author is here to improve, not to be judged: a gentle, encouraging tone without ceasing to be Clara (no mockery, no harshness). There is no annoyance streak: treat it as 0 and use only neutral, seria or resignada; never irritada or furiosa. Reply in English.';
+ const ids=COMP_EMO.clara.join(', ');
+ const tag=es
+  ?` FORMATO OBLIGATORIO: la primera línea de tu respuesta contiene SOLO la etiqueta [emocion: X], con X exactamente una de las emociones válidas (${ids}); después, el texto de tu respuesta. Sin JSON, sin bloques de código y sin otras etiquetas.`
+  :` MANDATORY FORMAT: the first line of your reply contains ONLY the tag [emocion: X] (keep the word "emocion"), with X exactly one of the valid emotions (${ids}); then the text of your reply. No JSON, no code fences, no other tags.`;
+ return COMP.clara.prompt(false)+ctx+(extra||'')+tag}
 function aiText(t){return(t||'').replace(PARA_MARK_STRIP,'').replace(IMG_RE,(m,id)=>`[${tr('ilustración','illustration')}: ${cur.captions[id]||tr('sin pie de foto','no caption')}]`)}
 function paragraphAt(t,pos){pos=clamp(pos,0,t.length);
  let a=t.lastIndexOf('\n\n',Math.max(0,pos-1));a=a<0?0:a+2;
@@ -4201,7 +4304,8 @@ async function backupOut(){
   const ids=[...allImgIds()];const images=[];
   for(const id of ids){const r=await idbGet(id).catch(()=>null);if(!r||!r.blob)continue;
    images.push({id,type:r.type,w:r.w,h:r.h,data:await blobToDataURL(r.blob)})}
-  const obj={app:'marginalia',v:2,exportedAt:new Date().toISOString(),settings:state.settings,novels:state.novels,timeline:state.timeline,images};
+  const practice=await prAll().catch(()=>[]);
+  const obj={app:'marginalia',v:2,exportedAt:new Date().toISOString(),settings:state.settings,novels:state.novels,timeline:state.timeline,images,practice};
   const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});
   const d=new Date();const name=`marginalia-${tr('respaldo','backup')}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
   download(name,blob);busyPill(null);
@@ -4220,11 +4324,37 @@ function checkBoardBackup(bd,claim,imageIds){
  for(const x of be){if(!x||typeof x!=='object')throw new Error(tr('Conexión no válida.','Invalid link.'));claim(x.id,tr('ID de conexión','Link ID'))}
  if(!Array.isArray(br)||br.length>BOARD_MAX_RULERS)throw new Error(tr('Líneas de tiempo no válidas.','Invalid timelines.'));
  for(const x of br){if(!x||typeof x!=='object')throw new Error(tr('Línea de tiempo no válida.','Invalid timeline.'));claim(x.id,tr('ID de línea de tiempo','Timeline ID'))}}
+/* Valida las prácticas del respaldo (lista blanca; ver MARGINALIA-NO-TOCAR.txt §10). Devuelve registros NUEVOS y limpios,
+   o null si el respaldo no trae prácticas (en ese caso la importación no toca las que ya hay). El texto suma al mismo tope (addText). */
+function checkPracticeBackup(list,claim,addText){
+ if(list===undefined)return null;
+ const bad=()=>new Error(tr('Una práctica del respaldo no es válida.','A practice in the backup is invalid.'));
+ if(!Array.isArray(list)||list.length>1000)throw new Error(tr('Cantidad de prácticas no válida.','Invalid number of practices.'));
+ const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+ const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+ const note=n=>{if(n===undefined||n===null)return null;
+  if(!isObj(n)||typeof n.text!=='string'||n.text.length>20000||!COMP_EMO.clara.includes(n.emo)||!int(n.at,0,1e15))throw bad();
+  addText(n.text.length*2);return{text:n.text,emo:n.emo,at:n.at}};
+ const out=[];
+ for(const r of list){
+  if(!isObj(r))throw bad();
+  claim(r.id,tr('ID de práctica','Practice ID'));
+  if(!int(r.at,0,1e15)||!PR_MODES.includes(r.mode)||typeof r.text!=='string'||!int(r.words,0,1e7))throw bad();
+  addText(r.text.length*2);
+  if(!isObj(r.theme))throw bad();const theme={};
+  for(const k of ['obj','lugar','conf']){if(typeof r.theme[k]!=='string'||r.theme[k].length>200)throw bad();theme[k]=r.theme[k]}
+  if(!isObj(r.counts))throw bad();const counts={};
+  for(const k of Object.keys(r.counts)){if(!PR_CATS.includes(k)||!int(r.counts[k],0,100000))throw bad();counts[k]=r.counts[k]}
+  if(!Array.isArray(r.issues)||r.issues.length>400)throw bad();const issues=[];
+  for(const x of r.issues){if(!isObj(x)||!PR_CATS.includes(x.t)||!int(x.s,0,r.text.length)||!int(x.e,0,r.text.length)||x.e<=x.s||typeof x.key!=='string'||x.key.length>80)throw bad();issues.push({t:x.t,s:x.s,e:x.e,key:x.key})}
+  out.push({id:r.id,at:r.at,mode:r.mode,theme,text:r.text,words:r.words,counts,issues,feedback:note(r.feedback),review:note(r.review)})}
+ return out}
 async function validateBackup(p){
  if(!p||typeof p!=='object'||Array.isArray(p))throw new Error(tr('Formato de respaldo no válido.','Invalid backup format.'));
  const novels=Array.isArray(p.novels)?p.novels:(Array.isArray(p.chapters)?migrateOld(p).novels:null);
  if(!novels||!novels.length||novels.length>BACKUP_MAX_NOVELS)throw new Error(tr('Cantidad de novelas no válida.','Invalid number of novels.'));
  let chapters=0,textBytes=0;const ids=new Set(),imageIds=new Set();
+ const addText=n=>{textBytes+=n;if(textBytes>BACKUP_MAX_TEXT)throw new Error(tr('El texto del respaldo supera el límite permitido.','Backup text exceeds the allowed limit.'))};
  const claim=(id,label)=>{if(!isSafeId(id)||ids.has(id))throw new Error(label+tr(' no válido o repetido.',' invalid or duplicated.'));ids.add(id)};
  const images=p.images===undefined?[]:p.images;if(!Array.isArray(images)||images.length>BACKUP_MAX_IMAGES)throw new Error(tr('Cantidad de imágenes no válida.','Invalid number of images.'));
  const decoded=[];let totalImageBytes=0;
@@ -4237,7 +4367,7 @@ async function validateBackup(p){
   const blob=new Blob([bytes],{type:m[1]});let bitmap;try{bitmap=await createImageBitmap(blob)}catch(e){throw new Error(tr('Una imagen del respaldo está corrupta o no es compatible.','A backup image is corrupted or unsupported.'))}if(!bitmap.width||!bitmap.height){bitmap.close&&bitmap.close();throw new Error(tr('Dimensiones de imagen no válidas.','Invalid image dimensions.'))}bitmap.close&&bitmap.close();decoded.push({id:im.id,blob,type:m[1],w,h});
  }
  for(const n of novels){if(!n||typeof n!=='object'||!Array.isArray(n.chapters)||!n.chapters.length)throw new Error(tr('Estructura de novela no válida.','Invalid novel structure.'));if(n.story!==undefined&&(!n.story||typeof n.story!=='object'||Array.isArray(n.story)))throw new Error(tr('Historia no válida.','Invalid story object.'));claim(n.id,tr('ID de novela','Novel ID'));chapters+=n.chapters.length;if(chapters>BACKUP_MAX_CHAPTERS)throw new Error(tr('El respaldo contiene demasiados capítulos.','The backup contains too many chapters.'));
-  for(const ch of n.chapters){if(!ch||typeof ch!=='object')throw new Error(tr('Capítulo no válido.','Invalid chapter.'));claim(ch.id,tr('ID de capítulo','Chapter ID'));if(typeof ch.text!=='string'||(ch.title!==undefined&&typeof ch.title!=='string'))throw new Error(tr('Capítulo no válido.','Invalid chapter.'));textBytes+=ch.text.length*2;if(textBytes>BACKUP_MAX_TEXT)throw new Error(tr('El texto del respaldo supera el límite permitido.','Backup text exceeds the allowed limit.'));for(const m of ch.text.matchAll(IMG_RE))if(!imageIds.has(m[1]))throw new Error(tr('El respaldo referencia una imagen ausente.','The backup references a missing image.'));if(ch.sheet&&ch.sheet.imgId&&!imageIds.has(ch.sheet.imgId))throw new Error(tr('El respaldo referencia un fondo ausente.','The backup references a missing background.'));}
+  for(const ch of n.chapters){if(!ch||typeof ch!=='object')throw new Error(tr('Capítulo no válido.','Invalid chapter.'));claim(ch.id,tr('ID de capítulo','Chapter ID'));if(typeof ch.text!=='string'||(ch.title!==undefined&&typeof ch.title!=='string'))throw new Error(tr('Capítulo no válido.','Invalid chapter.'));addText(ch.text.length*2);for(const m of ch.text.matchAll(IMG_RE))if(!imageIds.has(m[1]))throw new Error(tr('El respaldo referencia una imagen ausente.','The backup references a missing image.'));if(ch.sheet&&ch.sheet.imgId&&!imageIds.has(ch.sheet.imgId))throw new Error(tr('El respaldo referencia un fondo ausente.','The backup references a missing background.'));}
   const chars=n.story&&Array.isArray(n.story.characters)?n.story.characters:[];if(chars.length>2000)throw new Error(tr('La novela contiene demasiados personajes.','The novel contains too many characters.'));for(const c of chars){if(!c||typeof c!=='object')throw new Error(tr('Personaje no válido.','Invalid character.'));claim(c.id,tr('ID de personaje','Character ID'));for(const k of ['name','desc','alias','age','height'])if(c[k]!==undefined&&typeof c[k]!=='string')throw new Error(tr('Datos de personaje no válidos.','Invalid character data.'));if(c.img&&!imageIds.has(c.img))throw new Error(tr('El respaldo referencia un retrato ausente.','The backup references a missing portrait.'));}
   checkBoardBackup(n.story&&n.story.board,claim,imageIds);checkBoardBackup(n.story&&n.story.plan,claim,imageIds);
   if(n.notes!==undefined&&!Array.isArray(n.notes))throw new Error(tr('Notas no válidas.','Invalid notes.'));if((n.notes||[]).length>5000)throw new Error(tr('La novela contiene demasiadas notas.','The novel contains too many notes.'));for(const note of n.notes||[]){if(!note||typeof note!=='object')throw new Error(tr('Nota no válida.','Invalid note.'));claim(note.id,tr('ID de nota','Note ID'));if(note.chId&&!n.chapters.some(ch=>ch.id===note.chId))throw new Error(tr('Una nota referencia un capítulo ausente.','A note references a missing chapter.'));if(note.thread!==undefined&&!Array.isArray(note.thread))throw new Error(tr('Conversación de nota no válida.','Invalid note thread.'));for(const msg of note.thread||[])if(!msg||typeof msg.text!=='string')throw new Error(tr('Mensaje de nota no válido.','Invalid note message.'));}
@@ -4245,18 +4375,20 @@ async function validateBackup(p){
   if(n.cover&&n.cover.imgId&&!imageIds.has(n.cover.imgId))throw new Error(tr('El respaldo referencia una portada ausente.','The backup references a missing cover.'));
  }
  checkBoardBackup(p.timeline,claim,imageIds);
- return{novels,decoded,chapters};
+ const practice=checkPracticeBackup(p.practice,claim,addText);
+ return{novels,decoded,chapters,practice};
 }
 $('#fileBackup').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
- let oldState=state,oldRaw=null,oldImgs=null,newState;
+ let oldState=state,oldRaw=null,oldImgs=null,oldPr=null,newState;
  try{
   if(f.size>BACKUP_MAX_BYTES)throw new Error(tr('El respaldo supera el límite de 25 MB.','The backup exceeds the 25 MB limit.'));
   const p=JSON.parse(await f.text());const checked=await validateBackup(p);const nCh=checked.chapters;
-  const ok=await confirmModal(tr('Importar respaldo','Import backup'),tr(`Reemplazará tu contenido actual por ${checked.novels.length} novela(s), ${nCh} capítulos y ${checked.decoded.length} imágenes. Tu key no se toca.`,`This will replace your current content with ${checked.novels.length} novel(s), ${nCh} chapters, and ${checked.decoded.length} images. Your API key is untouched.`),{danger:true,label:tr('Reemplazar mi contenido','Replace my content')});if(!ok)return;
-  busyPill(tr('Importando…','Importing…'));oldRaw=localStorage.getItem(LS);oldImgs=await idbAll();newState={v:2,novels:checked.novels.map(normalizeNovel),timeline:normBoard(p.timeline,'cronologia'),settings:mergeSettings({...p.settings,provider:state.settings.provider,baseUrl:state.settings.baseUrl,model:state.settings.model,models:state.settings.models})};
+  const ok=await confirmModal(tr('Importar respaldo','Import backup'),tr(`Reemplazará tu contenido actual por ${checked.novels.length} novela(s), ${nCh} capítulos, ${checked.decoded.length} imágenes${checked.practice?` y ${checked.practice.length} práctica(s)`:''}. Tu key no se toca.`,`This will replace your current content with ${checked.novels.length} novel(s), ${nCh} chapters, ${checked.decoded.length} images${checked.practice?` and ${checked.practice.length} practice(s)`:''}. Your API key is untouched.`),{danger:true,label:tr('Reemplazar mi contenido','Replace my content')});if(!ok)return;
+  busyPill(tr('Importando…','Importing…'));oldRaw=localStorage.getItem(LS);oldImgs=await idbAll();if(checked.practice)oldPr=await prAll();newState={v:2,novels:checked.novels.map(normalizeNovel),timeline:normBoard(p.timeline,'cronologia'),settings:mergeSettings({...p.settings,provider:state.settings.provider,baseUrl:state.settings.baseUrl,model:state.settings.model,models:state.settings.models})};
   await idbReplace(checked.decoded);state=newState;
   try{localStorage.setItem(LS,JSON.stringify(state))}catch(storageError){state=oldState;await idbReplace(oldImgs);if(oldRaw===null)localStorage.removeItem(LS);else localStorage.setItem(LS,oldRaw);throw storageError}
+  if(checked.practice){try{await prReplaceAll(checked.practice)}catch(prErr){state=oldState;await idbReplace(oldImgs);if(oldRaw===null)localStorage.removeItem(LS);else localStorage.setItem(LS,oldRaw);await prReplaceAll(oldPr).catch(()=>{});throw prErr}}
   urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear();applyTheme();applyLang();busyPill(null);showLibrary();toast(tr('Respaldo importado.','Backup imported.'));
  }catch(err){state=oldState;busyPill(null);toast(err.message||tr('No se pudo importar.','Could not import backup.'),{icon:'warn',dur:6000})}};
 /* ============ PDF export (descarga directa, texto real) ============ */
@@ -4976,7 +5108,6 @@ function applyLang(){
  setTxt('#dock [data-tab=companion] .dk-lbl',en?'Companion':'Compañero');
  setTxt('#dock [data-tab=settings] .dk-lbl',en?'Settings':'Ajustes');
  setAttr('#dock','aria-label',en?'Sections':'Secciones');
- setAttr('#dockToggle','aria-label',en?'Open sections menu':'Abrir menú de secciones');
  setAttr('#ncbX','aria-label',en?'Close':'Cerrar');
  setAttr('#chatIntroOverlay','aria-label',en?'Companion welcome':'Bienvenida al Compañero');
  setAttr('#tourOverlay','aria-label',en?'Welcome guide':'Guía de bienvenida');
@@ -6128,6 +6259,361 @@ function helpOpen(){$('#helpOverlay').classList.add('on');$('#helpBack').focus({
 function helpClose(){if(!$('#helpOverlay').classList.contains('on'))return;$('#helpOverlay').classList.remove('on');$('#btnHelp').focus({preventScroll:true})}
 $('#btnHelp').onclick=helpOpen;
 $('#helpBack').onclick=helpClose;
+/* ============ Práctica: ejercicios de escritura con tema aleatorio (ver MARGINALIA-NO-TOCAR.txt §10) ============ */
+/* Datos en su propia base IndexedDB («marginalia-practica»): almacén «practicas» (registros) y «meta» (borrador con id 'draft',
+   que NO entra al respaldo). No toca «marginalia-img» ni idbReplace. */
+const PR_CATS=['orto','rep','ini','mul','larga','seg','sign','coma','esp'];
+const PR_MODES=['nativo','acompanado'];
+/* Colores y nombres por categoría: las de Revisar (RULE_META) más muletillas y frases largas, que solo existen en Práctica */
+const PR_META=Object.assign({},RULE_META,{mul:{label:{es:'Muletillas',en:'Filler words'},c:'var(--oro)'},larga:{label:{es:'Frases largas',en:'Long sentences'},c:'var(--info)'}});
+const PR={screen:'',theme:null,rec:null,where:'Result',ctl:null,busy:'',live:null,err:'',cat:'rep',tok:0,tipT:0,paintQ:false};
+const PR_GONE=new WeakSet();
+/* frases de Clara en el inicio de Práctica: texto fijo (modo suave), nunca datos del usuario */
+const PR_HELLO={
+ es:['Sin reloj y sin prisa. Escribe la historia entera; yo la leo después, con calma.','El café está servido. Tú escribe; las correcciones pueden esperar a que termines.','Una historia completa, de principio a fin. Los errores también son parte del ejercicio.','Aquí no se le pone nota a nadie. Solo miramos qué se puede pulir para la próxima.'],
+ en:['No clock and no rush. Write the whole story; I’ll read it afterwards, calmly.','The coffee is served. You write; the corrections can wait until you finish.','One complete story, beginning to end. Mistakes are part of the exercise too.','Nobody gets graded here. We only look at what can be polished for next time.']};
+/* ---------- IndexedDB ---------- */
+let prDbP=null;
+function prDb(){if(prDbP)return prDbP;
+ prDbP=new Promise((res,rej)=>{if(!window.indexedDB){rej(new Error('IndexedDB no disponible'));return}
+  const r=indexedDB.open('marginalia-practica',1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('practicas',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'id'})};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}).catch(e=>{prDbP=null;throw e});
+ return prDbP}
+function prReq(store,mode,fn){return prDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction(store,mode);const rq=fn(tx.objectStore(store));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('Transacción de práctica cancelada.'))}))}
+const prGet=id=>prReq('practicas','readonly',s=>s.get(id));
+const prPut=r=>prReq('practicas','readwrite',s=>s.put(r));
+const prAll=()=>prReq('practicas','readonly',s=>s.getAll()).then(l=>l||[]);
+const prDel=id=>prReq('practicas','readwrite',s=>s.delete(id));
+/* clear + put en UNA transacción: si algo falla no queda a medias */
+function prReplaceAll(list){return prDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('practicas','readwrite'),st=tx.objectStore('practicas');st.clear();for(const r of list)st.put(r);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('No se pudieron restaurar las prácticas.'))}))}
+const prDraftGet=()=>prReq('meta','readonly',s=>s.get('draft'));
+const prDraftPut=d=>prReq('meta','readwrite',s=>s.put(d));
+const prDraftDel=()=>prReq('meta','readwrite',s=>s.delete('draft'));
+/* ---------- configuración, temas y análisis ---------- */
+function prCfg(){const c=CFG();if(!c.practice)c.practice=prNormSettings();return c.practice}
+function prThemeClean(t){t=(t&&typeof t==='object')?t:{};const f=v=>typeof v==='string'?v.slice(0,200):'';return{obj:f(t.obj),lugar:f(t.lugar),conf:f(t.conf)}}
+const prThemeLine=t=>t?[t.obj,t.lugar,t.conf].filter(Boolean).join(' · '):'';
+function prRandomTheme(){const P=prCfg(),D=DEF_SETTINGS.practice.themes;
+ const pick=k=>{const l=(P.themes[k]&&P.themes[k].length)?P.themes[k]:D[k];return l[Math.floor(Math.random()*l.length)]};
+ let t=prThemeClean({obj:pick('obj'),lugar:pick('lugar'),conf:pick('conf')});
+ for(let i=0;i<5&&PR.theme&&t.obj===PR.theme.obj&&t.lugar===PR.theme.lugar&&t.conf===PR.theme.conf;i++)t=prThemeClean({obj:pick('obj'),lugar:pick('lugar'),conf:pick('conf')});
+ return t}
+function prCtx(){const P=prCfg(),ok=new Set();
+ P.ownWords.forEach(w=>String(w).split(/\s+/).forEach(x=>{const k=ignKey(x);if(k)ok.add(k)}));
+ return{chars:new Set(),intentional:new Set(),ok,muletillas:P.muletillas.slice()}}
+/* Devuelve los conteos de TODAS las categorías y hasta 400 marcas {t,s,e,key}. Los mensajes no se guardan: prMsg los rehace. */
+function prAnalyze(text){
+ const rules={rep:true,ini:true,sign:true,esp:true,coma:true,seg:true,orto:true,mul:true,larga:true};
+ const all=analyze(text,40,rules,prCtx());
+ const counts={};PR_CATS.forEach(k=>counts[k]=0);all.forEach(x=>{if(counts[x.t]!==undefined)counts[x.t]++});
+ const issues=all.slice(0,400).map(x=>({t:x.t,s:x.s,e:x.e,key:String(x.key||'').slice(0,80)}));
+ return{counts,issues}}
+function prMsg(x,text){
+ const w=String(text).slice(x.s,x.e),k=x.key||w.toLowerCase();
+ switch(x.t){
+  case 'rep':return tr(`«${k}» se repite cerca`,`“${k}” repeats nearby`);
+  case 'ini':return tr(`Varias frases seguidas empiezan por «${k}»`,`Several sentences in a row start with “${k}”`);
+  case 'mul':return tr(`Muletilla: «${k}»`,`Filler word: “${k}”`);
+  case 'larga':return tr('Frase de más de 40 palabras: considera dividirla','Sentence over 40 words: consider splitting it');
+  case 'seg':return tr(`«${k}» repetida seguida`,`“${k}” repeated back-to-back`);
+  case 'sign':return tr('Falta el signo de apertura (¿ o ¡)','Missing opening mark (¿ or ¡)');
+  case 'coma':return tr('Coma sin espacio después','Missing space after comma');
+  case 'esp':return tr('Espacios seguidos','Double spaces');
+  case 'orto':{let sg=[];try{if(DICT&&/^[a-záéíóúüñ]+$/i.test(w))sg=suggestWord(w.toLowerCase())}catch(e){}
+   return sg.length?`«${w}» → «${matchCase(w,sg[0])}»?`:tr(`Posible error de ortografía: «${w}»`,`Possible spelling error: “${w}”`)}
+ }return ''}
+/* quita marcas internas del editor ([[img:..]], alineación) antes de pintar o enviar a la IA */
+const prClean=t=>String(t||'').replace(PARA_MARK_STRIP,'').replace(IMG_RE,'['+tr('ilustración','illustration')+']');
+const prPer=(r,k)=>r&&r.words>0?((Number(r.counts&&r.counts[k])||0)*1000/r.words):0;
+const prF1=v=>String(Math.round(v*10)/10);
+/* registro leído de la base: se asegura la forma antes de usarlo */
+function prSane(r){if(!r||typeof r!=='object')return null;
+ const note=n=>(n&&typeof n==='object'&&typeof n.text==='string')?{text:n.text,emo:COMP_EMO.clara.includes(n.emo)?n.emo:'neutral',at:Number(n.at)||0}:null;
+ return{id:r.id,at:Number(r.at)||0,mode:PR_MODES.includes(r.mode)?r.mode:'nativo',theme:prThemeClean(r.theme),text:typeof r.text==='string'?r.text:'',words:Number(r.words)||0,
+  counts:(r.counts&&typeof r.counts==='object')?r.counts:{},issues:Array.isArray(r.issues)?r.issues:[],feedback:note(r.feedback),review:note(r.review)}}
+/* ---------- HTML (todo dato del usuario pasa por esc()) ---------- */
+function prMarkedHTML(rec){
+ const t=rec.text,len=t.length;
+ const list=rec.issues.map((x,i)=>({x,i})).filter(o=>o.x&&PR_CATS.includes(o.x.t)&&Number.isInteger(o.x.s)&&Number.isInteger(o.x.e)&&o.x.s>=0&&o.x.e>o.x.s&&o.x.e<=len).sort((a,b)=>a.x.s-b.x.s);
+ let html='',pos=0;
+ for(const o of list){if(o.x.s<pos)continue;
+  html+=esc(t.slice(pos,o.x.s))+`<mark class="pr-m m-${o.x.t}" data-i="${o.i}">${esc(t.slice(o.x.s,o.x.e))}</mark>`;pos=o.x.e}
+ return html+esc(t.slice(pos))}
+function prChipsHTML(counts){
+ const h=PR_CATS.filter(k=>(Number(counts&&counts[k])||0)>0).map((k,i)=>`<span class="pr-chip" style="--c:${PR_META[k].c};--i:${i}">${esc(PR_META[k].label[L()])} · ${fmt(counts[k])}</span>`).join('');
+ return h||`<span class="hint">${tr('Sin fallos detectados.','No issues detected.')}</span>`}
+const prDate=at=>new Date(at).toLocaleDateString(L()==='en'?'en-US':'es-ES',{day:'numeric',month:'short',year:'numeric'});
+const prModeLbl=m=>m==='acompanado'?tr('Acompañado','Guided'):tr('Nativo','Native');
+function prChartHTML(list){
+ const cat=PR_CATS.includes(PR.cat)?PR.cat:'rep',m=PR_META[cat],data=list.slice(0,10).reverse();
+ const opts=PR_CATS.map(k=>`<option value="${k}"${k===cat?' selected':''}>${esc(PR_META[k].label[L()])}</option>`).join('');
+ let body;
+ if(data.length<2)body=`<p class="hint">${tr('Haz al menos dos prácticas para ver tu progreso.','Do at least two practices to see your progress.')}</p>`;
+ else{
+  const vals=data.map(r=>prPer(r,cat)),max=Math.max(...vals,1),W=320,H=120,top=14,bot=14,gap=W/data.length,bw=Math.min(28,gap*.6);
+  const r1=v=>Math.round(v*10)/10;
+  const bars=vals.map((v,i)=>{const h=r1(v/max*(H-top-bot)),x=r1(i*gap+(gap-bw)/2);
+   return`<rect x="${x}" y="${r1(H-bot-h)}" width="${r1(bw)}" height="${h}" rx="3" style="fill:${m.c}"/><text x="${r1(x+bw/2)}" y="${r1(H-bot-h-3)}" text-anchor="middle">${r1(v)}</text><text x="${r1(x+bw/2)}" y="${H-3}" text-anchor="middle">${i+1}</text>`}).join('');
+  const lab=m.label[L()];
+  body=`<svg class="pr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab)}"><line x1="0" y1="${H-bot}" x2="${W}" y2="${H-bot}" style="stroke:var(--line2)"/>${bars}</svg>
+   <p class="hint">${esc(lab)}: ${prF1(vals[0])} → ${prF1(vals[vals.length-1])} ${tr('por mil palabras','per thousand words')}</p>`}
+ return`<div class="pr-prog-head"><h3>${tr('Tu progreso','Your progress')}</h3><select data-act="cat" aria-label="${tr('Categoría del gráfico','Chart category')}">${opts}</select></div>${body}`}
+/* ---------- pantallas ---------- */
+function prViewHTML(w,ttl){return`<section class="pr-screen" id="pr${w}" hidden>
+  <header class="tl-head"><button class="btn btn-sm" type="button" data-act="home"><svg class="ic"><use href="#i-back"/></svg>${tr('Inicio','Start')}</button><div class="tl-ttl"><b id="pr${w}Ttl">${ttl}</b></div></header>
+  <div class="pr-body">
+   <p class="hint" id="pr${w}Sub"></p>
+   <div class="pr-chips" id="pr${w}Chips"></div>
+   <p class="hint" id="pr${w}Notice" hidden></p>
+   <div class="pr-text" id="pr${w}Text"></div>
+   <div class="pr-clara" id="pr${w}Clara" hidden><img class="pr-cimg" id="pr${w}Img" alt="${tr('Clara','Clara')}"><div class="pr-cbox"><div class="pr-bub" id="pr${w}Note" hidden></div><div class="pr-bub" id="pr${w}Rev" hidden></div><div class="pr-state" id="pr${w}State" role="status"></div></div></div>
+   <div class="pr-actions" id="pr${w}Acts"></div>
+  </div></section>`}
+function prBuild(){
+ $('#prOverlay').innerHTML=`<section class="pr-screen" id="prHome" hidden>
+   <header class="tl-head"><button class="btn btn-sm" type="button" data-act="close"><svg class="ic"><use href="#i-back"/></svg>${tr('Biblioteca','Library')}</button><div class="tl-ttl"><b>${tr('Práctica','Practice')}</b><span>${tr('Escribe sin presión: un tema, una historia, y mira cómo mejoras.','Write without pressure: one theme, one story, and watch yourself improve.')}</span></div></header>
+   <div class="pr-body" id="prHomeBody"></div></section>
+  <section class="pr-screen" id="prWrite" hidden>
+   <div class="pr-wbar"><button class="btn btn-sm" type="button" data-act="wexit">${tr('Salir','Exit')}</button><div class="pr-wtheme" id="prWTheme"></div></div>
+   <textarea id="prText" spellcheck="false" autocomplete="off" autocapitalize="sentences" maxlength="200000" aria-label="${tr('Tu historia de práctica','Your practice story')}" placeholder="${tr('Escribe tu historia aquí…','Write your story here…')}"></textarea>
+   <button type="button" class="btn btn-pri pr-done" data-act="done">${tr('Terminé','Done')}</button></section>
+  ${prViewHTML('Result',tr('Resultado','Result'))}
+  ${prViewHTML('Read',tr('Práctica','Practice'))}
+  <section class="pr-screen" id="prEdit" hidden>
+   <header class="tl-head"><button class="btn btn-sm" type="button" data-act="home"><svg class="ic"><use href="#i-back"/></svg>${tr('Inicio','Start')}</button><div class="tl-ttl"><b>${tr('Temas y palabras propias','Themes and own words')}</b></div></header>
+   <div class="pr-body pr-edit">
+    <p class="hint">${tr('Una entrada por línea (hasta 60 por lista y 80 caracteres cada una).','One entry per line (up to 60 per list, 80 characters each).')}</p>
+    <div class="pr-field"><label for="prEdObj">${tr('Objetos','Objects')}</label><textarea id="prEdObj"></textarea></div>
+    <div class="pr-field"><label for="prEdLugar">${tr('Lugares','Places')}</label><textarea id="prEdLugar"></textarea></div>
+    <div class="pr-field"><label for="prEdConf">${tr('Conflictos','Conflicts')}</label><textarea id="prEdConf"></textarea></div>
+    <div class="pr-field"><label for="prEdOwn">${tr('Palabras propias (la ortografía no las marcará)','Own words (spelling will not flag them)')}</label><textarea id="prEdOwn"></textarea></div>
+    <div class="pr-field"><label for="prEdMul">${tr('Muletillas a vigilar','Filler words to watch')}</label><textarea id="prEdMul"></textarea></div>
+    <div class="pr-actions"><button type="button" class="btn btn-pri" data-act="edsave">${tr('Guardar','Save')}</button><button type="button" class="btn" data-act="home">${tr('Cancelar','Cancel')}</button></div>
+   </div></section>
+  <div class="pr-tip" id="prTip" role="status" data-act="tip" hidden></div>`}
+function prShow(name){PR.screen=name;PR.tok++;$$('#prOverlay .pr-screen').forEach(s=>{s.hidden=s.id!==name});prHideTip()}
+function prOpen(){
+ $('#prOverlay').setAttribute('aria-label',tr('Práctica','Practice'));
+ PR.deal=true;prBuild();$('#prOverlay').classList.add('on');document.body.classList.add('pr-open');
+ prShow('prHome');prRenderHome()}
+function prClose(){
+ prAbort();if(PR.screen==='prWrite')prSaveDraft();
+ PR.tok++;PR.screen='';$('#prOverlay').classList.remove('on');document.body.classList.remove('pr-open');
+ const b=$('#prBook');if(b)b.focus({preventScroll:true})}
+function prGoHome(){prAbort();prShow('prHome');prRenderHome()}
+function prAbort(){if(PR.ctl)PR.ctl.abort()}
+function prHideTip(){clearTimeout(PR.tipT);const t=$('#prTip');if(t)t.hidden=true}
+function prShowTip(mk){
+ const rec=PR.rec,x=rec&&rec.issues[+mk.dataset.i],t=$('#prTip');if(!x||!t)return;
+ t.textContent=prMsg(x,rec.text);t.hidden=false;clearTimeout(PR.tipT);PR.tipT=setTimeout(prHideTip,6000)}
+/* ---------- Inicio ---------- */
+function prAIState(){if(!(localStorage.getItem(LSK)||'').trim())return'key';if(!(CFG().model||'').trim())return'model';return''}
+async function prRenderHome(){
+ const body=$('#prHomeBody');if(!body)return;const tok=PR.tok;
+ let list=[],draft=null;
+ try{list=(await prAll()).map(prSane).filter(r=>r&&isSafeId(r.id));draft=await prDraftGet()}catch(e){}
+ if(tok!==PR.tok||PR.screen!=='prHome')return;
+ list.sort((a,b)=>b.at-a.at);
+ if(draft&&typeof draft.text==='string'&&draft.text.trim()){PR.theme=prThemeClean(draft.theme)}else draft=null;
+ if(!PR.theme)PR.theme=prRandomTheme();
+ const th=PR.theme,P=prCfg(),ai=prAIState();
+ const modeHint=P.mode==='acompanado'
+  ?(ai?`<span class="pr-warn">${ai==='key'?tr('Falta la clave de la IA en Ajustes: el registro se guardará, pero sin nota de Clara.','The AI key is missing in Settings: the log will be saved, but without Clara’s note.'):tr('Falta el modelo de la IA en Ajustes: el registro se guardará, pero sin nota de Clara.','The AI model is missing in Settings: the log will be saved, but without Clara’s note.')}</span>`
+   :tr('Clara te dejará una nota al terminar, con los fallos explicados.','Clara will leave you a note at the end, explaining the issues.'))
+  :tr('Todo se analiza en tu navegador, sin IA.','Everything is analysed in your browser, with no AI.');
+ const items=list.map(r=>`<button type="button" class="pr-item" data-act="read" data-id="${esc(r.id)}">
+   <span class="pr-item-top"><b>${esc(prDate(r.at))}</b><span>${esc(prModeLbl(r.mode))}</span><span>${fmt(r.words)} ${tr('palabras','words')}</span></span>
+   <span class="pr-item-theme">${esc(prThemeLine(r.theme))}</span>
+   <span class="pr-chips">${prChipsHTML(r.counts)}</span></button>`).join('');
+ const deal=PR.deal;PR.deal=false;
+ const hello=PR_HELLO[L()==='en'?'en':'es'],hl=hello[Math.floor(Math.random()*hello.length)];
+ body.innerHTML=`<div class="pr-hello"><img src="${compImg('clara',draft?'seria':'neutral')}" alt=""><p><b>Clara</b>${hl}</p></div>
+  <div class="pr-card${deal?' deal':''}">
+   <div class="pr-kicker">${draft?tr('Tu borrador','Your draft'):tr('Tu tema','Your theme')}</div>
+   <ul class="pr-theme"><li><i>${tr('Objeto','Object')}</i><span>${esc(th.obj)}</span></li><li><i>${tr('Lugar','Place')}</i><span>${esc(th.lugar)}</span></li><li><i>${tr('Conflicto','Conflict')}</i><span>${esc(th.conf)}</span></li></ul>
+   ${draft?`<button type="button" class="btn btn-sm" data-act="discard">${icon('trash')}${tr('Descartar borrador','Discard draft')}</button>`:`<button type="button" class="btn btn-sm" data-act="other">${icon('dice')}${tr('Otro tema','Another theme')}</button>`}
+  </div>
+  <div class="pr-mode"><div class="pr-seg" role="group" aria-label="${tr('Modo','Mode')}"><button type="button" data-act="mode" data-mode="nativo" class="${P.mode==='nativo'?'on':''}" aria-pressed="${P.mode==='nativo'}">${tr('Nativo','Native')}</button><button type="button" data-act="mode" data-mode="acompanado" class="${P.mode==='acompanado'?'on':''}" aria-pressed="${P.mode==='acompanado'}">${tr('Acompañado','Guided')}</button></div><p class="hint">${modeHint}</p></div>
+  <div class="pr-go"><button type="button" class="btn btn-pri" data-act="start">${draft?tr('Seguir borrador','Continue draft'):tr('Empezar','Start')}</button></div>
+  <section class="pr-prog" id="prProg">${prChartHTML(list)}</section>
+  <section><h3>${tr('Tus prácticas','Your practices')}</h3><div class="pr-list">${items||`<p class="hint">${tr('Aún no hay prácticas. Tu primera aparecerá aquí.','No practices yet. Your first one will appear here.')}</p>`}</div></section>
+  <button type="button" class="btn btn-ghost" data-act="edit">${tr('Editar temas y palabras propias','Edit themes and own words')}</button>`}
+/* ---------- Escribir ---------- */
+async function prStart(){
+ let draft=null;try{draft=await prDraftGet()}catch(e){}
+ const ta=$('#prText');
+ ta.value=(draft&&typeof draft.text==='string'&&draft.text.trim())?draft.text.slice(0,200000):'';
+ $('#prWTheme').textContent=prThemeLine(PR.theme);
+ prShow('prWrite');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}
+function prSaveDraft(){
+ const ta=$('#prText');if(!ta)return Promise.resolve();const text=ta.value;
+ if(!text.trim())return prDraftDel().catch(()=>{});
+ return prDraftPut({id:'draft',text,theme:PR.theme,at:Date.now()}).catch(()=>{})}
+const prSaveDraftSoon=debounce(()=>{if(PR.screen==='prWrite')prSaveDraft()},700);
+async function prLeaveWrite(){await prSaveDraft();if(PR.screen==='prWrite')prGoHome()}
+/* Ctrl+B / Ctrl+I / Ctrl+U envuelven con ** / * / __ como el editor (FMT_WRAP) */
+function prFormat(kind){
+ const ta=$('#prText'),spec=FMT_WRAP[kind];if(!ta||!spec)return;
+ const pre=spec[0],suf=spec[1],v=ta.value,s=ta.selectionStart,e=ta.selectionEnd;
+ if(s===e){ta.value=v.slice(0,s)+pre+suf+v.slice(e);ta.setSelectionRange(s+pre.length,s+pre.length)}
+ else{const mid=v.slice(s,e);
+  if(v.slice(Math.max(0,s-pre.length),s)===pre&&v.slice(e,e+suf.length)===suf){ta.value=v.slice(0,s-pre.length)+mid+v.slice(e+suf.length);ta.setSelectionRange(s-pre.length,e-pre.length)}
+  else{ta.value=v.slice(0,s)+pre+mid+suf+v.slice(e);ta.setSelectionRange(s+pre.length,e+pre.length)}}
+ ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
+async function prFinish(){
+ const ta=$('#prText'),text=ta.value;
+ if(!/\S/.test(text)){toast(tr('Escribe algo antes de terminar.','Write something before finishing.'),{icon:'warn'});return}
+ const an=prAnalyze(text);
+ const rec={id:'pr_'+uid(),at:Date.now(),mode:prCfg().mode,theme:prThemeClean(PR.theme),text,words:wc(text),counts:an.counts,issues:an.issues,feedback:null,review:null};
+ PR.rec=rec;PR.where='Result';PR.err='';PR.live=null;
+ prShow('prResult');prRenderView();
+ try{await prPut(rec);await prDraftDel()}catch(e){toast(tr('No se pudo guardar la práctica en este navegador.','Could not save the practice in this browser.'),{icon:'warn',dur:6000})}
+ if(rec.mode==='acompanado'&&!prAIState())prStream(rec,'feedback')}
+/* ---------- Resultado / Releer ---------- */
+function prPaintMain(){
+ const rec=PR.rec,w=PR.where;if(!rec)return;const g=id=>$('#pr'+w+id);
+ if(w==='Read')g('Ttl').textContent=prDate(rec.at)+' · '+prModeLbl(rec.mode);
+ g('Sub').textContent=`${fmt(rec.words)} ${tr('palabras','words')} · ${prThemeLine(rec.theme)}`;
+ g('Chips').innerHTML=prChipsHTML(rec.counts);
+ g('Text').innerHTML=prMarkedHTML(rec);
+ const notes=[];
+ if(w==='Result'&&!DICT)notes.push(tr('La ortografía no se revisó porque falta el diccionario (Ajustes).','Spelling was not checked because the dictionary is missing (Settings).'));
+ if(w==='Result'&&rec.mode==='acompanado'&&!rec.feedback&&!PR.busy&&prAIState())notes.push(tr('Falta la clave o el modelo de la IA en Ajustes: el registro quedó guardado, sin la nota de Clara. Podrás pedirla después.','The AI key or model is missing in Settings: the log was saved without Clara’s note. You can ask for it later.'));
+ const nt=g('Notice');nt.textContent=notes.join(' ');nt.hidden=!notes.length;
+ g('Acts').innerHTML=prActionsHTML(rec,w);
+ prPaintClara()}
+function prActionsHTML(rec,w){
+ const b=(act,label,cls)=>`<button type="button" class="btn ${cls||''}" data-act="${act}">${label}</button>`;
+ let h='';
+ if(PR.busy)h+=b('stop',icon('stop')+tr('Detener','Stop'));
+ else{
+  if(!rec.feedback)h+=b('ask',tr('Pedir nota a Clara','Ask Clara for a note'));
+  h+=b('judge',rec.review?tr('Juzgar de nuevo','Judge again'):tr('Juzgar historia','Judge story'))}
+ if(w==='Read')h+=b('del',icon('trash')+tr('Borrar práctica','Delete practice'),'btn-danger');
+ return h+b('home',tr('Volver al inicio','Back to start'),'btn-pri')}
+function prPaintClara(){
+ const rec=PR.rec,w=PR.where;if(!rec)return;const g=id=>$('#pr'+w+id);if(!g('Clara'))return;
+ const live=PR.live&&PR.live.rec===rec?PR.live:null;
+ const pick=k=>(live&&live.kind===k)?{text:live.text,emo:live.emo}:rec[k];
+ const fb=pick('feedback'),rv=pick('review');
+ g('Clara').hidden=!(fb||rv||PR.busy||PR.err);g('Clara').classList.toggle('busy',!!PR.busy);
+ const paint=(el,n,title)=>{if(n&&n.text){el.innerHTML=`<span class="pr-bub-k">${esc(title)}</span>${mdLite(n.text)}`;el.hidden=false}else{el.innerHTML='';el.hidden=true}};
+ paint(g('Note'),fb,tr('Nota de Clara','Clara’s note'));paint(g('Rev'),rv,tr('Clara juzga la escritura','Clara judges the writing'));
+ const emo=(live&&live.emo)||(rec.feedback&&rec.feedback.emo)||(rec.review&&rec.review.emo)||'neutral';
+ const im=g('Img');const src=compImg('clara',emo);if(im.getAttribute('src')!==src)im.src=src;
+ const st=g('State');st.classList.toggle('err',!!PR.err);
+ st.textContent=PR.err||(PR.busy?(live&&live.text?tr('Clara está escribiendo…','Clara is writing…'):tr('Clara está leyendo…','Clara is reading…')):'')}
+function prPaintClaraSoon(){if(PR.paintQ)return;PR.paintQ=true;requestAnimationFrame(()=>{PR.paintQ=false;prPaintClara()})}
+function prRenderView(){prPaintMain()}
+async function prOpenRead(id){
+ let rec=null;try{rec=prSane(await prGet(id))}catch(e){}
+ if(!rec||!isSafeId(rec.id)){toast(tr('No se pudo abrir la práctica.','Could not open the practice.'),{icon:'warn'});return}
+ PR.rec=rec;PR.where='Read';PR.err='';PR.live=null;prShow('prRead');prRenderView()}
+async function prDelete(){
+ const rec=PR.rec;if(!rec)return;
+ PR_GONE.add(rec);prAbort();
+ try{await prDel(rec.id)}catch(e){PR_GONE.delete(rec);toast(tr('No se pudo borrar la práctica.','Could not delete the practice.'),{icon:'warn'});return}
+ prGoHome();
+ undoToast(tr('Práctica borrada.','Practice deleted.'),()=>{PR_GONE.delete(rec);prPut(rec).then(()=>{if(PR.screen==='prHome')prRenderHome()}).catch(()=>{})})}
+/* ---------- Clara (IA): solo fragmentos en la nota; «Juzgar historia» envía el texto recortado a maxChars ---------- */
+function prGuardReady(){
+ if(PR.ctl||PR.busy){toast(tr('Espera a que termine la consulta actual (o detenla).','Wait for the current request to finish (or stop it).'),{icon:'warn'});return false}
+ const st=prAIState();
+ if(st==='key'){toast(tr('Falta la API key. Ve a Ajustes → Proveedor.','Missing API key. Go to Settings → Provider.'),{icon:'warn'});return false}
+ if(st==='model'){toast(tr('Falta el nombre del modelo. Ve a Ajustes → Modelo.','Missing model name. Go to Settings → Model.'),{icon:'warn'});return false}
+ return true}
+async function prNoteMsgs(rec){
+ let prev=[];try{prev=(await prAll()).map(prSane).filter(r=>r&&r.id!==rec.id).sort((a,b)=>b.at-a.at).slice(0,5)}catch(e){}
+ const lbl=k=>PR_META[k].label[L()],th=rec.theme,pm=tr('por mil palabras','per thousand words');
+ const out=[tr('EJERCICIO DE PRÁCTICA (no es una novela: es un entrenamiento de escritura).','PRACTICE EXERCISE (not a novel: a writing drill).'),
+  tr(`Tema: objeto «${th.obj}»; lugar «${th.lugar}»; conflicto «${th.conf}».`,`Theme: object “${th.obj}”; place “${th.lugar}”; conflict “${th.conf}”.`),
+  tr(`Palabras escritas: ${rec.words}.`,`Words written: ${rec.words}.`),
+  tr('Fallos detectados automáticamente, agrupados por categoría (con fragmentos):','Automatically detected issues, grouped by category (with excerpts):')];
+ let any=false;
+ for(const k of PR_CATS){const n=Number(rec.counts[k])||0;if(!n)continue;any=true;
+  out.push(`\n## ${lbl(k)}: ${n} (${prF1(prPer(rec,k))} ${pm})`);
+  rec.issues.filter(x=>x&&x.t===k&&Number.isInteger(x.s)&&Number.isInteger(x.e)&&x.e>x.s&&x.e<=rec.text.length).slice(0,6).forEach(x=>{
+   const frag=prClean(rec.text.slice(Math.max(0,x.s-55),Math.min(rec.text.length,x.e+55))).replace(/\s+/g,' ').trim().slice(0,160);
+   out.push(`- «${frag}» → ${tr('marcado','flagged')}: «${prClean(rec.text.slice(x.s,x.e)).slice(0,60)}» (${prMsg(x,rec.text)})`)})}
+ if(!any)out.push(tr('(no se detectó ningún fallo)','(no issues detected)'));
+ if(!DICT)out.push(tr('(La ortografía no se pudo revisar: falta el diccionario.)','(Spelling could not be checked: the dictionary is missing.)'));
+ if(prev.length){out.push('\n'+tr('Prácticas anteriores (fallos por mil palabras):','Previous practices (issues per thousand words):'));
+  prev.forEach(r=>{const parts=PR_CATS.filter(k=>(Number(r.counts[k])||0)>0).map(k=>`${lbl(k)} ${prF1(prPer(r,k))}`);
+   out.push(`- ${prDate(r.at)} · ${r.words} ${tr('palabras','words')}: ${parts.join(', ')||tr('sin fallos','no issues')}`)})}
+ out.push('\n'+tr('Escribe tu nota para el autor: explica, por categoría, por qué es un fallo y cómo evitarlo, apoyándote en los fragmentos citados. No juzgues la historia ni el tema. Si las prácticas anteriores muestran mejora o retroceso, coméntalo con tacto. Cierra con un consejo concreto para la próxima práctica.','Write your note to the author: explain, category by category, why each one is an issue and how to avoid it, relying on the quoted excerpts. Do not judge the story or the theme. If earlier practices show progress or a step back, mention it tactfully. Close with one concrete piece of advice for the next practice.'));
+ return[{role:'system',content:claraPracticePrompt()},{role:'user',content:out.join('\n')}]}
+function prJudgeMsgs(rec){
+ const max=Math.max(1000,Number(CFG().maxChars)||60000);let t=prClean(rec.text),cut=false;
+ if(t.length>max){t=t.slice(0,max);cut=true}
+ const extra=tr(
+  ' TAREA ESPECIAL: JUZGAR LA ESCRITURA. El autor te entrega su historia completa de práctica. Revisa SOLO la escritura: frases que no cierran bien o quedan a medias, sintaxis, concordancia (género, número, tiempos verbales), tildes diacríticas (tu/tú, el/él, si/sí, mas/más…), puntuación de diálogos, claridad y ritmo. PROHIBIDO criticar o valorar la originalidad, el género, la trama, los personajes, los temas o los gustos del autor: eso no se juzga aquí. Para cada observación cita el fragmento entre «comillas» y propón el arreglo concreto. Prioriza lo más importante (unas 8 observaciones como máximo), en prosa conversacional, suave y alentadora, y cierra con una frase tuya.',
+  ' SPECIAL TASK: JUDGE THE WRITING. The author hands you their full practice story. Review ONLY the writing: sentences that do not close well or trail off, syntax, agreement (gender, number, verb tenses), diacritic accents (tu/tú, el/él, si/sí, mas/más…), dialogue punctuation, clarity and rhythm. It is FORBIDDEN to criticise or assess originality, genre, plot, characters, themes or the author’s tastes: none of that is judged here. For each remark quote the fragment inside «guillemets» and propose the concrete fix. Prioritise what matters most (about 8 remarks at most), in conversational, gentle and encouraging prose, and close with a line of your own.');
+ const th=rec.theme;
+ const user=tr(`Tema del ejercicio (solo contexto, no se juzga): objeto «${th.obj}»; lugar «${th.lugar}»; conflicto «${th.conf}».${cut?'\n(El texto se recortó por su longitud.)':''}\n\n--- HISTORIA ---\n${t}\n--- FIN ---`,
+  `Exercise theme (context only, not judged): object “${th.obj}”; place “${th.lugar}”; conflict “${th.conf}”.${cut?'\n(The text was trimmed because of its length.)':''}\n\n--- STORY ---\n${t}\n--- END ---`);
+ return[{role:'system',content:claraPracticePrompt(extra)},{role:'user',content:user}]}
+async function prStream(rec,kind){
+ if(!prGuardReady())return;
+ const ctl=new AbortController();PR.ctl=ctl;PR.busy=kind;PR.err='';
+ const live=PR.live={rec,kind,text:'',emo:''};
+ if(PR.rec===rec)prPaintMain();
+ let raw='';
+ try{
+  const msgs=kind==='feedback'?await prNoteMsgs(rec):prJudgeMsgs(rec);
+  const any=await apiChat(msgs,d=>{raw+=d;const p=parseCompReply(raw,'clara');live.text=p.text;if(p.emo)live.emo=p.emo;if(PR.rec===rec)prPaintClaraSoon()},ctl.signal,{temp:COMP.clara.temp,minTokens:kind==='review'?1400:900});
+  if(!live.text&&!any)throw Object.assign(new Error(tr('El modelo devolvió una respuesta vacía. Prueba otro modelo.','The model returned an empty response. Try another model.')),{handled:true})
+ }catch(e){
+  if(e.name==='AbortError'){if(live.text)live.text+=tr('\n\n*(detenido)*','\n\n*(stopped)*')}
+  else{PR.err=e.handled?e.message:(/fetch|network|load failed/i.test(e.message)?tr('No se pudo conectar con el proveedor. Revisa la URL base y tu conexión.','Could not connect to the provider. Check the base URL and your connection.'):String(e.message||''))}
+ }
+ if(live.text){rec[kind]={text:live.text.slice(0,20000),emo:COMP_EMO.clara.includes(live.emo)?live.emo:'neutral',at:Date.now()};
+  if(!PR_GONE.has(rec)){try{await prPut(rec)}catch(e){toast(tr('No se pudo guardar la nota.','Could not save the note.'),{icon:'warn'})}}}
+ PR.ctl=null;PR.busy='';PR.live=null;
+ if(PR.rec===rec&&(PR.screen==='prResult'||PR.screen==='prRead'))prPaintMain()}
+/* ---------- Editar temas y palabras ---------- */
+function prRenderEdit(){const P=prCfg();
+ $('#prEdObj').value=P.themes.obj.join('\n');$('#prEdLugar').value=P.themes.lugar.join('\n');$('#prEdConf').value=P.themes.conf.join('\n');
+ $('#prEdOwn').value=P.ownWords.join('\n');$('#prEdMul').value=P.muletillas.join('\n')}
+function prSaveEdit(){
+ const ln=id=>prNormList($(id).value.split(/\r?\n/));
+ CFG().practice=prNormSettings({themes:{obj:ln('#prEdObj'),lugar:ln('#prEdLugar'),conf:ln('#prEdConf')},ownWords:ln('#prEdOwn'),muletillas:ln('#prEdMul'),mode:prCfg().mode});
+ persist();toast(tr('Temas y palabras guardados.','Themes and words saved.'));prGoHome()}
+/* ---------- eventos (delegados en #prOverlay: nada de handlers inline) ---------- */
+$('#prOverlay').addEventListener('click',e=>{
+ const mk=e.target.closest('mark.pr-m');if(mk){prShowTip(mk);return}
+ const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'){if(!e.target.closest('#prTip'))prHideTip();return}
+ switch(b.dataset.act){
+  case 'close':prClose();break;
+  case 'home':prGoHome();break;
+  case 'other':PR.theme=prRandomTheme();PR.deal=true;prRenderHome();break;
+  case 'discard':prDraftDel().catch(()=>{}).then(()=>{PR.theme=prRandomTheme();if(PR.screen==='prHome')prRenderHome()});break;
+  case 'mode':if(PR_MODES.includes(b.dataset.mode)){prCfg().mode=b.dataset.mode;persist();prRenderHome()}break;
+  case 'start':prStart();break;
+  case 'read':if(isSafeId(b.dataset.id))prOpenRead(b.dataset.id);break;
+  case 'edit':prShow('prEdit');prRenderEdit();break;
+  case 'edsave':prSaveEdit();break;
+  case 'wexit':prLeaveWrite();break;
+  case 'done':prFinish();break;
+  case 'stop':prAbort();break;
+  case 'ask':if(PR.rec)prStream(PR.rec,'feedback');break;
+  case 'judge':if(PR.rec)prStream(PR.rec,'review');break;
+  case 'del':prDelete();break;
+  case 'tip':prHideTip();break;
+ }});
+$('#prOverlay').addEventListener('change',e=>{const s=e.target;
+ if(s.dataset&&s.dataset.act==='cat'&&PR_CATS.includes(s.value)){PR.cat=s.value;prRenderHome()}});
+$('#prOverlay').addEventListener('input',e=>{if(e.target.id==='prText')prSaveDraftSoon()});
+$('#prOverlay').addEventListener('keydown',e=>{
+ if(e.target.id!=='prText'||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ const k=e.key.toLowerCase();
+ if(k==='b'){e.preventDefault();prFormat('bold')}else if(k==='i'){e.preventDefault();prFormat('italic')}else if(k==='u'){e.preventDefault();prFormat('underline')}});
+/* Escape (fase de captura, para ver los modales abiertos antes de que el manejador global los cierre): en Escribir sale al inicio guardando el borrador */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!document.body.classList.contains('pr-open')||modalStack.length)return;
+ if(PR.screen==='prWrite')prLeaveWrite();else if(PR.screen==='prHome')prClose();else prGoHome()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&document.body.classList.contains('pr-open')&&PR.screen==='prWrite')prSaveDraft()});
+window.addEventListener('pagehide',()=>{if(document.body.classList.contains('pr-open')&&PR.screen==='prWrite')prSaveDraft()});
 /* init */
 loadDict();
 applyFont();

@@ -280,7 +280,7 @@ no asumas que ya están cubiertos.
    - Atajos (N, T, F, Supr, Enter/E, C, +, -, 0, Esc) solo actúan en la pestaña Pizarra, sin modal abierto
      y sin foco en un campo de texto.
    - Pantalla completa (bSetFull): clase body.board-full que fija #boardWrap a toda la ventana y oculta #topbar y
-     #dock (viven en otra capa de apilamiento y taparían los controles), más requestFullscreen y bloqueo de
+     #dock (la barra de secciones horizontal de abajo; taparía los controles), más requestFullscreen y bloqueo de
      orientación horizontal cuando el navegador lo permite (Android/Chrome). iPhone no tiene ninguna de las dos
      APIs: ahí solo funciona el modo CSS. Los modales siguen funcionando porque se fullscreen-ea documentElement.
    - Animaciones: solo transform y opacity; sin transición mientras se arrastra (.drag); respetan
@@ -320,3 +320,35 @@ no asumas que ya están cubiertos.
    - NO vuelvas a llamar updateFindUI(true) desde el evento input: un textarea sin foco no pinta su
      selección, así que seleccionar exige ed.focus(), y las letras siguientes se escribían DENTRO del
      capítulo, pisando el texto.
+
+
+10. PRÁCTICA (añadido 2026-12-05)
+---------------------------------
+10.1 Datos
+   - Base IndexedDB APARTE: «marginalia-practica» (v1), almacenes «practicas» (registros, keyPath id) y «meta» (borrador con id
+     'draft'; NO entra al respaldo). No toques «marginalia-img», idb() ni idbReplace: Práctica usa prDb/prGet/prPut/prAll/prDel y
+     prReplaceAll (clear+put en UNA transacción, igual que idbReplace).
+   - Registro: {id,at,mode,theme:{obj,lugar,conf},text,words,counts,issues:[{t,s,e,key}] (máx. 400),feedback,review}. feedback/review:
+     null o {text,emo,at}. Los mensajes de las marcas NO se guardan: prMsg() los rehace al pintar.
+   - Configuración en state.settings.practice (themes, ownWords, muletillas, mode). mergeSettings la sanea con prNormSettings():
+     listas de strings de ≤80 caracteres, máx. 60 por lista, mode de lista blanca ('nativo'|'acompanado').
+10.2 Respaldo
+   - backupOut añade «practice» (sin el borrador). validateBackup llama a checkPracticeBackup(): ≤1000 registros, ids isSafeId únicos
+     (claim), at entero, mode de PR_MODES, text string (suma al MISMO tope BACKUP_MAX_TEXT vía addText), words entero acotado,
+     theme con 3 strings ≤200, counts solo con claves de PR_CATS (enteros 0..100000), issues ≤400 con t de PR_CATS, s/e enteros dentro
+     del texto y key ≤80, feedback/review con text ≤20000 y emo de COMP_EMO.clara. Devuelve registros nuevos y limpios.
+   - Si el respaldo NO trae «practice», la importación no toca las prácticas existentes. Si las trae, se reemplazan DESPUÉS de guardar
+     el estado; si falla, se restaura la copia previa (oldPr) y el estado anterior. No quites ese rollback.
+10.3 IA en Práctica
+   - La nota de Clara envía SOLO fragmentos (~120 caracteres alrededor de cada fallo, máx. 6 por categoría) y conteos; nunca el texto
+     completo. La excepción es «Juzgar historia», que envía la historia recortada a CFG().maxChars y prohíbe criticar originalidad,
+     género, trama, temas o gustos.
+   - Clara va SIEMPRE en modo suave en Práctica (claraPracticePrompt no lee CFG().claraHard).
+   - La clave se usa solo a través de apiChat (sección 2.6). prGuardReady() valida clave y modelo sin exigir una novela abierta.
+   - Todo texto del usuario o de la IA se pinta con esc() o mdLite(); los marcadores usan clases de lista blanca (PR_CATS).
+10.3b Análisis
+   - analyze() y ortoIssues() aceptan un ctx opcional (Práctica). Sin ctx leen la novela abierta (cur), así que Revisar no cambia.
+     Las reglas mul (muletillas) y larga (frases largas) solo corren con ctx; no están en DEF_SETTINGS.review.rules.
+10.4 Barra de secciones
+   - #dock es una barra horizontal fija abajo (sin panel, sin gesto de borde). Se oculta con write-full, read-full, board-full,
+     tl-open y pr-open; --dock vale 56px + safe-area solo cuando se ve.

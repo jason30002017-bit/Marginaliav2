@@ -63,7 +63,7 @@ El usuario prueba en su teléfono real. Lo que se ve bien en el navegador simula
 Pendientes de la pizarra (en curso):
 
 - Barra de herramientas de escritura minimizada, con botón pequeño para desplegarla.
-- Barra inferior: vertical, en el costado; al abrirla, se oscurece el fondo y se mueve la sección actual.
+- Barra inferior: horizontal, abajo (hecho); se oculta en pantalla completa.
 - «Ayuda» pasa a «Biblioteca», al inicio.
 - Tipo de línea vacío (guion), para no tener que elegir «otro».
 - Skins de líneas (rosada, morada, pentagramas, etc.). Línea simple con color como opción minimalista.
