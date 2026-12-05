@@ -25,7 +25,9 @@ Antes de cambiar código, leer `MARGINALIA-NO-TOCAR.txt` en la raíz del repo. A
 
 ## Restricciones técnicas
 
-- **Archivo único:** `index.html` es el sitio completo. No hay build, ni bundler, ni dependencias de npm. (Esta regla puede cambiar; si cambia, actualizar este archivo.)
+- **Ecosistema por carpetas, sin build:** Marginalia pasa a ser un ecosistema de apps en el mismo repo (mismo origen, así comparten IndexedDB). Hoy: `index.html` (escritura, aún en la raíz), `lanzador/` (galaxia 3D que abre las apps, en desarrollo) y `comun/` (código compartido). Más adelante: Marginalia se muda a `marginalia/`, el lanzador pasa a la raíz y llegan `cuarzo/` (dibujo) y el editor de imágenes. No hay build, ni bundler, ni npm en tiempo de ejecución: HTML y JS planos.
+- **Librerías:** solo copiadas al repo en `comun/vendor/<nombre>-<versión>/`, con versión fijada y licencia. Nunca desde CDN. Hoy: Three.js 0.187.0 (usado por el lanzador).
+- **Probar con servidor local**, no con `file://`: los módulos ES y el import map no cargan desde el disco. `.claude/launch.json` tiene «marginalia» (8765) y «lanzador» (8767).
 - **Sin claves de API en el código público.** Cualquier función con modelo externo debe usar una clave que el usuario ingresa y que queda solo en su navegador, o un proxy.
 - **Almacenamiento local con IndexedDB.** No hay sincronización entre dispositivos. Exportar e importar proyectos es la vía prevista.
 - **Personalización por datos** (pinceles, fuentes, paletas, plantillas), no por plugins JS de terceros.

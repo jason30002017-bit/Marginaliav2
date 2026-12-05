@@ -352,3 +352,28 @@ no asumas que ya están cubiertos.
 10.4 Barra de secciones
    - #dock es una barra horizontal fija abajo (sin panel, sin gesto de borde). Se oculta con write-full, read-full, board-full,
      tl-open y pr-open; --dock vale 56px + safe-area solo cuando se ve.
+
+
+11. LANZADOR Y ECOSISTEMA (añadido 2026-12-05)
+----------------------------------------------
+11.1 Estructura
+   - Mismo repo, mismo origen: las apps comparten IndexedDB y localStorage. No las separes en repos o
+     dominios distintos sin replantear cómo se pasan datos (p. ej. «dibujar portada» de Cuarzo a Marginalia).
+   - lanzador/index.html + lanzador/galaxia.js (módulo ES). Hoy la raíz sigue siendo Marginalia (index.html);
+     la mudanza a marginalia/ es un paso aparte y debe conservar los datos guardados.
+11.2 Three.js
+   - Copiado en comun/vendor/three-0.187.0/ (solo build/three.module.js, build/three.core.js, los pases de
+     postproceso usados y sus shaders, y LICENSE). Se carga con el import map del lanzador, rutas relativas.
+   - NUNCA desde CDN (agravaría el hallazgo 3.3). Para actualizar: carpeta nueva con la versión en el nombre,
+     cambiar el import map y borrar la anterior. No uses rangos flotantes.
+11.3 Datos y DOM
+   - APPS (galaxia.js) es texto constante del código. ARTE_SVG son dibujos fijos: el único innerHTML del lanzador,
+     sin datos del usuario. Todo lo demás entra con textContent/createElement.
+   - El lanzador NO lee ni escribe IndexedDB ni localStorage. Si algún día muestra datos del usuario (p. ej. el
+     último libro abierto), deben pasar por esc() o textContent.
+   - Sin eval, sin handlers inline. Las texturas se generan en canvas: no hay imágenes externas salvo assets/.
+11.4 Rendimiento y accesibilidad
+   - Niveles de calidad (NIVELES): mide fps al inicio y baja partículas, pixelRatio y bloom si no llega a ~45.
+     Se pausa con visibilitychange. prefers-reduced-motion: galaxia quieta y sin vuelo.
+   - Cada app tiene un <button> real en #apps (teclado y lector de pantalla). Sin WebGL, body.sin-webgl muestra
+     esos botones como menú simple. No quites ninguno de los dos caminos.
