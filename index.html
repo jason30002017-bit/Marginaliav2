@@ -377,15 +377,17 @@ body.board-full #dockScrim,body:not(.in-app) #dockScrim{display:none}
 #writeMain{display:flex;flex-direction:column;min-height:0;min-width:0;max-width:100%;padding:6px 6px 8px}
 @media(min-width:980px){#writeMain{padding:14px 14px 10px}}
 #tab-write.on{padding-bottom:0}
-.wt-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+/* Tira fina sobre la hoja: capítulos, modos y botones según el modo (en el flujo, no flota) */
+#sheetBar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-height:40px;margin-bottom:6px;max-width:100%}
+#sheetBar .sb-right{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+#sheetBar .btn{flex:none}
+#sheetBar .sb-find,#sheetBar .sb-wfull,#sheetBar .sb-pdf,#sheetBar .sb-rfull{display:none}
+body.mode-write #sheetBar .sb-find,body.mode-review #sheetBar .sb-find,body.mode-write #sheetBar .sb-wfull,body.mode-read #sheetBar .sb-pdf,body.mode-read #sheetBar .sb-rfull{display:inline-flex}
+@media(max-width:600px){#sheetBar .lbl{display:none}#sheetBar #wordCount{display:none}}
 #btnDrawer{display:inline-flex}
 @media(min-width:980px){#btnDrawer{display:none}}
-#chTitle{font-family:var(--serif);font-weight:600;font-size:17px;flex:1;min-width:150px;background:transparent;border-color:transparent;padding:6px 9px}
-#chTitle:hover{border-color:var(--line)}
+#chTitle{font-family:var(--serif);font-weight:600;font-size:16px;width:100%;max-width:100%;padding:6px 9px}
 #wordCount{font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
-.wt-actions{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.wt-actions .lbl{display:none}
-@media(min-width:700px){.wt-actions .lbl{display:inline}}
 #reviewBar{display:none;align-items:center;gap:8px;margin-bottom:9px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
 #reviewBar.on{display:flex}
 #reviewBar select{width:auto;padding:6px 30px 6px 10px;font-size:13px}
@@ -414,20 +416,27 @@ body.board-full #dockScrim,body:not(.in-app) #dockScrim{display:none}
 .sp-foot{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .sp-swatch{width:44px;height:30px;border-radius:7px;border:1px solid var(--line);overflow:hidden;position:relative;flex:none}
 /* ---------- barra de formato y tipografía ---------- */
-#formatBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px;padding:5px 8px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-#formatBar.hidden,#formatBar.collapsed{display:none}
-#btnFmt{min-width:36px;min-height:36px;justify-content:center;padding:4px 8px}
-#btnFmt .fmt-aa{font-family:var(--serif);font-weight:700;font-size:15px;line-height:1;letter-spacing:-.02em}
-#btnFmt[aria-expanded=true]{background:color-mix(in srgb,var(--verdin) 14%,var(--surface));color:var(--verdin);border-color:var(--verdin)}
-#fontPick{width:auto;min-width:155px;padding:5px 28px 5px 9px;font-size:12.5px;font-weight:700;border-radius:8px;background-color:var(--surface2)}
-.fmt-sep{width:1px;height:20px;background:var(--line);margin:0 2px}
+#fontPick{max-width:100%;width:auto;min-width:155px;padding:5px 28px 5px 9px;font-size:12.5px;font-weight:700;border-radius:8px;background-color:var(--surface2)}
 .fmt-btn{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;font-size:13.5px;color:var(--ink2);border:1px solid transparent;transition:background .12s,color .12s,border-color .12s}
 .fmt-btn:hover{background:var(--surface2);color:var(--ink);border-color:var(--line)}
 .fmt-btn:active{transform:scale(.96)}
 .fmt-btn[aria-pressed=true]{background:var(--surface2);color:var(--ink);border-color:var(--line2)}
 .fmt-all{font-size:12px;font-weight:700}
-#formatBar .fmt-hint{margin-left:auto;font-size:11px;color:var(--ink2);display:none}
-@media(min-width:740px){#formatBar .fmt-hint{display:inline}}
+#customPanel{display:none;flex-direction:column;gap:10px;margin-bottom:9px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;max-width:100%}
+#customPanel:not([hidden]){display:flex}
+#customPanel .cp-sec{display:flex;flex-direction:column;gap:6px}
+#customPanel .cp-title{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+#customPanel .cp-row,#customPanel .cp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#customPanel .cp-pick{flex-direction:column;align-items:flex-start}
+#customPanel .cp-pick[hidden]{display:none}
+#customPanel .cp-count{font-size:12.5px;color:var(--ink)}
+#customPanel .cp-hint{font-size:11px;color:var(--ink2)}
+#btnCustom[aria-expanded=true]{background:color-mix(in srgb,var(--verdin) 14%,var(--surface));color:var(--verdin);border-color:var(--verdin)}
+.pa-list{max-width:68ch}
+.pa-block{padding:4px 10px;margin-bottom:6px;border:1px solid transparent;border-left:3px solid transparent;border-radius:8px;cursor:pointer;text-align:var(--editor-align,left);overflow-wrap:anywhere}
+.pa-block:hover{background:color-mix(in srgb,var(--verdin) 6%,transparent)}
+.pa-block.on{background:color-mix(in srgb,var(--verdin) 14%,transparent);border-color:var(--verdin)}
+.pa-block.al-left{text-align:left}.pa-block.al-center{text-align:center}.pa-block.al-right{text-align:right}.pa-block.al-justify{text-align:justify}
 /* ---------- buscador en capítulo ---------- */
 #findBar{display:none;flex-direction:column;gap:7px;margin-bottom:9px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--verdin);border-radius:10px}
 #findBar.on{display:flex}
@@ -460,26 +469,14 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 #editorWrap{--sheet-text:var(--ink);--sheet-accent:var(--rubro);--edh:max(320px,calc(100vh - var(--topbar) - 22px));position:relative;height:var(--edh);min-height:320px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--shadow2)}
 @supports (height:100dvh){#editorWrap{--edh:max(320px,calc(100dvh - var(--topbar) - 22px))}}
 @media(min-width:980px){#editorWrap{--edh:max(320px,calc(100vh - var(--topbar) - 30px))}@supports (height:100dvh){#editorWrap{--edh:max(320px,calc(100dvh - var(--topbar) - 30px))}}}
-/* Herramientas: la rana vive en una ancla sticky de alto 0 FUERA de #editorWrap (que tiene overflow:hidden y rompería el sticky). Así queda pegada bajo la barra superior aunque la página se desplace. */
 #sheetArea{position:relative}
-#wtAnchor{position:sticky;top:var(--topbar);height:0;z-index:20}
-#btnTools{position:absolute;right:10px;top:8px;z-index:22;height:40px;padding:0 14px 0 9px;gap:6px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--verdin);background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid color-mix(in srgb,var(--verdin) 30%,var(--line));box-shadow:0 2px 10px rgba(30,40,30,.16);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:.78;transition:opacity .15s}
-#btnTools svg{width:23px;height:23px}
-#btnTools:hover,#btnTools:focus-visible,#btnTools[aria-expanded=true]{opacity:1}
-#btnTools[aria-expanded=true]{background:color-mix(in srgb,var(--verdin) 16%,var(--surface))}
-/* abierto: vuelve a ser un círculo solo con la rana, para caber en el hueco que el panel le reserva (padding-right 58px) */
-#btnTools[aria-expanded=true]{width:40px;padding:0}
-#btnTools[aria-expanded=true] .bt-lbl{display:none}
-#wtPanel{position:absolute;left:0;right:0;top:0;z-index:21;max-height:calc(100dvh - var(--topbar) - 16px);overflow-y:auto;padding:10px 58px 4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px);transition:transform .2s ease,opacity .2s ease,visibility 0s linear .2s}
-#wtPanel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:transform .2s ease,opacity .2s ease,visibility 0s}
-@media(prefers-reduced-motion:reduce){#wtPanel,#wtPanel.open,#btnTools{transition:none}}
 #sheetBg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #sheetBg .sb-img{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 #sheetBg .sb-veil{position:absolute;inset:0}
 #sheetBg .sb-pat{position:absolute;inset:0}
-#editor{text-align:var(--editor-align,left);position:relative;z-index:1;width:100%;height:100%;border:none;border-radius:0;background:transparent;font-family:var(--editor-font);font-size:17.5px;line-height:31px;padding:18px 52px 40vh 22px;caret-color:var(--sheet-accent);color:var(--sheet-text);resize:none;outline:none!important}
+#editor{text-align:var(--editor-align,left);position:relative;z-index:1;width:100%;height:100%;border:none;border-radius:0;background:transparent;font-family:var(--editor-font);font-size:17.5px;line-height:31px;padding:18px 22px 40vh 22px;caret-color:var(--sheet-accent);color:var(--sheet-text);resize:none;outline:none!important}
 #editor::placeholder{color:color-mix(in srgb,var(--sheet-text) 45%,transparent)}
-#reviewView,#readView{text-align:var(--editor-align,left);position:relative;z-index:1;display:none;height:100%;overflow-y:auto;font-family:var(--editor-font);font-size:17.5px;line-height:1.78;padding:20px 52px 40vh 24px;color:var(--sheet-text)}
+#reviewView,#readView{text-align:var(--editor-align,left);position:relative;z-index:1;display:none;height:100%;overflow-y:auto;font-family:var(--editor-font);font-size:17.5px;line-height:1.78;padding:20px 24px 40vh 24px;color:var(--sheet-text)}
 #reviewView{padding:0;overflow:hidden}
 .rev-layout{display:grid;grid-template-columns:1fr;height:100%}
 @media(min-width:900px){.rev-layout{grid-template-columns:minmax(0,1fr) clamp(325px,32vw,400px)}}
@@ -525,6 +522,10 @@ mark.find-hit.cur{background:color-mix(in srgb,var(--ambar) 58%,transparent);out
 #readView .read-col{max-width:66ch;margin:0 auto}
 #readView p{margin-bottom:.4em;text-indent:1.5em}
 #readView p.first{text-indent:0}
+#readView p.al-left{text-align:left}
+#readView p.al-center{text-align:center;text-indent:0}
+#readView p.al-right{text-align:right;text-indent:0}
+#readView p.al-justify{text-align:justify}
 .dropcap{float:left;font-size:3.1em;line-height:.82;padding:.06em .1em 0 0;font-weight:600;color:var(--sheet-accent)}
 .scene-break{text-align:center;color:var(--ink2);letter-spacing:.6em;margin:1.1em 0;text-indent:0!important}
 mark{padding:0 1px;border-radius:3px;cursor:pointer;border-bottom:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);color:inherit}
@@ -1071,6 +1072,35 @@ details.imp-prev summary::-webkit-details-marker{display:none}
 .bruler.hot .bc-col{background-color:color-mix(in srgb,var(--rc) 12%,transparent)}
 .bruler.sel .bruler-bar{outline:2.5px solid var(--ink);outline-offset:2px}
 .bruler-name{position:absolute;left:6px;top:-46px;font-weight:800;font-size:13px;color:color-mix(in srgb,var(--rc) 80%,var(--ink));white-space:nowrap}
+/* Escritura en pantalla completa: solo el texto y unos pocos botones discretos */
+#wfExit,#wfBar{display:none}
+body.write-full,body.read-full{overflow:hidden}
+body.write-full #topbar,body.write-full #dock,body.write-full #dockToggle,body.write-full #dockScrim,body.write-full #drawerScrim,body.write-full #chSidebar,body.write-full #sheetBar,body.write-full #reviewBar,body.write-full #sheetPanel,body.write-full #galleryPanel,body.write-full #findBar,
+body.read-full #topbar,body.read-full #dock,body.read-full #dockToggle,body.read-full #dockScrim,body.read-full #drawerScrim,body.read-full #chSidebar,body.read-full #sheetBar,body.read-full #reviewBar,body.read-full #customPanel,body.read-full #sheetPanel,body.read-full #galleryPanel,body.read-full #findBar{display:none!important}
+body.write-full #tab-write.on,body.read-full #tab-write.on{display:block;padding:0}
+body.write-full #editorWrap,body.read-full #editorWrap{position:fixed;inset:0;z-index:58;height:auto;min-height:0;border:none;border-radius:0;box-shadow:none}
+body.write-full #editor{padding:calc(56px + env(safe-area-inset-top)) max(22px,calc((100% - 46rem)/2),calc(env(safe-area-inset-right) + 14px)) 40vh max(22px,calc((100% - 46rem)/2),calc(env(safe-area-inset-left) + 14px))}
+body.write-full #wfExit{display:inline-flex}
+body.write-full #wfBar{display:flex}
+#wfExit,#wfBar{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));gap:6px;align-items:center;opacity:.55;transition:opacity .15s}
+#wfExit{left:max(10px,env(safe-area-inset-left))}
+#wfBar{right:max(10px,env(safe-area-inset-right))}
+#wfExit:hover,#wfExit:focus-visible,#wfBar:hover,#wfBar:focus-within{opacity:1}
+#wfExit,#wfBar button{height:32px;min-width:32px;padding:0 9px;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:8px}
+#wfBar button{display:inline-flex}
+#wfExit .ic{width:15px;height:15px}
+#wfMoreWrap{position:relative}
+#wfMore{display:none;position:absolute;right:0;top:38px;flex-direction:column;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow2)}
+#wfMore.on{display:flex}
+@media(prefers-reduced-motion:reduce){#wfExit,#wfBar{transition:none}}
+/* Lectura en pantalla completa (el PDF y el botón de pantalla completa viven en #sheetBar) */
+#rfExit{display:none;position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));height:32px;min-width:32px;padding:0 9px;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:8px;opacity:.6;transition:opacity .3s}
+#rfExit .ic{width:15px;height:15px}
+body.read-full #rfExit{display:inline-flex}
+body.read-full #rfExit.idle{opacity:.15}
+body.read-full #rfExit:hover,body.read-full #rfExit:focus-visible{opacity:1}
+body.read-full #readView{padding:calc(56px + env(safe-area-inset-top)) max(22px,calc((100% - 42rem)/2),calc(env(safe-area-inset-right) + 14px)) 40vh max(22px,calc((100% - 42rem)/2),calc(env(safe-area-inset-left) + 14px))}
+@media(prefers-reduced-motion:reduce){#rfExit{transition:none}}
 body.board-full{overflow:hidden}
 body.board-full #topbar,body.board-full #dock,body.board-full #dockToggle{display:none}
 body.board-full #boardWrap{position:fixed;inset:0;z-index:58;height:auto;min-height:0;border:none;border-radius:0}
@@ -1325,7 +1355,7 @@ body.tl-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.hj-flyer.drop,#boardWrap.bw-in{animation:none}.hj-tab,.hj-piece{transition:none}}
 </style>
 </head>
-<body>
+<body class="mode-write">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
 <filter id="hjToner"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -1485,13 +1515,70 @@ body.tl-open{overflow:hidden}
           <button class="btn btn-sm" id="btnRepAll">Todos</button>
         </div>
       </div>
+      <div id="sheetArea">
+        <div id="sheetBar">
+          <button class="btn btn-icon" id="btnDrawer" aria-label="Capítulos"><svg class="ic"><use href="#i-menu"/></svg></button>
+          <div class="seg" id="modeSeg">
+            <button data-mode="write" class="on">Escribir</button>
+            <button data-mode="review">Revisar</button>
+            <button data-mode="read">Leer</button>
+          </div>
+          <div class="sb-right">
+            <span id="wordCount">0 palabras</span>
+            <button class="btn btn-sm sb-find" id="btnFind" title="Buscar en el capítulo (Ctrl+F)" aria-label="Buscar en el capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-search"/></svg><span class="lbl">Buscar</span></button>
+            <button class="btn btn-sm sb-wfull" id="btnWriteFull" title="Pantalla completa" aria-label="Pantalla completa"><svg class="ic" style="width:15px;height:15px"><use href="#i-expand"/></svg><span class="lbl">Pantalla completa</span></button>
+            <button class="btn btn-sm sb-pdf" id="btnExport" type="button" title="Exportar PDF"><svg class="ic" style="width:15px;height:15px"><use href="#i-print"/></svg><span class="lbl">PDF</span></button>
+            <button class="btn btn-sm sb-rfull" id="btnReadFull" type="button" title="Pantalla completa" aria-label="Pantalla completa"><svg class="ic" style="width:15px;height:15px"><use href="#i-expand"/></svg><span class="lbl">Pantalla completa</span></button>
+          </div>
+        </div>
       <div id="reviewBar">
+        <button class="btn btn-sm" id="btnCustom" type="button" aria-expanded="false" aria-controls="customPanel">Personalizar</button>
         <select id="reviewWin" aria-label="Cercanía de repeticiones">
           <option value="20">Muy cerca · 20 palabras</option>
           <option value="40" selected>Cerca · 40 palabras</option>
           <option value="80">Amplio · 80 palabras</option>
         </select>
         <span id="ruleChips" style="display:flex;gap:6px"></span>
+      </div>
+      <div id="customPanel" hidden>
+        <div class="cp-sec" id="cpChap">
+          <span class="cp-title" id="cpTitChapter">Capítulo</span>
+          <input id="chTitle" placeholder="Capítulo 1" aria-label="Título del capítulo">
+          <span class="cp-title" id="cpTitChap">Todo el capítulo</span>
+          <div class="cp-row"><button class="fmt-btn fmt-al" type="button" data-align="left" title="Alinear a la izquierda" aria-label="Alinear a la izquierda" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button class="fmt-btn fmt-al" type="button" data-align="center" title="Centrar" aria-label="Centrar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button class="fmt-btn fmt-al" type="button" data-align="right" title="Alinear a la derecha" aria-label="Alinear a la derecha" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button><button class="fmt-btn fmt-al" type="button" data-align="justify" title="Justificar" aria-label="Justificar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button><button class="fmt-btn fmt-all" id="alignAll" type="button" title="Aplicar la alineación a todos los capítulos" aria-label="Aplicar la alineación a todos los capítulos" aria-pressed="false">Todos los capítulos</button></div>
+        </div>
+        <div class="cp-sec" id="cpPara">
+          <span class="cp-title" id="cpTitPara">Párrafos</span>
+          <div class="cp-row"><button class="btn btn-sm" id="btnPickPara" type="button" aria-pressed="false">Elegir párrafos</button></div>
+          <div class="cp-pick" id="cpPick" hidden>
+            <span class="cp-count" id="cpCount" aria-live="polite">0 párrafos elegidos</span>
+            <div class="cp-row" id="cpParaAl"><button class="fmt-btn fmt-al" type="button" data-align="left" title="Alinear a la izquierda" aria-label="Alinear a la izquierda" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button class="fmt-btn fmt-al" type="button" data-align="center" title="Centrar" aria-label="Centrar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button class="fmt-btn fmt-al" type="button" data-align="right" title="Alinear a la derecha" aria-label="Alinear a la derecha" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button><button class="fmt-btn fmt-al" type="button" data-align="justify" title="Justificar" aria-label="Justificar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button></div>
+            <div class="cp-row"><button class="btn btn-sm" id="btnParaClear" type="button">Quitar</button><button class="btn btn-sm" id="btnParaAll" type="button">Todos</button><button class="btn btn-sm btn-pri" id="btnParaDone" type="button">Listo</button></div>
+          </div>
+        <div class="cp-sec" id="cpFmt">
+          <span class="cp-title" id="cpTitFmt">Formato</span>
+          <div class="cp-row">
+            <select id="fontPick" aria-label="Tipografía del manuscrito">
+              <option value="literata">Literata (Editorial)</option>
+              <option value="lora">Lora (Novela clásica)</option>
+              <option value="garamond">EB Garamond (Literaria)</option>
+              <option value="manrope">Manrope (Sans limpia)</option>
+              <option value="mono">JetBrains Mono (Máquina)</option>
+            </select>
+            <button class="btn btn-sm" id="btnSheet" title="Fondo de la hoja"><svg class="ic" style="width:15px;height:15px;color:var(--oro)"><use href="#i-sheet"/></svg><span class="lbl">Hoja</span></button>
+            <button class="btn btn-sm" id="btnInsertImg" title="Insertar imagen"><svg class="ic" style="width:15px;height:15px"><use href="#i-image"/></svg><span class="lbl">Imagen</span></button>
+            <button class="btn btn-sm" id="btnGallery" title="Imágenes de este capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-copy"/></svg><span class="lbl">Galería</span><span id="galCount"></span></button>
+          </div>
+        </div>
+        <div class="cp-sec" id="cpMore">
+          <span class="cp-title" id="cpTitMore">Más</span>
+          <div class="cp-row">
+            <button class="btn btn-sm" id="btnConsult"><svg class="ic" style="width:15px;height:15px;color:var(--verdin)"><use href="#i-frog"/></svg><span class="lbl">Consultar al compañero</span></button>
+            <button class="btn btn-sm btn-ghost" id="btnDelCh" title="Borrar capítulo" style="color:var(--peligro)"><svg class="ic" style="width:15px;height:15px"><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+          <span class="cp-hint" id="cpHint">La marca [[centro]] se ve en Escribir; en Leer y en el PDF no.</span>
+        </div>
       </div>
 
       <div id="sheetPanel">
@@ -1555,59 +1642,24 @@ body.tl-open{overflow:hidden}
         <div class="hint" style="margin-bottom:10px">Cada imagen es una línea <b>[[img:…]]</b> dentro del texto. Muévela o bórrala como cualquier texto. La IA no ve las imágenes, solo su pie de foto.</div>
         <div class="gal-grid" id="galGrid"></div>
       </div>
-      <div id="sheetArea">
-        <div id="wtAnchor">
-          <button type="button" id="btnTools" title="Herramientas" aria-expanded="false" aria-controls="wtPanel"><svg class="ic" aria-hidden="true"><use href="#i-frog"/></svg><span class="bt-lbl">Herramientas</span></button>
-          <div id="wtPanel" role="region" aria-label="Herramientas de escritura" inert>
-        <div class="wt-row">
-          <button class="btn btn-icon" id="btnDrawer" aria-label="Capítulos"><svg class="ic"><use href="#i-menu"/></svg></button>
-          <input id="chTitle" placeholder="Capítulo 1" aria-label="Título del capítulo">
-          <div class="seg" id="modeSeg">
-            <button data-mode="write" class="on">Escribir</button>
-            <button data-mode="review">Revisar</button>
-            <button data-mode="read">Leer</button>
-          </div>
-        </div>
-        <div class="wt-row">
-          <span id="wordCount">0 palabras</span>
-          <div class="wt-actions">
-            <button class="btn btn-sm" id="btnFmt" type="button" title="Mostrar herramientas de formato" aria-label="Mostrar herramientas de formato" aria-expanded="false" aria-controls="formatBar"><span class="fmt-aa" aria-hidden="true">Aa</span></button>
-            <button class="btn btn-sm" id="btnFind" title="Buscar en el capítulo (Ctrl+F)" aria-label="Buscar en el capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-search"/></svg><span class="lbl">Buscar</span></button>
-            <button class="btn btn-sm" id="btnSheet" title="Fondo de la hoja"><svg class="ic" style="width:15px;height:15px;color:var(--oro)"><use href="#i-sheet"/></svg><span class="lbl">Hoja</span></button>
-            <button class="btn btn-sm" id="btnConsult"><svg class="ic" style="width:15px;height:15px;color:var(--verdin)"><use href="#i-frog"/></svg><span class="lbl">Consultar al compañero</span></button>
-            <button class="btn btn-sm" id="btnInsertImg" title="Insertar imagen"><svg class="ic" style="width:15px;height:15px"><use href="#i-image"/></svg><span class="lbl">Imagen</span></button>
-            <button class="btn btn-sm" id="btnGallery" title="Imágenes de este capítulo"><svg class="ic" style="width:15px;height:15px"><use href="#i-copy"/></svg><span class="lbl">Galería</span><span id="galCount"></span></button>
-            <button class="btn btn-sm" id="btnExport" title="Exportar PDF"><svg class="ic" style="width:15px;height:15px"><use href="#i-print"/></svg><span class="lbl">PDF</span></button>
-            <button class="btn btn-sm btn-ghost" id="btnDelCh" title="Borrar capítulo" style="color:var(--peligro)"><svg class="ic" style="width:15px;height:15px"><use href="#i-trash"/></svg></button>
-          </div>
-        </div>
-        <div id="formatBar" class="collapsed">
-          <select id="fontPick" aria-label="Tipografía del manuscrito">
-            <option value="literata">Literata (Editorial)</option>
-            <option value="lora">Lora (Novela clásica)</option>
-            <option value="garamond">EB Garamond (Literaria)</option>
-            <option value="manrope">Manrope (Sans limpia)</option>
-            <option value="mono">JetBrains Mono (Máquina)</option>
-          </select>
-          <span class="fmt-sep"></span>
-          <button class="fmt-btn" data-fmt="bold" title="Negrita (Ctrl+B)" aria-label="Negrita"><b>N</b></button>
-          <button class="fmt-btn" data-fmt="italic" title="Cursiva (Ctrl+I)" aria-label="Cursiva"><i style="font-family:var(--serif)">K</i></button>
-          <button class="fmt-btn" data-fmt="underline" title="Subrayado (Ctrl+U)" aria-label="Subrayado"><u>S</u></button>
-          <span class="fmt-sep"></span>
-          <button class="fmt-btn fmt-al" data-align="left" title="Alinear a la izquierda" aria-label="Alinear a la izquierda" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
-          <button class="fmt-btn fmt-al" data-align="center" title="Centrar" aria-label="Centrar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
-          <button class="fmt-btn fmt-al" data-align="right" title="Alinear a la derecha" aria-label="Alinear a la derecha" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
-          <button class="fmt-btn fmt-al" data-align="justify" title="Justificar" aria-label="Justificar" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
-          <button class="fmt-btn fmt-all" id="alignAll" type="button" title="Aplicar la alineación a todos los capítulos" aria-label="Aplicar la alineación a todos los capítulos" aria-pressed="false">Todos</button>
-          <span class="fmt-hint">**negrita** · *cursiva* · __subrayado__ (visible en Leer y PDF)</span>
-        </div>
-          </div>
-        </div>
         <div id="editorWrap">
           <div id="sheetBg"><div class="sb-img"></div><div class="sb-veil"></div><div class="sb-pat"></div></div>
           <textarea id="editor" spellcheck="false" placeholder="Escribe aquí. La ortografía la marca tu teclado; las repeticiones las marca Revisar."></textarea>
           <div id="reviewView"></div>
+          <button type="button" id="rfExit" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span id="rfExitLbl">Salir</span></button>
           <div id="readView"></div>
+          <button type="button" id="wfExit" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span id="wfExitLbl">Salir</span></button>
+          <div id="wfBar">
+            <button type="button" id="wfBold" title="Negrita (Ctrl+B)" aria-label="Negrita"><b>N</b></button>
+            <button type="button" id="wfItalic" title="Cursiva (Ctrl+I)" aria-label="Cursiva"><i style="font-family:var(--serif)">K</i></button>
+            <div id="wfMoreWrap">
+              <button type="button" id="wfMoreBtn" title="Más" aria-label="Más" aria-expanded="false" aria-controls="wfMore">⋯</button>
+              <div id="wfMore">
+                <button type="button" id="wfDash" title="Guion largo" aria-label="Guion largo">—</button>
+                <button type="button" id="wfAmp" title="Separador &amp;" aria-label="Separador &amp;">&amp;</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1819,7 +1871,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
 const LS='marginalia.v1', LSK='marginalia.apikey';
 const IMG_RE=/\[\[img:([^\]]+)\]\]/g;
-const maskImgs=t=>t.replace(/\[\[img:[^\]]*\]\]/g,m=>' '.repeat(m.length));
+const PARA_MARK_RE=/\[\[(?:izquierda|centro|derecha|justificar)\]\]/g;
+const maskImgs=t=>t.replace(/\[\[img:[^\]]*\]\]/g,m=>' '.repeat(m.length)).replace(PARA_MARK_RE,m=>' '.repeat(m.length));
 const wc=t=>(maskImgs(t||'').match(/\S+/g)||[]).length;
 const novelWords=n=>n.chapters.reduce((a,c)=>a+wc(c.text),0);
 function relTime(ts){const d=Date.now()-ts,m=Math.floor(d/60000),en=L()==='en';
@@ -1984,6 +2037,15 @@ const BOARD_TAG_COLORS={
 const BOARD_TAG_TYPES=['personaje','antagonista','asesino'],BOARD_MAX_TAGTEXT=24;
 const BOARD_NOTE_SIZE=168;
 const CH_ALIGNS=['left','center','right','justify'];
+/* Alineación por párrafo: marca al inicio del bloque. Lista blanca fija; el valor termina en una clase CSS (al-*). */
+const PARA_ALIGNS={izquierda:'left',centro:'center',derecha:'right',justificar:'justify'};
+const PARA_AL_RE=/^\[\[(izquierda|centro|derecha|justificar)\]\][ \t]*/;
+const PARA_MARK_STRIP=/\[\[(?:izquierda|centro|derecha|justificar)\]\][ \t]*/g;
+let paPick=false,paSel=new Set(),paChId=null;/* selector de párrafos (Revisar > Personalizar) */
+const PARA_NAMES={left:'izquierda',center:'centro',right:'derecha',justify:'justificar'};
+function paraAlign(block){const b=String(block||''),m=PARA_AL_RE.exec(b);
+ if(!m||!Object.prototype.hasOwnProperty.call(PARA_ALIGNS,m[1]))return{align:'',text:b};
+ return{align:PARA_ALIGNS[m[1]],text:b.slice(m[0].length)}}
 const BOARD_LINKS={
  guion:{es:'Guion (sin tipo)',en:'Dash (no type)'},
  pareja:{es:'Pareja',en:'Partners'},
@@ -2295,10 +2357,10 @@ function setStage(emo,line){
  setTimeout(finish,reduced?350:2350);
 })();
 /* ============ library ============ */
-function showLibrary(){clHide();if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();closeDock();renderLibrary();window.scrollTo(0,0)}
+function showLibrary(){setWriteFull(false);setReadFull(false);clHide();if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();closeDock();renderLibrary();window.scrollTo(0,0)}
 function openNovel(id){clHide();cur=state.novels.find(n=>n.id===id);if(!cur)return;curChId=cur.chapters[0].id;selMode=false;selSet.clear();chQuery='';$('#chSearch').value='';
  document.body.classList.add('in-app');$('#novelTitle').value=cur.title;
- setFmtOpen(false);setToolsOpen(false);setTab('write');setMode('write');loadChapter(curChId,true);renderSidebar();renderNotesBadge();persist();refreshCand();window.scrollTo(0,0)}
+ setTab('write');setMode('write');loadChapter(curChId,true);renderSidebar();renderNotesBadge();persist();refreshCand();window.scrollTo(0,0)}
 $('#btnBack').onclick=()=>{persist();showLibrary()};
 $('#novelTitle').addEventListener('input',e=>{if(!cur)return;cur.title=e.target.value;touch()});
 const POND_QUOTES={
@@ -2618,7 +2680,7 @@ function updateCounts(){const c=curCh();if(!c)return;$('#wordCount').textContent
  const ids=[...new Set([...c.text.matchAll(IMG_RE)].map(m=>m[1]))];$('#galCount').textContent=ids.length?` (${ids.length})`:''}
 $('#chTitle').addEventListener('input',e=>{const c=curCh();if(!c)return;c.title=e.target.value;touch();renderSidebar()});
 $('#chSearch').addEventListener('input',e=>{chQuery=e.target.value;renderSidebar()});
-$('#btnAddCh').onclick=()=>{const c=newChapter();cur.chapters.push(c);touch();persist();loadChapter(c.id);closeDrawer();setToolsOpen(true);$('#chTitle').focus({preventScroll:true});toast(tr('Capítulo creado','Chapter created'))};
+$('#btnAddCh').onclick=()=>{const c=newChapter();cur.chapters.push(c);touch();persist();loadChapter(c.id);closeDrawer();if(mode==='review'&&!$('#customPanel').hidden)$('#chTitle').focus({preventScroll:true});else if(mode==='write')$('#editor').focus({preventScroll:true});toast(tr('Capítulo creado','Chapter created'))};
 $('#btnSelMode').onclick=()=>{selMode=!selMode;selSet.clear();renderSidebar()};
 $('#btnBulkCancel').onclick=()=>{selMode=false;selSet.clear();renderSidebar()};
 $('#btnBulkAll').onclick=()=>{if(selSet.size===cur.chapters.length)selSet.clear();else cur.chapters.forEach(c=>selSet.add(c.id));renderSidebar()};
@@ -2646,7 +2708,7 @@ function closeDrawer(){$('#chSidebar').classList.remove('open');$('#drawerScrim'
 $('#btnDrawer').onclick=()=>{$('#chSidebar').classList.add('open');$('#drawerScrim').classList.add('on')};
 $('#drawerScrim').onclick=closeDrawer;
 /* ============ tabs / modes ============ */
-function setTab(t){tab=t;clHide();setToolsOpen(false);$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+function setTab(t){tab=t;clHide();if(t!=='write'){setWriteFull(false);setReadFull(false)}$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
  $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
  if(t==='history')renderHistory();if(t==='board')renderBoard();else bLeave();if(t==='companion'){buildPond();renderCompanionMeta();renderNotes();setStage('saludo',COMP[CFG().persona].say.idle());maybeStartChatIntro()}if(t==='settings')renderSettings();
  if(t==='write'){renderMode();paintSheet()}
@@ -2690,26 +2752,10 @@ document.addEventListener('keydown',e=>{
  addEventListener('touchend',()=>{g=null},{passive:true});
  addEventListener('touchcancel',()=>{g=null},{passive:true});
 })();
-/* barra de formato: plegada por defecto (no se guarda el estado) */
-function fmtSync(){const o=!$('#formatBar').classList.contains('collapsed'),t=o?tr('Ocultar herramientas de formato','Hide formatting tools'):tr('Mostrar herramientas de formato','Show formatting tools');
- const b=$('#btnFmt');b.setAttribute('aria-expanded',String(o));b.title=t;b.setAttribute('aria-label',t)}
-/* panel de herramientas (rana): se despliega desde arriba sobre la hoja; empieza cerrado */
-function setToolsOpen(o){o=!!o;const p=$('#wtPanel'),b=$('#btnTools');p.classList.toggle('open',o);p.inert=!o;b.setAttribute('aria-expanded',String(o))}
-$('#btnTools').onclick=()=>setToolsOpen(!$('#wtPanel').classList.contains('open'));
-['#btnFind','#btnSheet','#btnGallery'].forEach(id=>$(id).addEventListener('click',()=>setToolsOpen(false)));
-document.addEventListener('pointerdown',e=>{if($('#wtPanel').classList.contains('open')&&!e.target.closest('#wtPanel,#btnTools'))setToolsOpen(false)});
-/* Escape: solo si no hay buscador, modal ni superposición que ya lo gestionen (el global y el de captura del dock siguen intactos) */
-document.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||!$('#wtPanel').classList.contains('open'))return;
- if($('#findBar').classList.contains('on')||modalStack.length||dockIsOpen()||$('#helpOverlay').classList.contains('on'))return;
- setToolsOpen(false);$('#btnTools').focus({preventScroll:true})});
-function setFmtOpen(o){$('#formatBar').classList.toggle('collapsed',!o);fmtSync()}
-$('#btnFmt').onclick=()=>setFmtOpen($('#formatBar').classList.contains('collapsed'));
-function setMode(m){mode=m;$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+/* la tira #sheetBar muestra sus botones según la clase mode-* del body (CSS) */
+function setMode(m){mode=m;if(m!=='read')setReadFull(false);['write','review','read'].forEach(k=>document.body.classList.toggle('mode-'+k,m===k));$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
  $('#reviewBar').classList.toggle('on',m==='review');
- $('#formatBar').classList.toggle('hidden',m==='review');
- $('#btnFmt').style.display=m==='review'?'none':'';
- $$('#formatBar .fmt-btn, #formatBar .fmt-sep, #formatBar .fmt-hint').forEach(el=>{el.style.display=m==='write'?'':'none'});
+ if(m!=='review')setCustomOpen(false);
  renderMode()}
 $$('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function renderMode(){const c=curCh();if(!c)return;
@@ -2746,19 +2792,120 @@ function applyInlineFormat(kind){
  sel={s:ed.selectionStart,e:ed.selectionEnd};
  ed.dispatchEvent(new Event('input',{bubbles:true}));
 }
-$$('#formatBar .fmt-btn[data-fmt]').forEach(b=>b.onclick=()=>applyInlineFormat(b.dataset.fmt));
+/* Inserta texto tal cual en el cursor (reemplaza la selección), sin saltos de línea añadidos */
+function insertTextAtCaret(txt){
+ if(mode!=='write')setMode('write');
+ const s=ed.selectionStart??ed.value.length,e=ed.selectionEnd??s;
+ ed.value=ed.value.slice(0,s)+txt+ed.value.slice(e);
+ ed.focus();const pos=s+txt.length;ed.setSelectionRange(pos,pos);
+ sel={s:ed.selectionStart,e:ed.selectionEnd};
+ ed.dispatchEvent(new Event('input',{bubbles:true}));
+}
+/* Escritura en pantalla completa (body.write-full): solo el texto y botones discretos */
+let wfAskedFs=false;
+function setWfMore(o){o=!!o;$('#wfMore').classList.toggle('on',o);$('#wfMoreBtn').setAttribute('aria-expanded',String(o))}
+function setWriteFull(on){on=!!on;
+ if(on===document.body.classList.contains('write-full'))return;
+ setWfMore(false);
+ document.body.classList.toggle('write-full',on);
+ if(on){
+  try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement){wfAskedFs=true;
+   const r=document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{wfAskedFs=false})}}catch(_){wfAskedFs=false}
+  ed.focus({preventScroll:true});
+ }else{
+  try{if(wfAskedFs&&document.fullscreenElement&&document.exitFullscreen){const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}}catch(_){}
+  wfAskedFs=false;
+ }}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&wfAskedFs&&document.body.classList.contains('write-full')){wfAskedFs=false;setWriteFull(false)}});
+$('#btnWriteFull').onclick=()=>{if(mode!=='write')setMode('write');setWriteFull(true)};
+$('#modeSeg [data-mode=write]').addEventListener('click',()=>setWriteFull(true));
+$('#wfExit').onclick=()=>setWriteFull(false);
+$$('#wfExit,#wfBar button').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
+$('#wfBold').onclick=()=>applyInlineFormat('bold');
+$('#wfItalic').onclick=()=>applyInlineFormat('italic');
+$('#wfMoreBtn').onclick=()=>setWfMore(!$('#wfMore').classList.contains('on'));
+$('#wfDash').onclick=()=>{insertTextAtCaret('—');setWfMore(false)};
+$('#wfAmp').onclick=()=>{insertTextAtCaret('&');setWfMore(false)};
+document.addEventListener('pointerdown',e=>{if($('#wfMore').classList.contains('on')&&!e.target.closest('#wfMoreWrap'))setWfMore(false)});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!document.body.classList.contains('write-full'))return;
+ if(modalStack.length||dockIsOpen()||$('#helpOverlay').classList.contains('on'))return;
+ if($('#wfMore').classList.contains('on')){setWfMore(false);return}
+ setWriteFull(false)});
+/* Lectura en pantalla completa (body.read-full): solo el texto y un botón «Salir» que se atenúa */
+let rfAskedFs=false,rfIdleT=0;
+function rfWake(){const b=$('#rfExit');b.classList.remove('idle');clearTimeout(rfIdleT);
+ rfIdleT=setTimeout(()=>{b.classList.add('idle')},2500)}
+function setReadFull(on){on=!!on;
+ if(on===document.body.classList.contains('read-full'))return;
+ document.body.classList.toggle('read-full',on);
+ if(on){
+  try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement){rfAskedFs=true;
+   const r=document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{rfAskedFs=false})}}catch(_){rfAskedFs=false}
+  rfWake();
+ }else{
+  clearTimeout(rfIdleT);$('#rfExit').classList.remove('idle');
+  try{if(rfAskedFs&&document.fullscreenElement&&document.exitFullscreen){const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}}catch(_){}
+  rfAskedFs=false;
+ }}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&rfAskedFs&&document.body.classList.contains('read-full')){rfAskedFs=false;setReadFull(false)}});
+$('#btnReadFull').onclick=()=>setReadFull(true);
+$('#rfExit').onclick=()=>setReadFull(false);
+['pointermove','pointerdown','touchstart'].forEach(ev=>$('#editorWrap').addEventListener(ev,()=>{if(document.body.classList.contains('read-full'))rfWake()},{passive:true}));
+$('#readView').addEventListener('scroll',()=>{if(document.body.classList.contains('read-full'))rfWake()},{passive:true});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!document.body.classList.contains('read-full'))return;
+ if(modalStack.length||dockIsOpen()||$('#helpOverlay').classList.contains('on'))return;
+ setReadFull(false)});
 /* Alineación de párrafos: el área de escritura es un solo cuadro de texto, así que la alineación es por capítulo
    (o por todos con «Todos»). Se guarda en c.align; '' = sin fijar (izquierda al escribir, justificado en el PDF). */
 let alignAll=false;
 function paintAlign(){const c=curCh(),a=c&&CH_ALIGNS.includes(c.align)?c.align:'left';
  $('#editorWrap').style.setProperty('--editor-align',a);
- $$('#formatBar [data-align]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.align===a)));
+ $$('#cpChap [data-align]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.align===a)));
  $('#alignAll').setAttribute('aria-pressed',String(alignAll))}
 function applyAlign(a){if(!cur||!CH_ALIGNS.includes(a))return;
  const list=alignAll?cur.chapters:[curCh()].filter(Boolean);list.forEach(c=>{c.align=a});touch();persist();paintAlign();
  if(alignAll)toast(tr('Alineación aplicada a todos los capítulos.','Alignment applied to every chapter.'),{icon:'check'})}
-$$('#formatBar [data-align]').forEach(b=>b.onclick=()=>applyAlign(b.dataset.align));
+$$('#cpChap [data-align]').forEach(b=>b.onclick=()=>{applyAlign(b.dataset.align);if(paPick&&mode==='review')renderReview()});
 $('#alignAll').onclick=()=>{alignAll=!alignAll;paintAlign()};
+/* Personalizar (Revisar): panel con la alineación del capítulo y el selector de párrafos.
+   La alineación por párrafo es una marca al inicio del bloque ([[centro]]…), solo de la lista blanca PARA_ALIGNS. */
+function setCustomOpen(o){$('#customPanel').hidden=!o;$('#btnCustom').setAttribute('aria-expanded',String(o));if(!o&&paPick){paPick=false;paSel=new Set();if(mode==='review')renderReview()}}
+$('#btnCustom').onclick=()=>setCustomOpen($('#customPanel').hidden);
+function paSync(){const n=paSel.size;
+ $('#cpPick').hidden=!paPick;$('#btnPickPara').setAttribute('aria-pressed',String(paPick));$('#btnPickPara').hidden=paPick;
+ $('#cpCount').textContent=tr(`${n} párrafo${n!==1?'s':''} elegido${n!==1?'s':''}`,`${n} paragraph${n!==1?'es':''} selected`);
+ $$('#cpParaAl [data-align]').forEach(b=>{b.disabled=!n});$('#btnParaClear').disabled=!n}
+function renderParaPicker(){
+ const c=curCh();if(!c)return;
+ if(paChId!==c.id){paChId=c.id;paSel=new Set()}
+ const blocks=splitBlocksPos(c.text),chA=CH_ALIGNS.includes(c.align)?c.align:'left';
+ paSel=new Set([...paSel].filter(i=>i<blocks.length));
+ const html=blocks.map((b,i)=>{const pa=paraAlign(b.text),al=pa.align||chA;
+  const inner=isScene(pa.text)?esc(pa.text):renderFmtHTML(pa.text).replace(/\[\[img:([^\]]+)\]\]/g,()=>`<span class="img-chip">🖼 ${tr('ilustración','image')}</span>`).replace(/\n/g,'<br>');
+  return`<div class="pa-block al-${al}${paSel.has(i)?' on':''}" data-i="${i}" role="button" tabindex="0" aria-pressed="${paSel.has(i)}">${inner}</div>`}).join('');
+ const rt=$('#reviewView .rev-text'),top=rt?rt.scrollTop:0;
+ $('#reviewView').innerHTML=`<div class="rev-layout" style="grid-template-columns:1fr"><div class="rev-text"><div class="review-note">${tr('Toca los párrafos que quieras alinear. Luego elige la alineación en el panel.','Tap the paragraphs you want to align, then pick an alignment in the panel.')}</div><div class="pa-list">${html||`<span class="hint">${tr('Este capítulo está vacío.','This chapter is empty.')}</span>`}</div></div></div>`;
+ const rt2=$('#reviewView .rev-text');if(rt2)rt2.scrollTop=top;
+ const tog=el=>{const i=+el.dataset.i;if(paSel.has(i))paSel.delete(i);else paSel.add(i);el.classList.toggle('on',paSel.has(i));el.setAttribute('aria-pressed',String(paSel.has(i)));paSync()};
+ $$('#reviewView .pa-block').forEach(el=>{el.onclick=()=>tog(el);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(el)}}});
+ paSync()}
+function paraApply(a){const c=curCh();if(!c||!paSel.size)return;
+ if(a&&!Object.prototype.hasOwnProperty.call(PARA_NAMES,a))return;
+ const blocks=splitBlocksPos(c.text),old=c.text;let t=old;
+ [...paSel].sort((x,y)=>y-x).forEach(i=>{const b=blocks[i];if(!b)return;const m=PARA_AL_RE.exec(b.text);
+  t=t.slice(0,b.s)+(a?`[[${PARA_NAMES[a]}]] `:'')+t.slice(b.s+(m?m[0].length:0))});
+ if(t===old)return;
+ const setT=v=>{c.text=v;if(curCh()===c)ed.value=v;c.updatedAt=Date.now();touch();persist();updateCounts();renderSidebarSoon()};
+ setT(t);
+ undoToast(tr('Alineación de párrafos cambiada','Paragraph alignment changed'),()=>{setT(old);if(paPick&&mode==='review'&&curCh()===c)renderReview()});
+ renderReview()}
+$('#btnPickPara').onclick=()=>{paPick=true;paSel=new Set();renderReview()};
+$('#btnParaDone').onclick=()=>{paPick=false;paSel=new Set();renderReview()};
+$('#btnParaAll').onclick=()=>{const c=curCh();if(!c)return;paSel=new Set(splitBlocksPos(c.text).map((_,i)=>i));renderParaPicker()};
+$('#btnParaClear').onclick=()=>paraApply('');
+$$('#cpParaAl [data-align]').forEach(b=>b.onclick=()=>paraApply(b.dataset.align));
 $('#fontPick').addEventListener('change',e=>{CFG().editorFont=e.target.value;applyFont();persist()});
 ed.addEventListener('keydown',e=>{
  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
@@ -2933,6 +3080,7 @@ function inspectorDialogue(counts,focusRule,lvl){
 }
 function renderReview(){
  const c=curCh();if(!c)return;const rv=CFG().review,en=L()==='en';
+ if(paPick){renderParaPicker();return}
  $('#reviewWin').value=rv.win;
  lastIss=analyze(c.text,rv.win,rv.rules);
  if(revCursor>=lastIss.length)revCursor=-1;
@@ -2951,7 +3099,7 @@ function renderReview(){
  const pieces=[];
  for(const x of lastIss){pieces.push({s:pos,e:x.s});pieces.push(x);pos=x.e}
  pieces.push({s:pos,e:t.length});
- const renderTxt=s=>esc(s).replace(/\[\[img:([^\]]+)\]\]/g,()=>`<span class="img-chip">🖼 ${tr('ilustración','image')}</span>`).replace(/\n/g,'<br>');
+ const renderTxt=s=>esc(s).replace(PARA_MARK_STRIP,'').replace(/\[\[img:([^\]]+)\]\]/g,()=>`<span class="img-chip">🖼 ${tr('ilustración','image')}</span>`).replace(/\n/g,'<br>');
  for(const p of pieces){const seg=t.slice(p.s,p.e);
   html+=p.t?`<mark class="m-${p.t}" data-s="${p.s}" data-e="${p.e}" title="${esc(p.msg)}">${renderTxt(seg)}</mark>`:renderTxt(seg)}
  const statsHtml=Object.entries(counts).map(([k,n])=>`<button class="rev-stat${revFocusRule===k?' on':''}" data-stat="${k}">${RULE_META[k].label[L()]}: ${n}</button>`).join('');
@@ -3076,24 +3224,30 @@ function renderFmtHTML(raw){
   .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g,'$1<em>$2</em>');
 }
 function stripFmt(raw){
- return String(raw||'').replace(/__([^_\n]+?)__/g,'$1').replace(/\*\*([^*\n]+?)\*\*/g,'$1').replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g,'$1$2');
+ return String(raw||'').replace(PARA_MARK_STRIP,'').replace(/__([^_\n]+?)__/g,'$1').replace(/\*\*([^*\n]+?)\*\*/g,'$1').replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g,'$1$2');
 }
 function splitBlocks(t){t=(t||'').replace(/\r\n?/g,'\n');const parts=/\n\s*\n/.test(t)?t.split(/\n\s*\n/):t.split('\n');return parts.map(s=>s.trim()).filter(Boolean)}
+/* Igual que splitBlocks pero conserva dónde empieza (s: primer carácter no blanco) y termina (e) cada bloque en el texto. */
+function splitBlocksPos(t){t=t||'';const re=/\n\s*\n/.test(t)?/\n\s*\n/g:/\n/g,out=[];let from=0,m;
+ const add=(a,b)=>{const seg=t.slice(a,b),lead=seg.length-seg.trimStart().length,tx=seg.trim();if(tx)out.push({s:a+lead,e:a+lead+tx.length,text:tx})};
+ while((m=re.exec(t))){add(from,m.index);from=m.index+m[0].length}
+ add(from,t.length);return out}
 const isScene=s=>/^(\*\s*){2,}\*?$|^\*{3,}$|^[—–-]{3,}$|^#{1,3}$/.test(s);
 function renderRead(){
  const c=curCh();if(!c)return;let first=true,html='';
- for(const b of splitBlocks(c.text)){
+ for(const b0 of splitBlocks(c.text)){
+  const pa=paraAlign(b0),b=pa.text;if(!b)continue;
   const sole=/^\[\[img:([^\]]+)\]\]$/.exec(b);
   if(sole){const cap=cur.captions[sole[1]]||'';html+=`<figure class="fig"><span class="fig-ph" data-img="${esc(sole[1])}" data-cap="${esc(cap)}">${icon('image')}${tr('cargando ilustración…','loading image…')}</span>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;continue}
   if(isScene(b)){html+='<p class="scene-break">⁂</p>';continue}
   let inner='';const segs=b.split(IMG_RE);
   for(let i=0;i<segs.length;i++){
    if(i%2===0){let txt=renderFmtHTML(segs[i]).replace(/\n/g,'<br>');
-    if(first&&txt){txt=txt.replace(/^(<(?:strong|em|u)>)*([A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/,'$1<span class="dropcap">$2</span>')}
+    if(first&&!(pa.align==='center'||pa.align==='right')&&txt){txt=txt.replace(/^(<(?:strong|em|u)>)*([A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/,'$1<span class="dropcap">$2</span>')}
     inner+=txt}
    else{const cap=cur.captions[segs[i]]||'';inner+=`</p><figure class="fig"><span class="fig-ph" data-img="${esc(segs[i])}" data-cap="${esc(cap)}">${icon('image')}${tr('cargando…','loading…')}</span>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure><p>`}
   }
-  html+=`<p class="${first?'first':''}">${inner}</p>`;first=false;
+  html+=`<p class="${[first?'first':'',pa.align?'al-'+pa.align:''].filter(Boolean).join(' ')}">${inner}</p>`;first=false;
  }
  $('#readView').innerHTML=`<div class="read-col">${html||`<span class="hint">${tr('Este capítulo está vacío. Vuelve a Escribir.','This chapter is empty. Switch back to Write.')}</span>`}</div>`;
  hydrateImgs($('#readView'));
@@ -3654,7 +3808,7 @@ function sysPrompt(pid,hard){
   ?` MANDATORY FORMAT: the first line of your reply contains ONLY the tag [emocion: X] (keep the word "emocion"), with X exactly one of the valid emotions (${ids}); then the text of your reply. No JSON, no code fences, no other tags.`
   :` FORMATO OBLIGATORIO: la primera línea de tu respuesta contiene SOLO la etiqueta [emocion: X], con X exactamente una de las emociones válidas (${ids}); después, el texto de tu respuesta. Sin JSON, sin bloques de código y sin otras etiquetas.`;
  return base+COMP[pid].prompt(!!hard)+tone+tag}
-function aiText(t){return(t||'').replace(IMG_RE,(m,id)=>`[${tr('ilustración','illustration')}: ${cur.captions[id]||tr('sin pie de foto','no caption')}]`)}
+function aiText(t){return(t||'').replace(PARA_MARK_STRIP,'').replace(IMG_RE,(m,id)=>`[${tr('ilustración','illustration')}: ${cur.captions[id]||tr('sin pie de foto','no caption')}]`)}
 function paragraphAt(t,pos){pos=clamp(pos,0,t.length);
  let a=t.lastIndexOf('\n\n',Math.max(0,pos-1));a=a<0?0:a+2;
  let b=t.indexOf('\n\n',pos);b=b<0?t.length:b;
@@ -4242,7 +4396,8 @@ async function buildPdf(novel,chs,opts,onPage){
   const ttl=(ch.title||'').trim();
   if(ttl)for(const l of pdfWrap(pdfWords([{t:pdfEnc(ttl,st),f:'b',u:0}]),fs*1.75,W,0)){page.o.push(pdfLineOps(l,ML,base(y,lh*1.55,fs*1.75),fs*1.75,0));y+=lh*1.55}
   y+=lh*1.1;
-  for(const b of splitBlocks(ch.text)){
+  for(const b0 of splitBlocks(ch.text)){
+   const pa=paraAlign(b0),b=pa.text;if(!b)continue;
    const sole=/^\[\[img:([^\]]+)\]\]$/.exec(b);
    if(sole){const im=await getImg(sole[1]);
     if(im){const maxH=H-lh*2;let iw=Math.min(W,im.pw*.75),ih=im.ph*(iw/im.pw);
@@ -4255,7 +4410,7 @@ async function buildPdf(novel,chs,opts,onPage){
     continue}
    if(isScene(b)){if(y+lh*1.8>H)newPage();page.o.push(centered('* * *','r',fs,y,lh*1.8,'#666666',fs*.3));y+=lh*1.8;continue}
    const words=pdfWords(pdfRuns(b,st));if(!words.length)continue;
-   const chAl=ch.align||'',ind=(chAl==='center'||chAl==='right')?0:indent;
+   const chAl=pa.align||ch.align||'',ind=(chAl==='center'||chAl==='right')?0:indent;
    const lines=pdfWrap(words,fs,W,ind);
    let idx=0;
    while(idx<lines.length){
@@ -4610,13 +4765,17 @@ function applyLang(){
  setTxt('#btnBulkCancel',en?'Cancel':'Cancelar');
  /* write toolbar */
  setAttr('#btnDrawer','aria-label',en?'Chapters':'Capítulos');
- setAttr('#btnTools','title',en?'Tools':'Herramientas');setTxt('#btnTools .bt-lbl',en?'Tools':'Herramientas');
- setAttr('#btnTools','aria-label',en?'Tools':'Herramientas');
- setAttr('#wtPanel','aria-label',en?'Writing tools':'Herramientas de escritura');
  setAttr('#chTitle','aria-label',en?'Chapter title':'Título del capítulo');
  setTxt('#modeSeg [data-mode=write]',en?'Write':'Escribir');
  setTxt('#modeSeg [data-mode=review]',en?'Review':'Revisar');
  setTxt('#modeSeg [data-mode=read]',en?'Read':'Leer');
+ setAttr('#btnWriteFull','title',en?'Full screen':'Pantalla completa');setAttr('#btnWriteFull','aria-label',en?'Full screen':'Pantalla completa');setTxt('#btnWriteFull .lbl',en?'Full screen':'Pantalla completa');
+ {const xt=en?'Exit full screen':'Salir de pantalla completa';setAttr('#wfExit','title',xt);setAttr('#wfExit','aria-label',xt);setTxt('#wfExitLbl',en?'Exit':'Salir')}
+ setAttr('#wfBold','title',en?'Bold (Ctrl+B)':'Negrita (Ctrl+B)');setAttr('#wfBold','aria-label',en?'Bold':'Negrita');setTxt('#wfBold b',en?'B':'N');
+ setAttr('#wfItalic','title',en?'Italic (Ctrl+I)':'Cursiva (Ctrl+I)');setAttr('#wfItalic','aria-label',en?'Italic':'Cursiva');setTxt('#wfItalic i',en?'I':'K');
+ setAttr('#wfMoreBtn','title',en?'More':'Más');setAttr('#wfMoreBtn','aria-label',en?'More':'Más');
+ setAttr('#wfDash','title',en?'Long dash':'Guion largo');setAttr('#wfDash','aria-label',en?'Long dash':'Guion largo');
+ setAttr('#wfAmp','title',en?'& separator':'Separador &');setAttr('#wfAmp','aria-label',en?'& separator':'Separador &');
  setAttr('#btnFind','title',en?'Find in chapter (Ctrl+F)':'Buscar en el capítulo (Ctrl+F)');
  setAttr('#btnFind','aria-label',en?'Find in chapter':'Buscar en el capítulo');
  setTxt('#btnFind .lbl',en?'Find':'Buscar');
@@ -4628,18 +4787,19 @@ function applyLang(){
  setAttr('#btnGallery','title',en?'Images in this chapter':'Imágenes de este capítulo');
  setTxt('#btnGallery .lbl',en?'Gallery':'Galería');
  setAttr('#btnExport','title',en?'Export PDF':'Exportar PDF');
+ {const ft=en?'Full screen':'Pantalla completa';setAttr('#btnReadFull','title',ft);setAttr('#btnReadFull','aria-label',ft);setTxt('#btnReadFull .lbl',ft)}
+ {const xt=en?'Exit full screen':'Salir de pantalla completa';setAttr('#rfExit','title',xt);setAttr('#rfExit','aria-label',xt);setTxt('#rfExitLbl',en?'Exit':'Salir')}
  setAttr('#btnDelCh','title',en?'Delete chapter':'Borrar capítulo');
  /* formatBar & findBar & reviewBar */
  setAttr('#fontPick','aria-label',en?'Manuscript font':'Tipografía del manuscrito');
  const fOpts=$$('#fontPick option');
  if(fOpts.length>=5){fOpts[0].textContent=en?'Literata (Editorial)':'Literata (Editorial)';fOpts[1].textContent=en?'Lora (Classic novel)':'Lora (Novela clásica)';fOpts[2].textContent=en?'EB Garamond (Literary)':'EB Garamond (Literaria)';fOpts[3].textContent=en?'Manrope (Clean sans)':'Manrope (Sans limpia)';fOpts[4].textContent=en?'JetBrains Mono (Typewriter)':'JetBrains Mono (Máquina)'}
- const fb=$('#formatBar [data-fmt=bold]');if(fb){fb.title=en?'Bold (Ctrl+B)':'Negrita (Ctrl+B)';fb.setAttribute('aria-label',en?'Bold':'Negrita');fb.innerHTML=`<b>${en?'B':'N'}</b>`}
- const fi=$('#formatBar [data-fmt=italic]');if(fi){fi.title=en?'Italic (Ctrl+I)':'Cursiva (Ctrl+I)';fi.setAttribute('aria-label',en?'Italic':'Cursiva');fi.innerHTML=`<i style="font-family:var(--serif)">${en?'I':'K'}</i>`}
- const fu=$('#formatBar [data-fmt=underline]');if(fu){fu.title=en?'Underline (Ctrl+U)':'Subrayado (Ctrl+U)';fu.setAttribute('aria-label',en?'Underline':'Subrayado');fu.innerHTML=`<u>${en?'U':'S'}</u>`}
- {const AL={left:['Alinear a la izquierda','Align left'],center:['Centrar','Center'],right:['Alinear a la derecha','Align right'],justify:['Justificar','Justify']};
-  $$('#formatBar [data-align]').forEach(b=>{const t=AL[b.dataset.align][en?1:0];b.title=t;b.setAttribute('aria-label',t)});
-  const aa=$('#alignAll');if(aa){const t=en?'Apply the alignment to every chapter':'Aplicar la alineación a todos los capítulos';aa.title=t;aa.setAttribute('aria-label',t);aa.textContent=en?'All':'Todos'}}
- setTxt('#formatBar .fmt-hint',en?'**bold** · *italic* · __underline__ (visible in Read & PDF)':'**negrita** · *cursiva* · __subrayado__ (visible en Leer y PDF)');
+  {const AL={left:['Alinear a la izquierda','Align left'],center:['Centrar','Center'],right:['Alinear a la derecha','Align right'],justify:['Justificar','Justify']};
+  $$('#customPanel [data-align]').forEach(b=>{const t=AL[b.dataset.align][en?1:0];b.title=t;b.setAttribute('aria-label',t)});
+  const aa=$('#alignAll');if(aa){const t=en?'Apply the alignment to every chapter':'Aplicar la alineación a todos los capítulos';aa.title=t;aa.setAttribute('aria-label',t);aa.textContent=en?'All chapters':'Todos los capítulos'}
+  setTxt('#btnCustom',en?'Customize':'Personalizar');setTxt('#cpTitChap',en?'Whole chapter':'Todo el capítulo');setTxt('#cpTitChapter',en?'Chapter':'Capítulo');setTxt('#cpTitFmt',en?'Format':'Formato');setTxt('#cpTitMore',en?'More':'Más');setTxt('#cpTitPara',en?'Paragraphs':'Párrafos');
+  setTxt('#btnPickPara',en?'Pick paragraphs':'Elegir párrafos');setTxt('#btnParaClear',en?'Clear':'Quitar');setTxt('#btnParaAll',en?'All':'Todos');setTxt('#btnParaDone',en?'Done':'Listo');
+  setTxt('#cpHint',en?'The [[centro]] mark shows in Write; not in Read or the PDF.':'La marca [[centro]] se ve en Escribir; en Leer y en el PDF no.');paSync()}
  setAttr('#findBar','aria-label',en?'Find in chapter':'Buscar en el capítulo');
  setAttr('#findInput','placeholder',en?'Find word or phrase in chapter…':'Buscar palabra o frase en el capítulo…');
  setAttr('#btnFindPrev','title',en?'Previous':'Anterior');
@@ -4817,7 +4977,6 @@ function applyLang(){
  setTxt('#dock [data-tab=settings] .dk-lbl',en?'Settings':'Ajustes');
  setAttr('#dock','aria-label',en?'Sections':'Secciones');
  setAttr('#dockToggle','aria-label',en?'Open sections menu':'Abrir menú de secciones');
- fmtSync();
  setAttr('#ncbX','aria-label',en?'Close':'Cerrar');
  setAttr('#chatIntroOverlay','aria-label',en?'Companion welcome':'Bienvenida al Compañero');
  setAttr('#tourOverlay','aria-label',en?'Welcome guide':'Guía de bienvenida');

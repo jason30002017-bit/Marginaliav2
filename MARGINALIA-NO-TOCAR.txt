@@ -310,6 +310,9 @@ no asumas que ya están cubiertos.
    - Alineación de párrafos: el escritorio es un único <textarea>, así que se guarda POR CAPÍTULO (c.align, lista blanca
      CH_ALIGNS, '' = sin fijar) y se pinta con la variable CSS --editor-align. '' conserva el comportamiento previo del PDF
      (justificado); left/center/right/justify lo cambian. «Todos» aplica a todos los capítulos.
+   - Alineación por párrafo: marca al inicio del bloque ([[izquierda]], [[centro]], [[derecha]], [[justificar]]), solo de la lista
+     blanca PARA_ALIGNS; se quita en Leer, Revisar, PDF, IA y conteo (PARA_MARK_STRIP / maskImgs). No la ensanches a texto libre:
+     termina en clases CSS (al-*).
 
 9.2 Buscador del capítulo (lupa)
    - updateFindUI(jump): true = seleccionar la coincidencia en el editor (Enter, ▶, ◀, reemplazar uno);
