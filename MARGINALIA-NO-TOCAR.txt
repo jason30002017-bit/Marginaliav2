@@ -358,9 +358,13 @@ no asumas que ya están cubiertos.
 ----------------------------------------------
 11.1 Estructura
    - Mismo repo, mismo origen: las apps comparten IndexedDB y localStorage. No las separes en repos o
-     dominios distintos sin replantear cómo se pasan datos (p. ej. «dibujar portada» de Cuarzo a Marginalia).
-   - lanzador/index.html + lanzador/galaxia.js (módulo ES). Hoy la raíz sigue siendo Marginalia (index.html);
-     la mudanza a marginalia/ es un paso aparte y debe conservar los datos guardados.
+     dominios distintos sin replantear cómo se pasan datos (p. ej. «dibujar portada» de Sinopia a Marginalia).
+   - Desde 2026-12-06: la raíz es el lanzador (index.html + galaxia.js, módulo ES); Marginalia vive en
+     marginalia/index.html y Sinopia en sinopia/. assets/ y comun/ siguen en la raíz (Marginalia usa ../assets/).
+   - Las rutas del import map deben empezar con ./ o ../ (una ruta «comun/...» sin ./ se ignora y rompe el módulo).
+   - Pendiente heredado: marginalia/index.html pide diccionario/diccionario-es.txt, manifest.webmanifest, icons/ y
+     sw.js con rutas relativas; hoy ninguno existe en el repo (404 previos a la mudanza). Si se crean, van dentro
+     de marginalia/ o hay que ajustar esas rutas.
 11.2 Three.js
    - Copiado en comun/vendor/three-0.187.0/ (solo build/three.module.js, build/three.core.js, los pases de
      postproceso usados y sus shaders, y LICENSE). Se carga con el import map del lanzador, rutas relativas.
@@ -377,3 +381,28 @@ no asumas que ya están cubiertos.
      Se pausa con visibilitychange. prefers-reduced-motion: galaxia quieta y sin vuelo.
    - Cada app tiene un <button> real en #apps (teclado y lector de pantalla). Sin WebGL, body.sin-webgl muestra
      esos botones como menú simple. No quites ninguno de los dos caminos.
+11.5 Arte de las tarjetas
+   - Marginalia usa assets/rana-crayon.png; Sinopia usa sinopia/assets/logo-cristal.webp (img con src fijo).
+
+
+12. SINOPIA, APP DE DIBUJO (añadido 2026-12-06)
+-----------------------------------------------
+12.1 Estructura
+   - sinopia/index.html + css/sinopia.css + js/ (app.js navegación y ajustes, datos.js almacenamiento,
+     estudio.js lienzos, intro.js presentación del Director Cookie, decoracion.js cuarzos).
+   - Imágenes optimizadas en sinopia/assets/ (WebP). Los originales grandes de assets/ no se cargan en la web.
+     director-trazo.svg es la silueta del Director (viewBox recortado a la figura, alineado con director-alas.webp).
+12.2 Datos
+   - IndexedDB «sinopia» v1, almacén «lienzos» (keyPath id). datos.js valida todo al crear/renombrar:
+     nombre de 1 a 80 caracteres, ancho/alto enteros 16–8192, fondo solo #rrggbb. No saltes esas validaciones.
+   - Ajustes en localStorage «sinopia-ajustes»; leerAjustes() acepta solo claves conocidas y valores válidos.
+   - Aún no hay píxeles guardados. Cuando llegue el pintado (capas), revisar tamaño y añadir exportar/importar
+     con la misma disciplina que validateBackup de Marginalia.
+12.3 DOM y seguridad
+   - Nombres de lienzos y todo dato del usuario: solo textContent/createElement. Sin innerHTML con datos,
+     sin eval, sin handlers inline, sin CDN (solo Google Fonts, igual que Marginalia).
+   - El guion del Director (GUION en intro.js) y los SVG decorativos son constantes del código.
+12.4 Movimiento
+   - html[data-movimiento="reducido"] (ajuste o prefers-reduced-motion) cambia todo a fundidos; respétalo en
+     cualquier animación nueva. Las máscaras SVG de la intro se animan con requestAnimationFrame (Chrome no
+     avanza WAAPI dentro de <mask>), con respaldo por temporizador.

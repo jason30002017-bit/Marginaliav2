@@ -9,7 +9,7 @@ Visión: un entorno completo para artistas. Áreas actuales y previstas:
 - **Escritura** (base): editor de libros, con alineación de párrafos, portadas y exportación.
 - **Pizarra**: nodos de personajes, relaciones, escenarios y cronología. Tipos fijos: Novela, Capítulos y Cronología.
 - **Práctica**: ejercicios de escritura de un capítulo con tema aleatorio y registro de fallos (en diseño).
-- **Dibujo**: herramientas que se agregan de a poco. Incluye «dibujar portada» en los libros.
+- **Dibujo — Sinopia** (`sinopia/`): app hermana, de día y colorida, con el Director Cookie (águila pintor) como mascota y Teo (hermano de Lira) en camino. Hoy: intro, menú, estudio de lienzos y ajustes; el pintado llega después. Incluirá «dibujar portada» para los libros.
 - **Editor tipo Canva**: imágenes, texto y capas. Eliminación de fondos (en diseño).
 - **Guías**: tutorial de la pizarra y guías de escritura (para más adelante).
 
@@ -25,9 +25,10 @@ Antes de cambiar código, leer `MARGINALIA-NO-TOCAR.txt` en la raíz del repo. A
 
 ## Restricciones técnicas
 
-- **Ecosistema por carpetas, sin build:** Marginalia pasa a ser un ecosistema de apps en el mismo repo (mismo origen, así comparten IndexedDB). Hoy: `index.html` (escritura, aún en la raíz), `lanzador/` (galaxia 3D que abre las apps, en desarrollo) y `comun/` (código compartido). Más adelante: Marginalia se muda a `marginalia/`, el lanzador pasa a la raíz y llegan `cuarzo/` (dibujo) y el editor de imágenes. No hay build, ni bundler, ni npm en tiempo de ejecución: HTML y JS planos.
+- **Ecosistema por carpetas, sin build:** Marginalia pasa a ser un ecosistema de apps en el mismo repo (mismo origen, así comparten IndexedDB). Hoy: la raíz es el lanzador (`index.html` + `galaxia.js`, galaxia 3D que abre las apps), `marginalia/` (escritura), `sinopia/` (dibujo), `assets/` y `comun/` (compartidos). Más adelante llega el editor de imágenes. Ojo: `marginalia/index.html` (unos 4,6 MB) es el archivo grande. No hay build, ni bundler, ni npm en tiempo de ejecución: HTML y JS planos.
 - **Librerías:** solo copiadas al repo en `comun/vendor/<nombre>-<versión>/`, con versión fijada y licencia. Nunca desde CDN. Hoy: Three.js 0.187.0 (usado por el lanzador).
-- **Probar con servidor local**, no con `file://`: los módulos ES y el import map no cargan desde el disco. `.claude/launch.json` tiene «marginalia» (8765) y «lanzador» (8767).
+- **Probar con servidor local**, no con `file://`: los módulos ES y el import map no cargan desde el disco. `.claude/launch.json` tiene «ecosistema» (8767, sirve la raíz del repo: `/`, `/marginalia/`, `/sinopia/`).
+- **Imágenes de Sinopia:** los originales grandes quedan en `assets/`; la web usa copias WebP optimizadas en `sinopia/assets/`.
 - **Sin claves de API en el código público.** Cualquier función con modelo externo debe usar una clave que el usuario ingresa y que queda solo en su navegador, o un proxy.
 - **Almacenamiento local con IndexedDB.** No hay sincronización entre dispositivos. Exportar e importar proyectos es la vía prevista.
 - **Personalización por datos** (pinceles, fuentes, paletas, plantillas), no por plugins JS de terceros.
