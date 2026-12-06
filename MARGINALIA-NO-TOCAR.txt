@@ -392,6 +392,11 @@ no asumas que ya están cubiertos.
      estudio.js lienzos, intro.js presentación del Director Cookie, decoracion.js cuarzos).
    - Imágenes optimizadas en sinopia/assets/ (WebP). Los originales grandes de assets/ no se cargan en la web.
      director-trazo.svg es la silueta del Director (viewBox recortado a la figura, alineado con director-alas.webp).
+   - js/sueno.js: «el sueño de Teo», la primera vez que se entra al estudio (ajuste teoVisto). Escena Three.js
+     importada por ruta relativa desde comun/vendor (no hace falta import map); sin WebGL cae a una versión 2D.
+     Libera el contexto WebGL al terminar. Teo queda como guía (#teoGuia) con consejos constantes.
+     teo-*.webp, sueno-*.webp y ranita-sombrero.webp salen de los originales de assets/ (los «Objeto*.jpg»
+     se recortaron quitando solo el blanco conectado al borde).
 12.2 Datos
    - IndexedDB «sinopia» v1, almacén «lienzos» (keyPath id). datos.js valida todo al crear/renombrar:
      nombre de 1 a 80 caracteres, ancho/alto enteros 16–8192, fondo solo #rrggbb. No saltes esas validaciones.

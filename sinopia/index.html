@@ -92,6 +92,7 @@
     <label class="opcion">Saltar la presentación al abrir <input type="checkbox" id="ajSaltarIntro"></label>
     <label class="opcion">Efectos decorativos (cuarzos y manchas) <input type="checkbox" id="ajEfectos"></label>
     <button type="button" class="btn" id="ajVerIntro" style="margin-top:.7rem">Volver a ver al Director</button>
+    <button type="button" class="btn" id="ajVerTeo" style="margin-top:.7rem">Volver a ver a Teo</button>
   </div>
   <div class="tarjeta">
     <fieldset>
@@ -175,6 +176,15 @@
     <button type="button" class="btn peligro" id="elConfirmar">Eliminar</button>
   </div>
 </dialog>
+
+<!-- El sueño de Teo (lo arma js/sueno.js la primera vez que se entra al estudio) -->
+<div id="sueno" class="sueno" hidden role="dialog" aria-modal="true" aria-label="El sueño de Teo"></div>
+
+<!-- Teo, guía del estudio -->
+<button type="button" id="teoGuia" class="teo-guia" hidden aria-label="Teo, tu guía: pedir un consejo" aria-expanded="false" aria-controls="teoConsejo">
+  <img src="assets/teo-sonriendo.webp" alt="" width="604" height="900">
+</button>
+<div id="teoConsejo" class="teo-consejo" role="status" hidden><b>Teo</b><span id="teoConsejoTexto"></span></div>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 

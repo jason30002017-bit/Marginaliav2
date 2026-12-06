@@ -107,7 +107,10 @@ export function mostrar(id, { historial = true } = {}) {
   document.documentElement.dataset.pantalla = id;
   if (historial === 'reemplazar') history.replaceState({ p: id }, '');
   else if (historial && id !== 'intro') history.pushState({ p: id }, '');
-  if (id === 'estudio') estudio.refrescar();
+  if (id === 'estudio') {
+    estudio.refrescar();
+    if (!ajustes.teoVisto) setTimeout(arrancarSueno, desde ? 520 : 60);
+  } else if (sueno) sueno.saltar();
   const h = hacia.querySelector('h1, h2');
   if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }
@@ -143,6 +146,10 @@ function iniciarAjustes() {
     i.addEventListener('change', () => { if (i.checked) guardar({ movimiento: i.value }); }));
   document.querySelectorAll('input[name="ajTexto"]').forEach(i =>
     i.addEventListener('change', () => { if (i.checked) guardar({ texto: i.value }); }));
+  $('ajVerTeo').addEventListener('click', () => {
+    guardar({ teoVisto: false });
+    mostrar('estudio');
+  });
   $('ajVerIntro').addEventListener('click', () => {
     guardar({ introVista: false, saltarIntro: false });
     arrancarIntro();
@@ -162,6 +169,43 @@ async function arrancarIntro() {
     mostrar('menu', { historial: 'reemplazar' });
   }
 }
+
+// ---------- El sueño de Teo y Teo como guía ----------
+let sueno = null;
+async function arrancarSueno() {
+  if (sueno || actual !== 'estudio' || ajustes.teoVisto) return;
+  sueno = { saltar() {} };
+  const fin = () => { sueno = null; guardar({ teoVisto: true }); pintarGuia(); };
+  try {
+    const { iniciarSueno } = await import('./sueno.js');
+    if (actual !== 'estudio') { sueno = null; return; }
+    sueno = iniciarSueno({ alTerminar: fin });
+  } catch (e) {
+    fin();
+  }
+}
+
+// Consejos de Teo (texto constante)
+const CONSEJOS = [
+  'Toca «Nuevo lienzo» para empezar. Yo te espero aquí… despierto, lo prometo.',
+  'Cada lienzo tiene su menú: puedes renombrarlo, duplicarlo o borrarlo.',
+  'Los pinceles llegan pronto. Mientras tanto, ve pensando qué vas a pintar.',
+  'Lira dice que hay que ordenar los lienzos por nombre. Yo los dejo por «recientes».',
+  'Si quieres volver a verme dormir, está en Ajustes. No se lo digas al Director.',
+];
+let consejo = 0, consejoT = 0;
+function pintarGuia() { $('teoGuia').hidden = !ajustes.teoVisto; }
+function cerrarConsejo() { $('teoConsejo').hidden = true; $('teoGuia').setAttribute('aria-expanded', 'false'); }
+$('teoGuia').addEventListener('click', () => {
+  const caja = $('teoConsejo');
+  if (!caja.hidden) return cerrarConsejo();
+  $('teoConsejoTexto').textContent = CONSEJOS[consejo++ % CONSEJOS.length];
+  caja.hidden = false;
+  $('teoGuia').setAttribute('aria-expanded', 'true');
+  clearTimeout(consejoT);
+  consejoT = setTimeout(cerrarConsejo, 7000);
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('#teoGuia, #teoConsejo')) cerrarConsejo(); });
 
 // ---------- Arranque ----------
 const estudio = iniciarEstudio({ aviso });
@@ -198,6 +242,7 @@ aplicarAjustes();
 ponerCuarzos();
 iniciarAjustes();
 pintarAjustes();
+pintarGuia();
 if (ajustes.saltarIntro) mostrar('menu', { historial: 'reemplazar' });
 else arrancarIntro();
 

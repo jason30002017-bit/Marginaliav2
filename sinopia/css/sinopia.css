@@ -336,6 +336,114 @@ dialog::backdrop{background:rgba(50,30,20,.34);-webkit-backdrop-filter:blur(3px)
   background:var(--pig,linear-gradient(100deg,#ff9a3c,#e0337a 50%,#6d3fe0));opacity:.9;
   -webkit-mask:url("../assets/trazo.svg") center/100% 100% no-repeat;mask:url("../assets/trazo.svg") center/100% 100% no-repeat}
 
+/* ---------- el sueño de Teo (primera visita al estudio) ---------- */
+.sueno{position:fixed;inset:0;z-index:40;overflow:hidden;background:#d6c4ee;opacity:0;transition:opacity .7s ease}
+.sueno.listo{opacity:1}
+.s-cielo{position:absolute;inset:-12%;pointer-events:none;
+  background:
+    radial-gradient(55% 42% at 50% 56%,rgba(255,238,248,.95),transparent 70%),
+    radial-gradient(38% 34% at 14% 18%,rgba(255,186,150,.6),transparent 70%),
+    radial-gradient(44% 40% at 88% 22%,rgba(140,165,255,.5),transparent 70%),
+    radial-gradient(50% 40% at 82% 94%,rgba(255,150,200,.5),transparent 70%),
+    radial-gradient(46% 38% at 10% 86%,rgba(120,220,210,.38),transparent 70%),
+    linear-gradient(180deg,#b3a0e8 0%,#d4c0f0 36%,#f2cde2 68%,#ffe1c8 100%);
+  animation:cielo-respira 16s ease-in-out infinite alternate}
+@keyframes cielo-respira{to{transform:scale(1.07) rotate(1.4deg)}}
+.s-nube{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,250,252,.35) 60%,rgba(255,255,255,0));
+  animation:nube-va 26s ease-in-out infinite alternate}
+.s-nube:nth-child(1){left:2%;top:14%;width:46vmax;height:14vmax}
+.s-nube:nth-child(2){right:-6%;top:34%;width:40vmax;height:12vmax;animation-duration:32s;animation-direction:alternate-reverse}
+.s-nube:nth-child(3){left:18%;bottom:8%;width:56vmax;height:16vmax;animation-duration:38s}
+.s-nube:nth-child(4){right:10%;top:4%;width:28vmax;height:9vmax;animation-duration:22s;opacity:.7}
+@keyframes nube-va{from{transform:translateX(-7vw)}to{transform:translateX(7vw)}}
+/* al despertar: luz de día del estudio */
+.s-dia{position:absolute;inset:0;opacity:0;pointer-events:none;background:
+  radial-gradient(38% 32% at 4% 6%,rgba(255,154,60,.22),transparent 70%),
+  radial-gradient(34% 30% at 98% 10%,rgba(164,107,255,.18),transparent 70%),
+  radial-gradient(40% 34% at 96% 96%,rgba(24,179,168,.16),transparent 70%),
+  radial-gradient(36% 30% at 2% 98%,rgba(224,51,122,.14),transparent 70%),var(--marfil)}
+.s-3d,.s-capa2d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.s-grano{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .28 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.s-saltar{position:absolute;z-index:9;right:max(1rem,env(safe-area-inset-right));top:max(1rem,env(safe-area-inset-top));
+  min-height:40px;padding:.4rem 1rem;font-size:.9rem;font-weight:600;color:var(--tinta-2);background:rgba(255,250,240,.62)}
+
+/* «zzz» que suben como pinceladas */
+.s-zetas{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+.s-zeta{position:absolute;left:-.5em;top:-1em;font-family:var(--f-titulo);font-style:normal;font-weight:800;font-size:1.8rem;line-height:1;
+  font-variation-settings:"SOFT" 100,"WONK" 0;text-shadow:0 1px 0 rgba(255,255,255,.8),0 0 12px rgba(255,255,255,.7);opacity:0}
+
+/* botón invisible sobre Teo (toque, teclado y lector) y la pista que lo señala */
+.s-toque{position:absolute;z-index:4;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.s-toque:focus-visible{outline:3px dashed #fff;outline-offset:4px}
+.s-pista{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.s-pista.visible{opacity:1}
+.s-pista::before{content:"";position:absolute;left:calc(var(--tam,120px) / -2);top:calc(var(--tam,120px) / -2);width:var(--tam,120px);height:var(--tam,120px);
+  border-radius:50%;border:2.5px dashed rgba(255,255,255,.95);box-shadow:0 0 24px rgba(255,255,255,.55);animation:pista-late 1.7s ease-in-out infinite}
+.s-pista span{position:absolute;left:0;top:calc(var(--tam,120px) / 2 + 12px);translate:-50% 0;white-space:nowrap;padding:.32rem .9rem;border-radius:999px;
+  background:rgba(255,250,240,.9);color:var(--ocre);font-weight:700;font-size:.9rem;box-shadow:var(--sombra-papel)}
+@keyframes pista-late{50%{scale:1.08;opacity:.55}}
+
+/* escenario del diálogo */
+.s-escenario{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none;
+  gap:clamp(.4rem,2vh,1.2rem);padding:max(3.6rem,env(safe-area-inset-top)) 1rem max(1.4rem,env(safe-area-inset-bottom))}
+.s-tablado{position:relative;flex:1 1 auto;width:min(100%,860px);min-height:0;visibility:hidden}
+.s-escenario.visible .s-tablado{visibility:visible}
+.s-pj{position:absolute;bottom:0;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 99%);mask-image:linear-gradient(to bottom,#000 80%,transparent 99%);
+  transition:filter .4s ease,scale .45s var(--muelle),opacity .3s ease}
+.solo .s-pj-teo{left:0;width:100%}
+.solo.estira .s-pj-teo{-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 14px 16px rgba(60,30,20,.18))}
+.duo .s-pj-teo{left:-3%;width:56%;z-index:1}
+.duo .s-pj-dir{right:-3%;width:56%;z-index:1}
+.duo[data-habla="teo"] .s-pj-teo,.duo[data-habla="dir"] .s-pj-dir{z-index:2}
+/* en pantallas angostas se acercan y se superponen: quien habla queda delante */
+@media (max-aspect-ratio:3/4){
+  .duo .s-pj-teo{left:-20%;width:80%}
+  .duo .s-pj-dir{right:-20%;width:80%}
+}
+.duo[data-habla="teo"] .s-pj-dir,.duo[data-habla="dir"] .s-pj-teo{filter:saturate(.72) brightness(.93);scale:.94}
+.risa .s-pj{animation:reir .42s ease-in-out 4}
+.risa .s-pj-dir{animation-delay:.1s}
+@keyframes reir{50%{translate:0 -3%}}
+.s-salpicaduras{position:absolute;inset:-4%;z-index:0;pointer-events:none}
+
+.s-burbuja{width:min(94vw,600px)}
+.s-burbuja[data-quien="teo"] .burbuja-nombre{color:#14877f}
+.s-burbuja[data-quien="ambos"] .burbuja-nombre{color:#8b3a8c}
+.s-burbuja[data-cola="izq"]::before{left:24%}
+.s-burbuja[data-cola="der"]::before{left:76%}
+.s-burbuja.susurro{background:rgba(255,246,228,.9);min-height:0}
+.s-burbuja.susurro::before{display:none}
+.s-burbuja.susurro .burbuja-texto{font-style:italic;min-height:0}
+
+/* respaldo sin WebGL: el sueño en 2D con perspectiva CSS */
+.s-plano2d{position:absolute;inset:0;perspective:900px;transform-style:preserve-3d}
+.s-obj2d{position:absolute;height:auto;transform:translateZ(var(--z));animation:flota2d 8s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes flota2d{50%{translate:0 -16px;rotate:4deg}}
+.s-teo2d{position:absolute;left:50%;top:52%;height:min(64vw,24rem);width:auto;translate:-50% -50%;rotate:76deg;transition:rotate .6s var(--muelle);
+  animation:flota2d 6s ease-in-out infinite}
+.s-teo2d.despierto{rotate:0deg}
+
+/* Teo, guía del estudio */
+.teo-guia{position:fixed;z-index:20;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));display:none;
+  width:4.6rem;height:4.6rem;padding:0;border:0;border-radius:50%;cursor:pointer;overflow:hidden;
+  background:radial-gradient(circle at 50% 35%,#fff8ea,#f2d9c2);
+  box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(24,179,168,.5),0 12px 24px -10px rgba(60,30,20,.45)}
+html[data-pantalla="estudio"]:not([data-sueno]) .teo-guia:not([hidden]){display:block;animation:guia-entra .6s var(--muelle)}
+.teo-guia img{display:block;width:170%;height:auto;margin:2% 0 0 -35%;animation:guia-flota 3.4s ease-in-out infinite;pointer-events:none}
+.teo-guia:hover img{animation-duration:1.6s}
+.teo-guia:active{scale:.94}
+@keyframes guia-entra{from{opacity:0;scale:.4;translate:0 30px}}
+@keyframes guia-flota{50%{translate:0 -3px}}
+.teo-consejo{position:fixed;z-index:21;right:max(1rem,env(safe-area-inset-right));bottom:calc(max(1rem,env(safe-area-inset-bottom)) + 5.6rem);
+  width:min(19rem,calc(100vw - 2rem));padding:.8rem 1rem .9rem;border-radius:20px 22px 6px 20px;background:var(--crema);
+  box-shadow:var(--sombra-papel),0 0 0 1.5px rgba(24,179,168,.25);font-family:var(--f-titulo);font-size:1.02rem;line-height:1.4;color:var(--tinta);
+  animation:dlg .35s var(--muelle)}
+html:not([data-pantalla="estudio"]) .teo-consejo,html[data-sueno] .teo-consejo{display:none}
+.teo-consejo b{display:block;font-style:italic;font-size:.86rem;color:#14877f}
+
 /* ---------- movimiento reducido ---------- */
 html[data-movimiento="reducido"] *,html[data-movimiento="reducido"] *::before,html[data-movimiento="reducido"] *::after{
   animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.12s!important;scroll-behavior:auto!important}

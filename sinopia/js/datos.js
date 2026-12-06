@@ -95,7 +95,7 @@ export async function eliminar(id) {
 
 // ---------- Ajustes (localStorage) ----------
 const CLAVE_AJUSTES = 'sinopia-ajustes';
-export const AJUSTES_DEF = { introVista: false, saltarIntro: false, movimiento: 'auto', efectos: true, texto: 'normal' };
+export const AJUSTES_DEF = { introVista: false, teoVisto: false, saltarIntro: false, movimiento: 'auto', efectos: true, texto: 'normal' };
 const VALIDOS = {
   movimiento: ['auto', 'reducido', 'completo'],
   texto: ['pequeno', 'normal', 'grande'],
