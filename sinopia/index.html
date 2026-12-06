@@ -23,17 +23,39 @@
 </section>
 
 <section class="pantalla" id="menu" hidden>
-  <figure class="cuadro">
-    <img src="assets/logo.webp" alt="Sinopia" width="900" height="900">
-    <span class="cinta c1" aria-hidden="true"></span><span class="cinta c2" aria-hidden="true"></span>
-  </figure>
-  <h1 class="solo-lector">Sinopia</h1>
-  <nav class="menu-botones" aria-label="Menú principal">
-    <button type="button" class="trazo t-pintar" data-ir="estudio"><span class="trazo-titulo">Pintar</span><span class="trazo-sub">Tus lienzos</span></button>
-    <button type="button" class="trazo t-ajustes" data-ir="ajustes"><span class="trazo-titulo">Ajustes</span><span class="trazo-sub">El estudio a tu manera</span></button>
-    <button type="button" class="trazo t-ayuda" data-ir="ayuda"><span class="trazo-titulo">Ayuda</span><span class="trazo-sub">Cómo funciona Sinopia</span></button>
-  </nav>
-  <a class="menu-pie" href="../">← Volver a la galaxia</a>
+  <!-- El menú es una pintura en proceso sobre un caballete -->
+  <div class="caballete">
+    <span class="cb-mastil" aria-hidden="true"></span>
+    <span class="cb-pata izq" aria-hidden="true"></span><span class="cb-pata der" aria-hidden="true"></span>
+    <span class="cb-pinza" aria-hidden="true"></span>
+    <div class="lienzo-obra">
+      <!-- la sinopia: boceto en ocre bajo la pintura -->
+      <svg class="obra-boceto" viewBox="0 0 100 132" preserveAspectRatio="none" aria-hidden="true">
+        <path class="guia" d="M33.3 3 V129 M66.6 3 V129 M3 44 H97 M3 88 H97"/>
+        <path class="linea" d="M30 22 C 31 8 69 7 71 21 C 73 36 30 39 30 23"/>
+        <path class="fina" d="M28 24 C 27 6 72 4 73 22 C 74 39 31 42 28 27"/>
+        <path class="linea" d="M78 52 C 86 46 93 50 96 44 M80 58 C 88 55 92 58 97 53"/>
+        <path class="fina" d="M6 120 l7 -7 M6 125 l12 -12 M9 128 l14 -14 M14 128 l12 -12"/>
+        <path class="fina" d="M84 8 l9 9 M88 6 l7 7 M80 10 l12 12"/>
+        <path class="linea" d="M10 98 C 25 94 40 99 58 95 S 85 92 92 96"/>
+        <path class="fina" d="M47 66 l4 4 M51 66 l-4 4"/>
+      </svg>
+      <div class="obra-lavados" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="obra-gotas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="obra-contenido">
+        <img class="obra-cristal" src="assets/logo-cristal.webp" alt="" width="600" height="600">
+        <h1 class="obra-titulo">Sinopia</h1>
+        <nav class="menu-botones" aria-label="Menú principal">
+          <button type="button" class="trazo t-pintar" data-ir="estudio"><span class="trazo-titulo">Pintar</span><span class="trazo-sub">Tus lienzos</span></button>
+          <button type="button" class="trazo t-ajustes" data-ir="ajustes"><span class="trazo-titulo">Ajustes</span><span class="trazo-sub">El estudio a tu manera</span></button>
+          <button type="button" class="trazo t-ayuda" data-ir="ayuda"><span class="trazo-titulo">Ayuda</span><span class="trazo-sub">Cómo funciona Sinopia</span></button>
+        </nav>
+      </div>
+    </div>
+    <span class="cb-repisa" aria-hidden="true"></span>
+    <div class="repisa-cosas" aria-hidden="true"><span class="tubo t1"></span><span class="tubo t2"></span><span class="tubo t3"></span></div>
+    <a class="menu-pie" href="../">← Galaxia</a>
+  </div>
 </section>
 
 <section class="pantalla" id="estudio" hidden>

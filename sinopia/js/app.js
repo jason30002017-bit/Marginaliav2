@@ -58,18 +58,23 @@ function transicion(desde, hacia) {
   }
 }
 
-// El menú aparece pintándose: el cuadro cae y cada pincelada se extiende.
+// El menú aparece pintándose: el lienzo se asienta en el caballete y cada pincelada se extiende.
+// Solo se anima clip-path en los trazos: su leve giro vive en el CSS y no se pisa.
 function entradaMenu() {
   if (reducido()) return;
-  animar(document.querySelector('.cuadro'), [
-    { opacity: 0, transform: 'translateY(-26px) rotate(-7deg) scale(.94)' },
-    { opacity: 1, transform: 'rotate(-2.2deg)' },
-  ], { duration: 720, easing: 'cubic-bezier(.2,1.3,.35,1)' });
+  animar(document.querySelector('.lienzo-obra'), [
+    { opacity: 0, transform: 'translateY(-18px) rotate(-1.5deg)' },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 640, easing: 'cubic-bezier(.2,1.2,.35,1)' });
+  animar(document.querySelector('.obra-titulo'), [
+    { clipPath: 'inset(-20% 100% -20% 0)' },
+    { clipPath: 'inset(-20% 0 -20% 0)' },
+  ], { duration: 620, delay: 160, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' });
   document.querySelectorAll('.trazo').forEach((t, i) => {
     animar(t, [
-      { clipPath: 'inset(0 100% 0 0 round 20px)', transform: 'translateX(-10px)' },
-      { clipPath: 'inset(0 0 0 0 round 0)', transform: 'none' },
-    ], { duration: 560, delay: 140 + i * 110, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' });
+      { clipPath: 'inset(-30% 100% -30% 0)' },
+      { clipPath: 'inset(-30% 0 -30% 0)' },
+    ], { duration: 560, delay: 320 + i * 110, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' });
   });
 }
 
