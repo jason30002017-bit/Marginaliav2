@@ -10,8 +10,8 @@
 <!-- Three.js servido desde el propio sitio, versión fijada (ver MARGINALIA-NO-TOCAR.txt §11). Nunca desde CDN. -->
 <script type="importmap">
 {"imports":{
-  "three":"../comun/vendor/three-0.187.0/build/three.module.js",
-  "three/addons/":"../comun/vendor/three-0.187.0/examples/jsm/"
+  "three":"./comun/vendor/three-0.187.0/build/three.module.js",
+  "three/addons/":"./comun/vendor/three-0.187.0/examples/jsm/"
 }}
 </script>
 <style>
@@ -75,6 +75,10 @@ body{
   background:radial-gradient(90% 90% at 50% 100%,color-mix(in srgb,var(--app) 70%,#000),transparent 75%),
              linear-gradient(180deg,rgba(0,0,0,.0),rgba(0,0,0,.35))}
 .t-arte img{position:absolute;left:50%;bottom:-8px;height:158px;transform:translateX(-50%) translateZ(0);filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+/* Sinopia: el cristal del logo, con su fondo oscuro fundido en la tarjeta */
+.t-arte img.cristal{left:50%;top:50%;bottom:auto;height:176px;transform:translate(-50%,-50%);border-radius:50%;
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);
+  filter:saturate(1.1);mix-blend-mode:screen}
 .t-arte .lucier{position:absolute;inset:0;pointer-events:none}
 .t-arte svg.figura{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);opacity:.9}
 .t-cuerpo{padding:14px 18px 18px}
@@ -119,7 +123,7 @@ body.sin-webgl #apps{position:fixed;inset:auto 0 0 0;top:0;flex-direction:column
 body.sin-webgl #apps button{position:static;width:auto;height:auto;clip-path:none;padding:14px 26px;border-radius:999px;
   background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--tinta);font:italic 600 22px var(--serif);cursor:pointer}
 body.sin-webgl #apps button[aria-disabled=true]{opacity:.5;cursor:default}
-body.sin-webgl .pista{display:none}
+body.sin-webgl .pista{display:none;z-index:7}
 
 @media (prefers-reduced-motion:reduce){
   #tarjeta,#tarjeta.siguiendo{transition:opacity .2s ease}
@@ -157,5 +161,6 @@ body.sin-webgl .pista{display:none}
 <div id="destello"></div>
 
 <script type="module" src="galaxia.js"></script>
+<script src="arranque.js" defer></script>
 </body>
 </html>

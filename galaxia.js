@@ -18,13 +18,13 @@ const APPS = Object.freeze([
   {
     id: 'marginalia', nombre: 'Marginalia', rol: 'Escritura',
     frase: 'Escribe tus libros, ordena la historia en la pizarra y practica con Clara y Lira.',
-    color: '#1d5c3c', claro: '#9fe0b2', url: '../index.html', activa: true, arte: 'rana',
+    color: '#1d5c3c', claro: '#9fe0b2', url: 'marginalia/', activa: true, arte: 'rana',
     radio: 4.4, angulo: 0.55, altura: 0.18,
   },
   {
-    id: 'cuarzo', nombre: 'Cuarzo', rol: 'Dibujo',
-    frase: 'Dibuja portadas, personajes y escenarios, y llévalos directo a tus libros.',
-    color: '#5b3f9e', claro: '#d3bcff', url: null, activa: false, arte: 'cuarzo',
+    id: 'sinopia', nombre: 'Sinopia', rol: 'Dibujo',
+    frase: 'El estudio del Director Cookie: pinta portadas, personajes y escenarios con todo el color.',
+    color: '#b0482a', claro: '#ffbf8f', url: 'sinopia/', activa: true, arte: 'sinopia',
     radio: 6.3, angulo: 2.75, altura: -0.22,
   },
   {
@@ -100,7 +100,12 @@ function llenarTarjeta(app) {
   arte.replaceChildren();
   if (app.arte === 'rana') {
     const img = document.createElement('img');
-    img.src = '../assets/rana-crayon.png'; img.alt = ''; img.decoding = 'async';
+    img.src = 'assets/rana-crayon.png'; img.alt = ''; img.decoding = 'async';
+    arte.appendChild(img);
+  } else if (app.arte === 'sinopia') {
+    const img = document.createElement('img');
+    img.src = 'sinopia/assets/logo-cristal.webp'; img.alt = ''; img.decoding = 'async';
+    img.className = 'cristal';
     arte.appendChild(img);
   } else if (ARTE_SVG[app.arte]) {
     arte.innerHTML = ARTE_SVG[app.arte]; // constante del código, nunca datos del usuario
@@ -729,9 +734,18 @@ function posEstrella(app, t, out) {
   return out.set(Math.cos(th) * app.radio, app.altura, Math.sin(th) * app.radio);
 }
 
+// Pide el siguiente cuadro. Si el navegador no entrega requestAnimationFrame (vistas incrustadas,
+// ventanas tapadas en algunos sistemas), un temporizador sigue dibujando para que la galaxia no quede en negro.
+function pedirCuadro(fn) {
+  let hecho = false, t = 0;
+  const una = (ahora) => { if (hecho) return; hecho = true; clearTimeout(t); fn(ahora); };
+  requestAnimationFrame(una);
+  t = setTimeout(() => una(performance.now()), 50);
+}
+
 function cuadro(ahora) {
   if (!corriendo) return;
-  requestAnimationFrame(cuadro);
+  pedirCuadro(cuadro);
   const dt = Math.min(0.05, (ahora - tPrev) / 1000);
   tPrev = ahora;
   if (!quieto) tGal += dt;
@@ -824,8 +838,8 @@ function cuadro(ahora) {
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) corriendo = false;
-  else if (!corriendo) { corriendo = true; tPrev = performance.now(); requestAnimationFrame(cuadro); }
+  else if (!corriendo) { corriendo = true; tPrev = performance.now(); pedirCuadro(cuadro); }
 });
 
 aplicarNivel();
-requestAnimationFrame((t) => { tPrev = t; cuadro(t); canvas.classList.add('listo'); });
+pedirCuadro((t) => { tPrev = t; canvas.classList.add('listo'); cuadro(t); });
