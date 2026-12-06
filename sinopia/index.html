@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe2">
+<title>Sinopia</title>
+<link rel="icon" type="image/webp" href="assets/logo-cristal.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sinopia.css">
+<link rel="preload" as="image" href="assets/director-alas.webp">
+</head>
+<body>
+
+<!-- Cuarzos decorativos (los genera js/decoracion.js) -->
+<div id="decoracion" aria-hidden="true"></div>
+
+<section class="pantalla" id="intro" hidden aria-label="Presentación">
+  <div id="introEscena"></div>
+  <button type="button" class="btn" id="introSaltar">Saltar</button>
+</section>
+
+<section class="pantalla" id="menu" hidden>
+  <figure class="cuadro">
+    <img src="assets/logo.webp" alt="Sinopia" width="900" height="900">
+    <span class="cinta c1" aria-hidden="true"></span><span class="cinta c2" aria-hidden="true"></span>
+  </figure>
+  <h1 class="solo-lector">Sinopia</h1>
+  <nav class="menu-botones" aria-label="Menú principal">
+    <button type="button" class="trazo t-pintar" data-ir="estudio"><span class="trazo-titulo">Pintar</span><span class="trazo-sub">Tus lienzos</span></button>
+    <button type="button" class="trazo t-ajustes" data-ir="ajustes"><span class="trazo-titulo">Ajustes</span><span class="trazo-sub">El estudio a tu manera</span></button>
+    <button type="button" class="trazo t-ayuda" data-ir="ayuda"><span class="trazo-titulo">Ayuda</span><span class="trazo-sub">Cómo funciona Sinopia</span></button>
+  </nav>
+  <a class="menu-pie" href="../">← Volver a la galaxia</a>
+</section>
+
+<section class="pantalla" id="estudio" hidden>
+  <header class="est-cab">
+    <button type="button" class="btn volver" data-volver aria-label="Volver al menú">←</button>
+    <div class="cab-texto">
+      <h1><span class="titulo-trazo">Tu estudio</span></h1>
+      <p id="estSub">0 lienzos</p>
+    </div>
+    <button type="button" class="btn primario" id="estNuevo">＋ Nuevo lienzo</button>
+  </header>
+  <div id="estControles" hidden>
+    <input type="search" id="estBuscar" placeholder="Buscar lienzo" aria-label="Buscar lienzo">
+    <select id="estOrden" aria-label="Ordenar lienzos">
+      <option value="recientes">Recientes</option>
+      <option value="nombre">Nombre</option>
+    </select>
+  </div>
+  <ul id="estLista" hidden></ul>
+  <div id="estVacio" hidden>
+    <img class="vacio-arte" src="assets/director-cuerpo.webp" alt="" width="657" height="900">
+    <p>Aún no hay lienzos. El Director espera tu primera obra.</p>
+    <button type="button" class="btn primario" id="estNuevoVacio">Crear el primero</button>
+  </div>
+</section>
+
+<section class="pantalla" id="ajustes" hidden>
+  <header class="cabecera">
+    <button type="button" class="btn volver" data-volver aria-label="Volver al menú">←</button>
+    <h1><span class="titulo-trazo" style="--trazo:var(--coral)">Ajustes</span></h1>
+  </header>
+  <div class="tarjeta">
+    <h2>Presentación</h2>
+    <label class="opcion">Saltar la presentación al abrir <input type="checkbox" id="ajSaltarIntro"></label>
+    <label class="opcion">Efectos decorativos (cuarzos y manchas) <input type="checkbox" id="ajEfectos"></label>
+    <button type="button" class="btn" id="ajVerIntro" style="margin-top:.7rem">Volver a ver al Director</button>
+  </div>
+  <div class="tarjeta">
+    <fieldset>
+      <legend>Movimiento</legend>
+      <div class="segmentos">
+        <label><input type="radio" name="ajMovimiento" value="auto"> Automático</label>
+        <label><input type="radio" name="ajMovimiento" value="reducido"> Reducido</label>
+        <label><input type="radio" name="ajMovimiento" value="completo"> Completo</label>
+      </div>
+    </fieldset>
+    <p class="nota">«Automático» sigue la preferencia de tu sistema. «Reducido» cambia las animaciones por fundidos suaves.</p>
+  </div>
+  <div class="tarjeta">
+    <fieldset>
+      <legend>Tamaño del texto</legend>
+      <div class="segmentos">
+        <label><input type="radio" name="ajTexto" value="pequeno"> Pequeño</label>
+        <label><input type="radio" name="ajTexto" value="normal"> Normal</label>
+        <label><input type="radio" name="ajTexto" value="grande"> Grande</label>
+      </div>
+    </fieldset>
+  </div>
+</section>
+
+<section class="pantalla" id="ayuda" hidden>
+  <header class="cabecera">
+    <button type="button" class="btn volver" data-volver aria-label="Volver al menú">←</button>
+    <h1><span class="titulo-trazo" style="--trazo:var(--turquesa)">Ayuda</span></h1>
+  </header>
+  <div class="tarjeta">
+    <img class="ayuda-retrato" src="assets/director-sonriendo.webp" alt="" width="877" height="900">
+    <h2>¿Qué es Sinopia?</h2>
+    <p>Es el estudio de dibujo de la familia de Lira. «Sinopia» es el boceto en ocre rojo que queda escondido bajo un fresco: el primer trazo antes de la obra.</p>
+    <p>El <strong>Director Cookie</strong> es un águila pintor y dirige el estudio. <strong>Teo</strong>, el hermano de Lira, es su asistente… cuando no se queda dormido.</p>
+  </div>
+  <div class="tarjeta">
+    <h2>Lo que viene</h2>
+    <ul>
+      <li>Pinceles, colores y capas para pintar en tus lienzos.</li>
+      <li>«Dibujar portada» desde Marginalia, directo a tu libro.</li>
+    </ul>
+  </div>
+  <p><a href="../">← Volver a la galaxia</a></p>
+</section>
+
+<!-- Diálogos -->
+<dialog id="dlgNuevo" aria-labelledby="nvTitulo">
+  <form id="nvForm" method="dialog">
+    <h2 id="nvTitulo">Nuevo lienzo</h2>
+    <div class="campo"><label for="nvNombre">Nombre</label>
+      <input id="nvNombre" type="text" maxlength="80" placeholder="Lienzo sin título"></div>
+    <div class="campo"><label for="nvTamano">Tamaño</label><select id="nvTamano"></select></div>
+    <div class="medidas" id="nvPersonal" hidden>
+      <div class="campo"><label for="nvAncho">Ancho (px)</label><input id="nvAncho" type="number" min="16" max="8192" value="2048"></div>
+      <div class="campo"><label for="nvAlto">Alto (px)</label><input id="nvAlto" type="number" min="16" max="8192" value="2048"></div>
+    </div>
+    <div class="campo"><label for="nvFondo">Color de fondo</label><input id="nvFondo" type="color" value="#ffffff"></div>
+    <div class="fila-botones">
+      <button type="button" class="btn" id="nvCancelar">Cancelar</button>
+      <button type="submit" class="btn primario">Crear</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgRenombrar" aria-labelledby="rnTitulo">
+  <form id="rnForm" method="dialog">
+    <h2 id="rnTitulo">Renombrar lienzo</h2>
+    <div class="campo"><label for="rnNombre">Nombre</label><input id="rnNombre" type="text" maxlength="80"></div>
+    <div class="fila-botones">
+      <button type="button" class="btn" id="rnCancelar">Cancelar</button>
+      <button type="submit" class="btn primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgEliminar" aria-labelledby="elTitulo">
+  <h2 id="elTitulo">Eliminar lienzo</h2>
+  <p>¿Eliminar «<span id="elNombre"></span>»? No se puede deshacer.</p>
+  <div class="fila-botones">
+    <button type="button" class="btn" id="elCancelar">Cancelar</button>
+    <button type="button" class="btn peligro" id="elConfirmar">Eliminar</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

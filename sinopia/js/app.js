@@ -1,0 +1,200 @@
+// Sinopia — navegación, ajustes y arranque.
+import { leerAjustes, guardarAjustes } from './datos.js';
+import { iniciarEstudio } from './estudio.js';
+import { ponerCuarzos } from './decoracion.js';
+
+const $ = (id) => document.getElementById(id);
+const PANTALLAS = ['intro', 'menu', 'estudio', 'ajustes', 'ayuda'];
+let actual = null;
+let ajustes = leerAjustes();
+
+// ---------- Transición entre pantallas ----------
+// Del menú hacia adelante: una pincelada del color del botón cruza y «pinta» la vista nueva.
+// Hacia atrás o con movimiento reducido: fundido corto. Siempre interrumpible.
+const reducido = () => document.documentElement.dataset.movimiento === 'reducido';
+let enCurso = [];
+function cortar() { enCurso.forEach((a) => a.finish()); enCurso = []; }
+function animar(nodo, frames, opts) {
+  const a = nodo.animate(frames, { easing: 'cubic-bezier(.25,.8,.25,1)', ...opts });
+  enCurso.push(a);
+  a.finished.catch(() => {}).finally(() => { enCurso = enCurso.filter((x) => x !== a); });
+  return a;
+}
+let pigmento = null;   // color del botón que se pulsó (para la pincelada)
+
+function transicion(desde, hacia) {
+  cortar();
+  const directo = !desde || reducido();
+  if (directo) {
+    if (desde) desde.hidden = true;
+    hacia.hidden = false;
+    animar(hacia, [{ opacity: 0 }, { opacity: 1 }], { duration: desde ? 180 : 360 });
+    if (hacia.id === 'menu' && !reducido()) entradaMenu();
+    return;
+  }
+  const adelante = desde.id === 'menu' && hacia.id !== 'intro';
+  if (adelante) {
+    const b = document.createElement('div');
+    b.className = 'barrido';
+    if (pigmento) b.style.setProperty('--pig', pigmento);
+    document.body.appendChild(b);
+    const a = animar(b, [
+      { transform: 'translateX(-105%) scaleY(.7) rotate(-6deg)', opacity: 1 },
+      { transform: 'translateX(0) scaleY(1) rotate(-3deg)', opacity: 1, offset: 0.5 },
+      { transform: 'translateX(105%) scaleY(.75) rotate(-1deg)', opacity: 0.85 },
+    ], { duration: 640, easing: 'cubic-bezier(.6,.05,.3,1)' });
+    const cambiar = () => { if (actual === hacia.id) { desde.hidden = true; hacia.hidden = false; } };
+    setTimeout(cambiar, 300);
+    let hecho = false;
+    const fin = () => { if (hecho) return; hecho = true; b.remove(); cambiar(); };
+    a.finished.catch(() => {}).finally(fin);
+    setTimeout(fin, 900);   // respaldo si la pestaña está en segundo plano
+    animar(hacia, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 0, offset: 0.45 }, { opacity: 1, transform: 'none' }], { duration: 760 });
+  } else {
+    desde.hidden = true;
+    hacia.hidden = false;
+    animar(hacia, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 340 });
+    if (hacia.id === 'menu') entradaMenu();
+  }
+}
+
+// El menú aparece pintándose: el cuadro cae y cada pincelada se extiende.
+function entradaMenu() {
+  if (reducido()) return;
+  animar(document.querySelector('.cuadro'), [
+    { opacity: 0, transform: 'translateY(-26px) rotate(-7deg) scale(.94)' },
+    { opacity: 1, transform: 'rotate(-2.2deg)' },
+  ], { duration: 720, easing: 'cubic-bezier(.2,1.3,.35,1)' });
+  document.querySelectorAll('.trazo').forEach((t, i) => {
+    animar(t, [
+      { clipPath: 'inset(0 100% 0 0 round 20px)', transform: 'translateX(-10px)' },
+      { clipPath: 'inset(0 0 0 0 round 0)', transform: 'none' },
+    ], { duration: 560, delay: 140 + i * 110, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' });
+  });
+}
+
+// Onda de pintura al presionar (en pointerdown: respuesta inmediata)
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('.trazo');
+  if (!t) return;
+  pigmento = getComputedStyle(t).getPropertyValue('--pig').trim() || null;
+  if (reducido()) return;
+  const r = t.getBoundingClientRect();
+  const o = document.createElement('span');
+  o.className = 'onda';
+  o.style.left = (e.clientX - r.left) + 'px';
+  o.style.top = (e.clientY - r.top) + 'px';
+  t.appendChild(o);
+  o.animate([{ transform: 'scale(1)', opacity: 0.9 }, { transform: `scale(${Math.max(r.width, r.height) / 6})`, opacity: 0 }],
+    { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => o.remove(), () => o.remove());
+});
+document.addEventListener('keydown', (e) => {
+  const t = e.target.closest && e.target.closest('.trazo');
+  if (t && (e.key === 'Enter' || e.key === ' ')) pigmento = getComputedStyle(t).getPropertyValue('--pig').trim() || null;
+});
+
+export function mostrar(id, { historial = true } = {}) {
+  if (!PANTALLAS.includes(id) || id === actual) return;
+  const hacia = $(id);
+  const desde = actual ? $(actual) : null;
+  transicion(desde, hacia);
+  actual = id;
+  document.documentElement.dataset.pantalla = id;
+  if (historial === 'reemplazar') history.replaceState({ p: id }, '');
+  else if (historial && id !== 'intro') history.pushState({ p: id }, '');
+  if (id === 'estudio') estudio.refrescar();
+  const h = hacia.querySelector('h1, h2');
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+
+// ---------- Ajustes ----------
+const mqMov = matchMedia('(prefers-reduced-motion: reduce)');
+export function aplicarAjustes() {
+  const r = document.documentElement;
+  const reducido = ajustes.movimiento === 'reducido' || (ajustes.movimiento === 'auto' && mqMov.matches);
+  if (reducido) r.dataset.movimiento = 'reducido'; else delete r.dataset.movimiento;
+  if (!ajustes.efectos) r.dataset.efectos = 'no'; else delete r.dataset.efectos;
+  r.dataset.texto = ajustes.texto;
+}
+mqMov.addEventListener('change', aplicarAjustes);
+
+function guardar(parcial) {
+  ajustes = guardarAjustes({ ...ajustes, ...parcial });
+  aplicarAjustes();
+  pintarAjustes();
+}
+
+function pintarAjustes() {
+  $('ajSaltarIntro').checked = ajustes.saltarIntro;
+  $('ajEfectos').checked = ajustes.efectos;
+  document.querySelectorAll('input[name="ajMovimiento"]').forEach(i => { i.checked = i.value === ajustes.movimiento; });
+  document.querySelectorAll('input[name="ajTexto"]').forEach(i => { i.checked = i.value === ajustes.texto; });
+}
+
+function iniciarAjustes() {
+  $('ajSaltarIntro').addEventListener('change', e => guardar({ saltarIntro: e.target.checked }));
+  $('ajEfectos').addEventListener('change', e => guardar({ efectos: e.target.checked }));
+  document.querySelectorAll('input[name="ajMovimiento"]').forEach(i =>
+    i.addEventListener('change', () => { if (i.checked) guardar({ movimiento: i.value }); }));
+  document.querySelectorAll('input[name="ajTexto"]').forEach(i =>
+    i.addEventListener('change', () => { if (i.checked) guardar({ texto: i.value }); }));
+  $('ajVerIntro').addEventListener('click', () => {
+    guardar({ introVista: false, saltarIntro: false });
+    arrancarIntro();
+  });
+}
+
+// ---------- Intro ----------
+async function arrancarIntro() {
+  mostrar('intro', { historial: false });
+  try {
+    const { iniciarIntro } = await import('./intro.js');
+    iniciarIntro({
+      breve: ajustes.introVista,
+      alTerminar: () => { guardar({ introVista: true }); mostrar('menu', { historial: 'reemplazar' }); },
+    });
+  } catch (e) {
+    mostrar('menu', { historial: 'reemplazar' });
+  }
+}
+
+// ---------- Arranque ----------
+const estudio = iniciarEstudio({ aviso });
+
+let tostadaT = 0;
+function aviso(texto) {
+  const t = $('toast');
+  t.textContent = texto;
+  t.hidden = false;
+  clearTimeout(tostadaT);
+  tostadaT = setTimeout(() => { t.hidden = true; }, 3000);
+}
+
+document.querySelectorAll('[data-ir]').forEach(b =>
+  b.addEventListener('click', () => mostrar(b.dataset.ir)));
+// Volver: si llegamos desde el menú, retrocede en el historial (así el botón atrás del teléfono no se duplica)
+document.querySelectorAll('[data-volver]').forEach(b =>
+  b.addEventListener('click', () => {
+    if (history.state && history.state.p && history.state.p !== 'menu' && history.length > 1) history.back();
+    else mostrar('menu', { historial: 'reemplazar' });
+  }));
+
+window.addEventListener('popstate', (e) => {
+  const p = e.state && e.state.p;
+  mostrar(PANTALLAS.includes(p) && p !== 'intro' ? p : 'menu', { historial: false });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (['estudio', 'ajustes', 'ayuda'].includes(actual)) mostrar('menu');
+});
+
+aplicarAjustes();
+ponerCuarzos();
+iniciarAjustes();
+pintarAjustes();
+if (ajustes.saltarIntro) mostrar('menu', { historial: 'reemplazar' });
+else arrancarIntro();
+
+// Hook para el diseño visual / transiciones
+window.sinopia = { mostrar, ajustes: () => ({ ...ajustes }), aplicarAjustes, transicion };
