@@ -397,16 +397,30 @@ no asumas que ya están cubiertos.
      Libera el contexto WebGL al terminar. Teo queda como guía (#teoGuia) con consejos constantes.
      teo-*.webp, sueno-*.webp y ranita-sombrero.webp salen de los originales de assets/ (los «Objeto*.jpg»
      se recortaron quitando solo el blanco conectado al borde).
+   - js/taller.js (interfaz del taller de pintura, gestos, atajos, selector de color, autoguardado) y
+     js/motor.js (documento, capas, composición, pincel, goma, cubeta, cuentagotas, deshacer; Canvas 2D,
+     sin DOM de interfaz). Pantalla #taller; base visual Photoshop (gris neutro, sin decoraciones ni Teo).
 12.2 Datos
    - IndexedDB «sinopia» v1, almacén «lienzos» (keyPath id). datos.js valida todo al crear/renombrar:
      nombre de 1 a 80 caracteres, ancho/alto enteros 16–8192, fondo solo #rrggbb. No saltes esas validaciones.
    - Ajustes en localStorage «sinopia-ajustes»; leerAjustes() acepta solo claves conocidas y valores válidos.
-   - Aún no hay píxeles guardados. Cuando llegue el pintado (capas), revisar tamaño y añadir exportar/importar
-     con la misma disciplina que validateBackup de Marginalia.
+   - v2 (añadido 2026-12-06): almacén «pixeles» (keyPath id = id del lienzo) con
+     {id, capas:[{id, nombre, opacidad, visible, bloqueada, modo, png:Blob}], activa, fondoVisible}.
+     El registro del lienzo gana «mini» (Blob WebP ~256 px) para el estudio. duplicar/eliminar tocan ambos
+     almacenes en una sola transacción.
+   - leerPixeles/guardarPixeles validan: máx. MAX_CAPAS (10), opacidad 0–1, modo solo en la lista blanca MODOS
+     (source-over, multiply, screen, overlay), nombre de capa 1–40 sin caracteres de control, png solo Blob
+     image/png. Una capa inválida se descarta sola, no el lienzo. No saltes esas validaciones.
+   - Límites: lienzos de más de 16,7 MP (AREA_MAXIMA) no se abren; el máximo de capas baja según memoria
+     (capasPosibles), pero nunca por debajo de las capas ya guardadas. Deshacer: 40 pasos / ~150 MB, en memoria.
+   - Preferencias del taller en localStorage «sinopia-taller» (leerPref valida cada clave).
+   - Pendiente: exportar/importar un formato propio con capas, con la misma disciplina que validateBackup.
 12.3 DOM y seguridad
    - Nombres de lienzos y todo dato del usuario: solo textContent/createElement. Sin innerHTML con datos,
      sin eval, sin handlers inline, sin CDN (solo Google Fonts, igual que Marginalia).
    - El guion del Director (GUION en intro.js) y los SVG decorativos son constantes del código.
+   - Los íconos del taller son <symbol> constantes en index.html; taller.js solo crea <use href="#i-...">.
+   - Exportar PNG descarga solo cuando el usuario toca «Exportar» (<a download> con blob: URL que se revoca).
 12.4 Movimiento
    - html[data-movimiento="reducido"] (ajuste o prefers-reduced-motion) cambia todo a fundidos; respétalo en
      cualquier animación nueva. Las máscaras SVG de la intro se animan con requestAnimationFrame (Chrome no

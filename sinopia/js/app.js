@@ -1,10 +1,11 @@
 // Sinopia — navegación, ajustes y arranque.
 import { leerAjustes, guardarAjustes } from './datos.js';
 import { iniciarEstudio } from './estudio.js';
+import { iniciarTaller } from './taller.js';
 import { ponerCuarzos } from './decoracion.js';
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ['intro', 'menu', 'estudio', 'ajustes', 'ayuda'];
+const PANTALLAS = ['intro', 'menu', 'estudio', 'ajustes', 'ayuda', 'taller'];
 let actual = null;
 let ajustes = leerAjustes();
 
@@ -98,15 +99,19 @@ document.addEventListener('keydown', (e) => {
   if (t && (e.key === 'Enter' || e.key === ' ')) pigmento = getComputedStyle(t).getPropertyValue('--pig').trim() || null;
 });
 
-export function mostrar(id, { historial = true } = {}) {
+export function mostrar(id, { historial = true, lienzo = null } = {}) {
   if (!PANTALLAS.includes(id) || id === actual) return;
   const hacia = $(id);
   const desde = actual ? $(actual) : null;
+  // al salir del taller se guarda y, ya guardado, el estudio muestra la miniatura nueva
+  if (actual === 'taller') taller.cerrar().then(() => { if (actual === 'estudio') estudio.refrescar(); });
   transicion(desde, hacia);
   actual = id;
   document.documentElement.dataset.pantalla = id;
-  if (historial === 'reemplazar') history.replaceState({ p: id }, '');
-  else if (historial && id !== 'intro') history.pushState({ p: id }, '');
+  const estado = id === 'taller' ? { p: id, id: lienzo } : { p: id };
+  if (historial === 'reemplazar') history.replaceState(estado, '');
+  else if (historial && id !== 'intro') history.pushState(estado, '');
+  if (id === 'taller') return;
   if (id === 'estudio') {
     estudio.refrescar();
     if (!ajustes.teoVisto) setTimeout(arrancarSueno, desde ? 520 : 60);
@@ -207,8 +212,21 @@ $('teoGuia').addEventListener('click', () => {
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('#teoGuia, #teoConsejo')) cerrarConsejo(); });
 
+// ---------- Taller de pintura ----------
+async function abrirLienzo(id, { historial = true } = {}) {
+  mostrar('taller', { historial, lienzo: id });
+  let ok = false;
+  try { ok = await taller.abrir(id); } catch (e) { aviso('No se pudo abrir el lienzo'); }
+  if (!ok && actual === 'taller') salirTaller();
+}
+function salirTaller() {
+  if (history.state && history.state.p === 'taller' && history.length > 1) history.back();
+  else mostrar('estudio', { historial: 'reemplazar' });
+}
+
 // ---------- Arranque ----------
-const estudio = iniciarEstudio({ aviso });
+const estudio = iniciarEstudio({ aviso, abrirLienzo });
+const taller = iniciarTaller({ aviso, reducido, alSalir: salirTaller });
 
 let tostadaT = 0;
 function aviso(texto) {
@@ -230,6 +248,10 @@ document.querySelectorAll('[data-volver]').forEach(b =>
 
 window.addEventListener('popstate', (e) => {
   const p = e.state && e.state.p;
+  if (p === 'taller') {
+    if (typeof e.state.id === 'string' && actual !== 'taller') abrirLienzo(e.state.id, { historial: false });
+    return;
+  }
   mostrar(PANTALLAS.includes(p) && p !== 'intro' ? p : 'menu', { historial: false });
 });
 document.addEventListener('keydown', (e) => {
@@ -247,4 +269,4 @@ if (ajustes.saltarIntro) mostrar('menu', { historial: 'reemplazar' });
 else arrancarIntro();
 
 // Hook para el diseño visual / transiciones
-window.sinopia = { mostrar, ajustes: () => ({ ...ajustes }), aplicarAjustes, transicion };
+window.sinopia = { mostrar, ajustes: () => ({ ...ajustes }), aplicarAjustes, transicion, abrirLienzo };

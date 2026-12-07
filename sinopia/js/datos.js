@@ -1,9 +1,12 @@
 // Sinopia — datos: lienzos en IndexedDB y ajustes en localStorage.
-// Próxima etapa: cada lienzo tendrá `capas` (aún no existe).
+// v2: almacén «pixeles» con las capas de cada lienzo (Blobs PNG), validado al leer.
 
 const DB_NOMBRE = 'sinopia';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = 'lienzos';
+const PIX = 'pixeles';
+export const MAX_CAPAS = 10;
+export const MODOS = ['source-over', 'multiply', 'screen', 'overlay'];
 
 let _db = null;
 function abrirDb() {
@@ -13,6 +16,7 @@ function abrirDb() {
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(PIX)) db.createObjectStore(PIX, { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => { _db = null; reject(req.error); };
@@ -20,11 +24,11 @@ function abrirDb() {
   return _db;
 }
 
-async function tx(modo, fn) {
+async function tx(modo, fn, stores = STORE) {
   const db = await abrirDb();
   return new Promise((resolve, reject) => {
-    const t = db.transaction(STORE, modo);
-    const st = t.objectStore(STORE);
+    const t = db.transaction(stores, modo);
+    const st = Array.isArray(stores) ? stores.map(n => t.objectStore(n)) : t.objectStore(stores);
     let res;
     const r = fn(st);
     if (r) r.onsuccess = () => { res = r.result; };
@@ -86,11 +90,59 @@ export async function duplicar(id) {
   if (!reg) return null;
   const ahora = Date.now();
   const copia = { ...reg, id: nuevoId(), nombre: limpiarNombre(reg.nombre + ' (copia)'), creado: ahora, editado: ahora };
-  await tx('readwrite', st => st.put(copia));
+  const pix = await tx('readonly', st => st.get(id), PIX);
+  await tx('readwrite', ([sl, sp]) => {
+    sl.put(copia);
+    if (pix) sp.put({ ...pix, id: copia.id });
+  }, [STORE, PIX]);
   return copia;
 }
 export async function eliminar(id) {
-  await tx('readwrite', st => st.delete(id));
+  await tx('readwrite', ([sl, sp]) => { sl.delete(id); sp.delete(id); }, [STORE, PIX]);
+}
+
+// ---------- Píxeles (capas) ----------
+export function limpiarNombreCapa(n, def = 'Capa') {
+  const s = typeof n === 'string' ? n.replace(/[\x00-\x1f]/g, '').trim().slice(0, 40) : '';
+  return s || def;
+}
+function limpiarCapa(c, i) {
+  if (!c || typeof c !== 'object') return null;
+  if (!(c.png instanceof Blob) || c.png.type !== 'image/png') return null;
+  const op = Number(c.opacidad);
+  return {
+    id: typeof c.id === 'string' && c.id.length <= 64 ? c.id : nuevoId(),
+    nombre: limpiarNombreCapa(c.nombre, `Capa ${i + 1}`),
+    opacidad: Number.isFinite(op) ? Math.min(1, Math.max(0, op)) : 1,
+    visible: c.visible !== false,
+    bloqueada: c.bloqueada === true,
+    modo: MODOS.includes(c.modo) ? c.modo : 'source-over',
+    png: c.png,
+  };
+}
+// Devuelve {capas, activa} validado, o null si el lienzo aún no tiene píxeles.
+// Una capa dañada se descarta sola; no se pierde el lienzo entero.
+export async function leerPixeles(id) {
+  const r = await tx('readonly', st => st.get(id), PIX);
+  if (!r || !Array.isArray(r.capas)) return null;
+  const capas = r.capas.slice(0, MAX_CAPAS).map(limpiarCapa).filter(Boolean);
+  if (!capas.length) return null;
+  const activa = capas.some(c => c.id === r.activa) ? r.activa : capas[capas.length - 1].id;
+  return { capas, activa, fondoVisible: r.fondoVisible !== false };
+}
+// Guarda capas + miniatura y actualiza la fecha de edición, en una sola transacción.
+export async function guardarPixeles(id, { capas, activa, fondo, fondoVisible }, mini) {
+  const limpias = capas.slice(0, MAX_CAPAS).map(limpiarCapa).filter(Boolean);
+  const reg = await obtener(id);
+  if (!reg) return null;
+  reg.editado = Date.now();
+  if (mini instanceof Blob) reg.mini = mini;
+  if (fondo) reg.fondo = limpiarFondo(fondo);
+  await tx('readwrite', ([sl, sp]) => {
+    sl.put(reg);
+    sp.put({ id, capas: limpias, activa: typeof activa === 'string' ? activa : null, fondoVisible: fondoVisible !== false });
+  }, [STORE, PIX]);
+  return reg;
 }
 
 // ---------- Ajustes (localStorage) ----------

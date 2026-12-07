@@ -30,7 +30,7 @@ function fechaRelativa(ms) {
   return new Date(ms).toLocaleDateString('es');
 }
 
-export function iniciarEstudio({ aviso }) {
+export function iniciarEstudio({ aviso, abrirLienzo }) {
   let lienzos = [];
   let orden = 'recientes';
   let filtro = '';
@@ -46,7 +46,10 @@ export function iniciarEstudio({ aviso }) {
     pintar();
   }
 
+  let urls = [];   // URLs de miniaturas: se liberan en cada repintado
   function pintar() {
+    urls.forEach(u => URL.revokeObjectURL(u));
+    urls = [];
     sub.textContent = lienzos.length === 1 ? '1 lienzo' : `${lienzos.length} lienzos`;
     const q = filtro.trim().toLowerCase();
     let v = lienzos.filter(l => !q || l.nombre.toLowerCase().includes(q));
@@ -67,15 +70,22 @@ export function iniciarEstudio({ aviso }) {
     const abrir = el('button', 'lienzo-abrir');
     abrir.type = 'button';
     abrir.setAttribute('aria-label', `Abrir ${l.nombre}`);
-    // Miniatura: rectángulo con la proporción del lienzo (GANCHO: reemplazable por vista previa real)
+    // Miniatura: la vista previa guardada por el taller o, si aún no se pintó, el color de fondo
     const marco = el('span', 'lienzo-marco');
     const mini = el('span', 'lienzo-mini');
     mini.style.aspectRatio = `${l.ancho} / ${l.alto}`;
     mini.style.background = l.fondo;
+    if (l.mini instanceof Blob) {
+      const img = el('img');
+      img.alt = '';
+      img.src = URL.createObjectURL(l.mini);
+      urls.push(img.src);
+      mini.append(img);
+    }
     marco.append(mini);
     abrir.append(marco, el('span', 'lienzo-nombre', l.nombre),
       el('span', 'lienzo-meta', `${l.ancho} × ${l.alto} px · ${fechaRelativa(l.editado)}`));
-    abrir.addEventListener('click', () => aviso('El taller de pintura llega pronto'));
+    abrir.addEventListener('click', () => abrirLienzo(l.id));
 
     const mb = el('button', 'lienzo-menu-btn', '⋯');
     mb.type = 'button';
