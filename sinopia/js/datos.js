@@ -7,6 +7,10 @@ const STORE = 'lienzos';
 const PIX = 'pixeles';
 export const MAX_CAPAS = 10;
 export const MODOS = ['source-over', 'multiply', 'screen', 'overlay'];
+export const TIPOS_CAPA = ['normal', 'boceto'];
+export const MAX_REFS = 6;
+const TIPOS_IMAGEN = ['image/png', 'image/webp', 'image/jpeg'];
+const esHexColor = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 
 let _db = null;
 function abrirDb() {
@@ -117,7 +121,21 @@ function limpiarCapa(c, i) {
     visible: c.visible !== false,
     bloqueada: c.bloqueada === true,
     modo: MODOS.includes(c.modo) ? c.modo : 'source-over',
+    tipo: TIPOS_CAPA.includes(c.tipo) ? c.tipo : 'normal',
+    tinte: esHexColor(c.tinte) ? c.tinte.toLowerCase() : null,
     png: c.png,
+  };
+}
+// Referencias: imagen recodificada + posición relativa a la vista (fracciones 0–1).
+function limpiarRef(r) {
+  if (!r || typeof r !== 'object') return null;
+  if (!(r.img instanceof Blob) || !TIPOS_IMAGEN.includes(r.img.type) || r.img.size > 12 * 1024 * 1024) return null;
+  const f = (v, def, a = 0, b = 1) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : def;
+  return {
+    id: typeof r.id === 'string' && r.id.length <= 64 ? r.id : nuevoId(),
+    img: r.img,
+    x: f(r.x, 0.6), y: f(r.y, 0.15), w: f(r.w, 0.3, 0.08, 1),
+    min: r.min === true,
   };
 }
 // Devuelve {capas, activa} validado, o null si el lienzo aún no tiene píxeles.
@@ -128,11 +146,13 @@ export async function leerPixeles(id) {
   const capas = r.capas.slice(0, MAX_CAPAS).map(limpiarCapa).filter(Boolean);
   if (!capas.length) return null;
   const activa = capas.some(c => c.id === r.activa) ? r.activa : capas[capas.length - 1].id;
-  return { capas, activa, fondoVisible: r.fondoVisible !== false };
+  const refs = Array.isArray(r.refs) ? r.refs.slice(0, MAX_REFS).map(limpiarRef).filter(Boolean) : [];
+  return { capas, activa, fondoVisible: r.fondoVisible !== false, refs };
 }
 // Guarda capas + miniatura y actualiza la fecha de edición, en una sola transacción.
-export async function guardarPixeles(id, { capas, activa, fondo, fondoVisible }, mini) {
+export async function guardarPixeles(id, { capas, activa, fondo, fondoVisible, refs = [] }, mini) {
   const limpias = capas.slice(0, MAX_CAPAS).map(limpiarCapa).filter(Boolean);
+  const refsLimpias = refs.slice(0, MAX_REFS).map(limpiarRef).filter(Boolean);
   const reg = await obtener(id);
   if (!reg) return null;
   reg.editado = Date.now();
@@ -140,7 +160,7 @@ export async function guardarPixeles(id, { capas, activa, fondo, fondoVisible },
   if (fondo) reg.fondo = limpiarFondo(fondo);
   await tx('readwrite', ([sl, sp]) => {
     sl.put(reg);
-    sp.put({ id, capas: limpias, activa: typeof activa === 'string' ? activa : null, fondoVisible: fondoVisible !== false });
+    sp.put({ id, capas: limpias, activa: typeof activa === 'string' ? activa : null, fondoVisible: fondoVisible !== false, refs: refsLimpias });
   }, [STORE, PIX]);
   return reg;
 }

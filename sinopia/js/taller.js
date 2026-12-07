@@ -2,12 +2,15 @@
 // El motor (motor.js) guarda los píxeles; aquí solo se dibuja la vista y se traduce la entrada.
 // Todo el DOM con createElement/textContent; los íconos son <use> de símbolos constantes del HTML.
 import { obtener, leerPixeles, guardarPixeles } from './datos.js';
-import { Documento, AREA_MAXIMA, hexARgb, rgbAHex } from './motor.js';
+import { Documento, AREA_MAXIMA, PINCELES, pincelPorId, hexARgb, rgbAHex } from './motor.js';
+import { crearReferencias, recodificar } from './referencias.js';
 
 const $ = (id) => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
 const ZOOM_MIN = 0.05, ZOOM_MAX = 32;
-const NOMBRES = { mano: 'Mano', pincel: 'Pincel', goma: 'Goma', cubeta: 'Cubeta', gotero: 'Cuentagotas' };
+const NOMBRES = { mano: 'Mano', mover: 'Mover', seleccion: 'Selección', pincel: 'Pincel', goma: 'Goma', cubeta: 'Cubeta', gotero: 'Cuentagotas' };
+const FORMAS_SEL = { lazo: 'Lazo', rect: 'Rectángulo', varita: 'Varita' };
+const MODOS_SEL = { nueva: 'Nueva', anadir: 'Añadir', restar: 'Restar' };
 const HERRAMIENTAS = Object.keys(NOMBRES);
 const CLAVE = 'sinopia-taller';
 const esHex = (s) => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s);
@@ -40,36 +43,53 @@ function botonIc(id, etiqueta) {
 // ---------- preferencias del taller (localStorage, validadas) ----------
 const PREF_DEF = {
   herr: 'pincel',
-  pincel: { tamano: 12, opacidad: 1, dureza: 0.8, suavizado: 0.2 },
-  goma: { tamano: 40, opacidad: 1, dureza: 0.8, suavizado: 0.2 },
+  pincelDe: { pincel: 'duro', goma: 'duro' },     // pincel elegido en cada herramienta
+  ajustes: {},                                    // 'pincel:lapiz' → {tamano, opacidad, dureza, suavizado, presionTamano, presionOpacidad}
   cubeta: { opacidad: 1, tolerancia: 32, todas: false },
-  presionTamano: true, presionOpacidad: false,
+  sel: { forma: 'lazo', modo: 'nueva', calado: 0, tolerancia: 32, todas: false },
   colores: ['#1d1d1f', '#ffffff'],
   recientes: [],
   capasAbiertas: true,
+  refMarco: true,         // marco de caballete en las referencias
 };
+const ajustesDe = (def) => ({ tamano: def.tamano, opacidad: def.opacidad, dureza: def.dureza, suavizado: def.suavizado,
+  presionTamano: def.presionTamano, presionOpacidad: def.presionOpacidad });
 function leerPref() {
   const p = structuredClone(PREF_DEF);
   try {
     const o = JSON.parse(localStorage.getItem(CLAVE));
     if (!o || typeof o !== 'object') return p;
     if (HERRAMIENTAS.includes(o.herr)) p.herr = o.herr;
-    for (const h of ['pincel', 'goma']) {
-      const s = o[h] || {};
-      if (Number.isFinite(s.tamano)) p[h].tamano = limitar(Math.round(s.tamano), 1, 500);
-      if (Number.isFinite(s.opacidad)) p[h].opacidad = limitar(s.opacidad, 0.01, 1);
-      if (Number.isFinite(s.dureza)) p[h].dureza = limitar(s.dureza, 0, 1);
-      if (Number.isFinite(s.suavizado)) p[h].suavizado = limitar(s.suavizado, 0, 0.9);
+    const ids = PINCELES.map(x => x.id);
+    for (const h of ['pincel', 'goma']) if (o.pincelDe && ids.includes(o.pincelDe[h])) p.pincelDe[h] = o.pincelDe[h];
+    if (o.ajustes && typeof o.ajustes === 'object') {
+      for (const [k, v] of Object.entries(o.ajustes)) {
+        const m = /^(pincel|goma):([a-z]+)$/.exec(k);
+        if (!m || !ids.includes(m[2]) || !v || typeof v !== 'object') continue;
+        const a = ajustesDe(pincelPorId(m[2]));
+        if (Number.isFinite(v.tamano)) a.tamano = limitar(Math.round(v.tamano), 1, 500);
+        if (Number.isFinite(v.opacidad)) a.opacidad = limitar(v.opacidad, 0.01, 1);
+        if (Number.isFinite(v.dureza)) a.dureza = limitar(v.dureza, 0, 1);
+        if (Number.isFinite(v.suavizado)) a.suavizado = limitar(v.suavizado, 0, 0.9);
+        if (typeof v.presionTamano === 'boolean') a.presionTamano = v.presionTamano;
+        if (typeof v.presionOpacidad === 'boolean') a.presionOpacidad = v.presionOpacidad;
+        p.ajustes[k] = a;
+      }
     }
     const c = o.cubeta || {};
     if (Number.isFinite(c.opacidad)) p.cubeta.opacidad = limitar(c.opacidad, 0.01, 1);
     if (Number.isFinite(c.tolerancia)) p.cubeta.tolerancia = limitar(Math.round(c.tolerancia), 0, 255);
     if (typeof c.todas === 'boolean') p.cubeta.todas = c.todas;
-    if (typeof o.presionTamano === 'boolean') p.presionTamano = o.presionTamano;
-    if (typeof o.presionOpacidad === 'boolean') p.presionOpacidad = o.presionOpacidad;
+    const sl = o.sel || {};
+    if (FORMAS_SEL[sl.forma]) p.sel.forma = sl.forma;
+    if (MODOS_SEL[sl.modo]) p.sel.modo = sl.modo;
+    if (Number.isFinite(sl.calado)) p.sel.calado = limitar(Math.round(sl.calado), 0, 100);
+    if (Number.isFinite(sl.tolerancia)) p.sel.tolerancia = limitar(Math.round(sl.tolerancia), 0, 255);
+    if (typeof sl.todas === 'boolean') p.sel.todas = sl.todas;
     if (Array.isArray(o.colores) && o.colores.length === 2 && o.colores.every(esHex)) p.colores = o.colores.map(s => s.toLowerCase());
     if (Array.isArray(o.recientes)) p.recientes = o.recientes.filter(esHex).slice(0, 10).map(s => s.toLowerCase());
     if (typeof o.capasAbiertas === 'boolean') p.capasAbiertas = o.capasAbiertas;
+    if (typeof o.refMarco === 'boolean') p.refMarco = o.refMarco;
   } catch (e) { /* preferencias dañadas: valores por defecto */ }
   return p;
 }
@@ -132,8 +152,14 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     const arriba = raiz.querySelector('.tl-opciones').getBoundingClientRect().bottom || 90;
     const izq = raiz.querySelector('.tl-herr').getBoundingClientRect().right || 60;
     const capas = $('tlCapas');
-    const der = (!capas.hidden && ancho > 700) ? capas.getBoundingClientRect().width + 16 : 0;
-    return { x: izq + 12, y: arriba + 12, w: Math.max(80, ancho - izq - der - 24), h: Math.max(80, alto - arriba - 24) };
+    let der = (!capas.hidden && ancho > 700) ? capas.getBoundingClientRect().width + 16 : 0;
+    let iz = izq;
+    if (ancho > 700) for (const r of refs.rects()) {
+      const c = r.left + r.width / 2;
+      if (c > ancho * 0.6) der = Math.max(der, ancho - r.left + 8);
+      else if (c < ancho * 0.4) iz = Math.max(iz, r.right + 8);
+    }
+    return { x: iz + 12, y: arriba + 12, w: Math.max(80, ancho - iz - der - 24), h: Math.max(80, alto - arriba - 24) };
   }
   function vistaAjustada() {
     const a = areaUtil();
@@ -230,8 +256,72 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     g.restore();
     g.imageSmoothingEnabled = vista.escala < 2;
     g.imageSmoothingQuality = 'medium';
+    const ahora = performance.now();
+    if (doc.trazoAcumula()) { doc.acumular(ahora - tAcum); tAcum = ahora; }
     if (doc.enTrazo()) doc.actualizarTrazo();
     doc.pintarEn(g);
+    if (doc.sel) g.drawImage(doc.sel.fuera, 0, 0);
+    // contornos en coordenadas de pantalla: hormigas en marcha y la selección que se está trazando
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (doc.sel) for (const c of doc.sel.contornos) hormigas(g, c, true);
+    if (selTraza && selTraza.puntos.length >= 4) hormigas(g, selTraza.forma === 'rect' ? rectDe(selTraza.puntos) : selTraza.puntos, selTraza.forma === 'rect');
+    if (pref.herr === 'mover') cajaMover(g);
+    if (doc.trazoAcumula()) pedir();   // el aerógrafo sigue soltando pintura aunque el puntero esté quieto
+  }
+  // Caja con tiradores en las esquinas alrededor de lo que se va a mover.
+  let cajaCache = null;
+  function cajaActual() {
+    if (doc.enMovimiento()) return doc.cajaMov();
+    if (!cajaCache) cajaCache = doc.sel ? doc.sel.caja : (doc._cajaAlfa(doc.capa.canvas) || 'vacia');
+    return cajaCache === 'vacia' ? null : cajaCache;
+  }
+  function esquinas(c) {
+    const [x, y, w, h] = c;
+    return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([a, b]) => aPantalla(a, b));
+  }
+  function cajaMover(g) {
+    const c = cajaActual();
+    if (!c) return;
+    const q = esquinas(c);
+    g.beginPath();
+    q.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
+    g.closePath();
+    g.lineWidth = 1;
+    g.strokeStyle = '#4a90ff';
+    g.stroke();
+    for (const p of q) {
+      g.fillStyle = '#fff';
+      g.fillRect(p.x - 5, p.y - 5, 10, 10);
+      g.strokeRect(p.x - 5, p.y - 5, 10, 10);
+    }
+  }
+  let tAcum = 0, paso = 0, tHormigas = 0;
+  function rectDe(pt) {
+    const [x0, y0] = pt, x1 = pt[pt.length - 2], y1 = pt[pt.length - 1];
+    return [x0, y0, x1, y0, x1, y1, x0, y1];
+  }
+  function hormigas(g, pts, cerrar) {
+    g.beginPath();
+    for (let i = 0; i < pts.length; i += 2) {
+      const q = aPantalla(pts[i], pts[i + 1]);
+      if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y);
+    }
+    if (cerrar) g.closePath();
+    g.lineWidth = 1;
+    g.setLineDash([]);
+    g.strokeStyle = 'rgba(0,0,0,.85)';
+    g.stroke();
+    g.setLineDash([5, 4]);
+    g.lineDashOffset = -paso;
+    g.strokeStyle = '#fff';
+    g.stroke();
+    g.setLineDash([]);
+  }
+  // las hormigas caminan a ~8 cuadros por segundo solo mientras hay selección visible
+  function animarHormigas() {
+    clearInterval(tHormigas); tHormigas = 0;
+    if (!doc || !doc.sel || !doc.sel.contornos.length || reducido()) return;
+    tHormigas = setInterval(() => { if (raiz.hidden || !doc) return; paso = (paso + 1) % 9; pedir(); }, 120);
   }
   function medir() {
     const r = vistaC.getBoundingClientRect();
@@ -243,6 +333,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     const op = raiz.querySelector('.tl-opciones').getBoundingClientRect().height;
     raiz.style.setProperty('--tl-alto-barra', barra + 'px');
     raiz.style.setProperty('--tl-alto-op', op + 'px');
+    refs.recolocar();
     if (doc) { if (ajustada) ajustar(false); else pedir(); }
   }
   new ResizeObserver(() => { if (!raiz.hidden) medir(); }).observe(vistaC);
@@ -268,6 +359,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     guardando = (async () => {
       try {
         const datos = await d.serializar();
+        datos.refs = refs.lista();
         const mini = await d.miniatura();
         await guardarPixeles(id, datos, mini);
         if (doc === d && !sucio) estado.textContent = 'Guardado';
@@ -299,9 +391,13 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     try { pix = await leerPixeles(id); } catch (e) { aviso('No se pudieron leer las capas guardadas'); }
     await d.cargar(pix);
     if (!reg) { d.destruir(); return false; }   // se cerró mientras cargaba
+    refs.ponerMarco(pref.refMarco);
+    await refs.cargar(pix ? pix.refs : []);
     doc = d;
     doc.alCambiar = (tipo) => {
-      if (tipo === 'pixeles' || tipo === 'capas') { marcar(); pintarCapas(); }
+      if (tipo === 'pixeles' || tipo === 'capas') { marcar(); pintarCapas(); cajaCache = null; }
+      if (tipo === 'capas') pintarOpciones();
+      if (tipo === 'sel') { barraSel(); animarHormigas(); cajaCache = null; }
       botonesHistoria();
       pedir();
     };
@@ -315,6 +411,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     pintarCapas();
     botonesHistoria();
     pintarColores();
+    barraSel();
     return true;
   }
   async function cerrar() {
@@ -327,6 +424,11 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     pararAnim();
     d.destruir();
     miniCache.clear();
+    selTraza = null;
+    cajaCache = null;
+    refs.limpiar();
+    clearInterval(tHormigas); tHormigas = 0;
+    $('tlSelBarra').hidden = true;
     raiz.classList.remove('limpia');
   }
 
@@ -334,6 +436,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
   const herrBotones = [...raiz.querySelectorAll('[data-herr]')];
   function elegirHerr(h) {
     if (!HERRAMIENTAS.includes(h)) return;
+    if (!$('tlPinceles').hidden) cerrarPops();
     pref.herr = h;
     raiz.dataset.herr = h;
     herrBotones.forEach(b => { const on = b.dataset.herr === h; b.classList.toggle('activa', on); b.setAttribute('aria-pressed', String(on)); });
@@ -350,33 +453,153 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
   const tamADesl = (t) => Math.round(Math.log(t) / LN * 1000);
   const deslATam = (v) => Math.max(1, Math.round(Math.exp(v / 1000 * LN)));
   $('opTamano').min = 0; $('opTamano').max = 1000;
-  function opActual() { return pref[pref.herr === 'goma' ? 'goma' : pref.herr === 'cubeta' ? 'cubeta' : 'pincel']; }
+  // Ajustes de la herramienta activa. Pincel y goma: los del pincel elegido en esa herramienta.
+  const enBoceto = () => !!(doc && doc.capa && doc.capa.tipo === 'boceto');
+  function ajustesPincel(h) {
+    const id = (h === 'pincel' && enBoceto()) ? 'lapiz' : pref.pincelDe[h];
+    const k = `${h}:${id}`;
+    if (!pref.ajustes[k]) pref.ajustes[k] = ajustesDe(pincelPorId(id));
+    return pref.ajustes[k];
+  }
+  function opActual() {
+    const h = pref.herr;
+    if (h === 'pincel' || h === 'goma') return ajustesPincel(h);
+    if (h === 'cubeta') return pref.cubeta;
+    if (h === 'seleccion') return pref.sel;
+    return {};
+  }
+  const porc = (v) => Math.round(v * 100);
   function pintarOpciones() {
     const o = opActual();
     if (o.tamano != null) { $('opTamano').value = tamADesl(o.tamano); $('opTamanoV').textContent = o.tamano + ' px'; }
-    $('opOpacidad').value = Math.round(o.opacidad * 100); $('opOpacidadV').textContent = Math.round(o.opacidad * 100) + ' %';
-    if (o.dureza != null) { $('opDureza').value = Math.round(o.dureza * 100); $('opDurezaV').textContent = Math.round(o.dureza * 100) + ' %'; }
-    if (o.suavizado != null) { $('opSuavizado').value = Math.round(o.suavizado * 100); $('opSuavizadoV').textContent = Math.round(o.suavizado * 100) + ' %'; }
-    $('opPresTam').checked = pref.presionTamano;
-    $('opPresOp').checked = pref.presionOpacidad;
+    if (o.opacidad != null) { $('opOpacidad').value = porc(o.opacidad); $('opOpacidadV').textContent = porc(o.opacidad) + ' %'; }
+    if (o.dureza != null) { $('opDureza').value = porc(o.dureza); $('opDurezaV').textContent = porc(o.dureza) + ' %'; }
+    if (o.suavizado != null) { $('opSuavizado').value = porc(o.suavizado); $('opSuavizadoV').textContent = porc(o.suavizado) + ' %'; }
+    if (o.presionTamano != null) $('opPresTam').checked = o.presionTamano;
+    if (o.presionOpacidad != null) $('opPresOp').checked = o.presionOpacidad;
     $('opTolerancia').value = pref.cubeta.tolerancia; $('opToleranciaV').textContent = pref.cubeta.tolerancia;
     $('opTodas').checked = pref.cubeta.todas;
+    // selección
+    raiz.querySelectorAll('[data-forma]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.forma === pref.sel.forma)));
+    raiz.querySelectorAll('[data-modo-sel]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modoSel === pref.sel.modo)));
+    $('opCalado').value = pref.sel.calado; $('opCaladoV').textContent = pref.sel.calado + ' px';
+    $('opSelTol').value = pref.sel.tolerancia; $('opSelTolV').textContent = pref.sel.tolerancia;
+    $('opSelTodas').checked = pref.sel.todas;
+    const varita = pref.herr === 'seleccion' && pref.sel.forma === 'varita';
+    $('opSelTolCaja').hidden = !varita; $('opSelTodasCaja').hidden = !varita;
+    if (pref.herr === 'pincel' || pref.herr === 'goma') {
+      const boceto = enBoceto() && pref.herr === 'pincel';
+      const def = boceto ? pincelPorId('lapiz') : pincelPorId(pref.pincelDe[pref.herr]);
+      $('opPincelNombre').textContent = boceto ? 'Lápiz · boceto' : def.nombre;
+      $('opPincel').disabled = boceto;
+      $('opPincel').title = boceto ? 'En una capa de boceto se dibuja con el lápiz' : '';
+      dibujarMuestra($('opPincelMuestra'), def, ajustesPincel(pref.herr), pref.herr);
+    }
   }
   function cambiarOp(clave, valor) { opActual()[clave] = valor; pintarOpciones(); guardarPref(); }
   $('opTamano').addEventListener('input', (e) => cambiarOp('tamano', deslATam(+e.target.value)));
   $('opOpacidad').addEventListener('input', (e) => cambiarOp('opacidad', Math.max(1, +e.target.value) / 100));
   $('opDureza').addEventListener('input', (e) => cambiarOp('dureza', +e.target.value / 100));
   $('opSuavizado').addEventListener('input', (e) => cambiarOp('suavizado', +e.target.value / 100));
-  $('opPresTam').addEventListener('change', (e) => { pref.presionTamano = e.target.checked; guardarPref(); });
-  $('opPresOp').addEventListener('change', (e) => { pref.presionOpacidad = e.target.checked; guardarPref(); });
+  $('opPresTam').addEventListener('change', (e) => cambiarOp('presionTamano', e.target.checked));
+  $('opPresOp').addEventListener('change', (e) => cambiarOp('presionOpacidad', e.target.checked));
   $('opTolerancia').addEventListener('input', (e) => { pref.cubeta.tolerancia = +e.target.value; pintarOpciones(); guardarPref(); });
   $('opTodas').addEventListener('change', (e) => { pref.cubeta.todas = e.target.checked; guardarPref(); });
+  $('opCalado').addEventListener('input', (e) => { pref.sel.calado = +e.target.value; pintarOpciones(); guardarPref(); });
+  $('opSelTol').addEventListener('input', (e) => { pref.sel.tolerancia = +e.target.value; pintarOpciones(); guardarPref(); });
+  $('opSelTodas').addEventListener('change', (e) => { pref.sel.todas = e.target.checked; guardarPref(); });
+  raiz.querySelectorAll('[data-forma]').forEach(b => b.addEventListener('click', () => { pref.sel.forma = b.dataset.forma; pintarOpciones(); guardarPref(); }));
+  raiz.querySelectorAll('[data-modo-sel]').forEach(b => b.addEventListener('click', () => { pref.sel.modo = b.dataset.modoSel; pintarOpciones(); guardarPref(); }));
 
   function opcionesTrazo(h) {
-    const o = pref[h];
-    return { herramienta: h, color: pref.colores[0], tamano: o.tamano, opacidad: o.opacidad, dureza: o.dureza,
-      suavizado: o.suavizado, presionTamano: pref.presionTamano, presionOpacidad: h === 'pincel' && pref.presionOpacidad };
+    if (h === 'pincel' && enBoceto()) return { ...pincelPorId('lapiz'), ...ajustesPincel(h), herramienta: h, color: doc.capa.tinte || '#000000' };
+    const def = pincelPorId(pref.pincelDe[h]);
+    return { ...def, ...ajustesPincel(h), herramienta: h, color: pref.colores[0] };
   }
+  const colorPintura = () => enBoceto() ? (doc.capa.tinte || '#000000') : pref.colores[0];
+
+  // ---------- pinceles ----------
+  // La muestra es un trazo real del motor: lo que se ve en la lista es lo que pinta.
+  function dibujarMuestra(canvas, def, aj, h = 'pincel') {
+    const r = window.devicePixelRatio || 1;
+    const w = Math.round(canvas.clientWidth * r) || canvas.width, alt = Math.round(canvas.clientHeight * r) || canvas.height;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== alt) canvas.height = alt;
+    const d = new Documento({ ancho: w, alto: alt, fondo: '#ffffff' });
+    d.cargar(null);
+    const tam = Math.max(1.5 * r, Math.min(aj.tamano * r * 0.5, alt * 0.62));
+    const op = { ...def, ...aj, herramienta: 'pincel', color: h === 'goma' ? '#e8e6e3' : '#f2f1ef', tamano: tam, suavizado: 0, acumula: false };
+    const N = 40, m = alt / 2, amp = alt * 0.22, x0 = tam / 2 + 3 * r, x1 = w - tam / 2 - 3 * r;
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, x = x0 + (x1 - x0) * f, y = m + Math.sin(f * Math.PI * 2) * amp;
+      const pr = 0.25 + 0.75 * Math.sin(f * Math.PI);   // la presión sube y baja, como un trazo de verdad
+      if (i === 0) d.empezarTrazo(x, y, pr, op); else d.moverTrazo(x, y, pr);
+    }
+    d.terminarTrazo();
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, w, alt);
+    g.drawImage(d.capas[0].canvas, 0, 0);
+    d.destruir();
+  }
+  function abrirPinceles() {
+    const caja = $('tlPinceles');
+    if (!caja.hidden) return cerrarPops();
+    cerrarPops();
+    const h = pref.herr;
+    const filas = PINCELES.map(def => {
+      const b = el('button', 'tl-pincel-fila');
+      b.type = 'button';
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', String(def.id === pref.pincelDe[h]));
+      const c = el('canvas', 'tl-pincel-muestra');
+      b.append(el('span', 'tl-pincel-nombre', def.nombre), c);
+      b.addEventListener('click', () => {
+        pref.pincelDe[h] = def.id;
+        guardarPref();
+        cerrarPops();
+        pintarOpciones();
+      });
+      return b;
+    });
+    caja.replaceChildren(el('div', 'tl-pop-titulo', h === 'goma' ? 'Pincel de la goma' : 'Pinceles'), ...filas);
+    caja.hidden = false;
+    const r = $('opPincel').getBoundingClientRect();
+    caja.style.left = Math.max(8, Math.min(r.left, ancho - caja.offsetWidth - 8)) + 'px';
+    caja.style.top = (r.bottom + 8) + 'px';
+    filas.forEach((b, i) => {
+      const def = PINCELES[i];
+      const k = `${h}:${def.id}`;
+      dibujarMuestra(b.querySelector('canvas'), def, pref.ajustes[k] || ajustesDe(def), h);
+    });
+    abrirPop(caja);
+    $('opPincel').setAttribute('aria-expanded', 'true');
+  }
+  $('opPincel').addEventListener('click', abrirPinceles);
+
+  // ---------- selección: barra de acciones ----------
+  function barraSel() {
+    const b = $('tlSelBarra');
+    const si = !!(doc && doc.sel);
+    if (si && b.hidden) { b.hidden = false; abrirPop(b); }
+    else if (!si) b.hidden = true;
+  }
+  function resultado(r) {
+    const msj = { oculta: 'La capa está oculta', bloqueada: 'La capa está bloqueada', lleno: 'No caben más capas',
+      'sin-sel': 'No hay nada seleccionado', 'fuera-sel': 'Ese punto está fuera de la selección',
+      vacia: 'No hay nada que mover en esta capa' };
+    if (msj[r]) aviso(msj[r]);
+  }
+  const accionesSel = {
+    quitar: () => doc.deseleccionar(),
+    invertir: () => doc.invertirSel(),
+    borrar: () => resultado(doc.borrarSel()),
+    rellenar: () => { const r = doc.rellenarSel(colorPintura()); resultado(r); if (r === 'ok') usarReciente(pref.colores[0]); },
+    capa: () => resultado(doc.copiarSelACapa()),
+  };
+  $('tlSelBarra').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sel]');
+    if (b && doc) accionesSel[b.dataset.sel]();
+  });
 
   // ---------- colores ----------
   function pintarColores() {
@@ -487,15 +710,17 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     n.classList.remove('abriendo'); void n.offsetWidth; n.classList.add('abriendo');
   }
   function cerrarPops() {
+    $('tlPinceles').hidden = true;
+    $('opPincel').setAttribute('aria-expanded', 'false');
     $('tlSelector').hidden = true;
     $('tlMenu').hidden = true;
     $('tlMas').setAttribute('aria-expanded', 'false');
     $('tlColor1').setAttribute('aria-expanded', 'false');
   }
-  function popAbierto() { return !$('tlSelector').hidden || !$('tlMenu').hidden; }
+  function popAbierto() { return !$('tlSelector').hidden || !$('tlMenu').hidden || !$('tlPinceles').hidden; }
   raiz.addEventListener('pointerdown', (e) => {
     if (!popAbierto()) return;
-    if (e.target.closest('.tl-pop, #tlMas, .tl-c')) return;
+    if (e.target.closest('.tl-pop:not(.tl-selbarra), #tlMas, .tl-c, #opPincel')) return;
     cerrarPops();
   }, true);
   $('tlMas').addEventListener('click', () => {
@@ -510,9 +735,65 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     const b = e.target.closest('[data-accion]');
     if (!b) return;
     cerrarPops();
-    ({ exportar, ajustar, real: tamanoReal, giro: quitarGiro, limpia: alternarLimpia })[b.dataset.accion]();
+    ({ exportar, ajustar, real: tamanoReal, giro: quitarGiro, limpia: alternarLimpia,
+      'importar-capa': () => pedirArchivo('capa'), 'importar-ref': () => pedirArchivo('ref'),
+      marco: () => { pref.refMarco = !pref.refMarco; refs.ponerMarco(pref.refMarco); pintarMenu(); guardarPref(); },
+    })[b.dataset.accion]();
   });
   function alternarLimpia() { raiz.classList.toggle('limpia'); }
+  function pintarMenu() { $('tlMenuMarco').setAttribute('aria-checked', String(pref.refMarco)); }
+  pintarMenu();
+
+  // ---------- importar imágenes ----------
+  // Se aceptan PNG, JPEG, WebP y GIF de hasta 25 MB; se decodifican y se recodifican (nunca se guarda el original).
+  let destinoArchivo = 'capa';
+  function pedirArchivo(destino) {
+    if (!doc) return;
+    destinoArchivo = destino;
+    $('tlArchivo').value = '';
+    $('tlArchivo').click();
+  }
+  $('tlArchivo').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f || !doc) return;
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return aviso('Ese archivo no es una imagen PNG, JPEG, WebP o GIF');
+    if (f.size > 25 * 1024 * 1024) return aviso('La imagen pesa demasiado (máx. 25 MB)');
+    let bmp;
+    try { bmp = await createImageBitmap(f); } catch (er) { return aviso('No se pudo leer la imagen'); }
+    try {
+      if (destinoArchivo === 'ref') await agregarReferencia(bmp);
+      else {
+        const nombre = f.name.replace(/\.[a-z0-9]+$/i, '');
+        const r = doc.importarImagen(bmp, nombre);
+        if (r === 'lleno') avisoLleno();
+        else { elegirHerr('mover'); aviso('Imagen importada: arrástrala para moverla o usa las esquinas para escalarla'); }
+      }
+    } finally { bmp.close && bmp.close(); }
+  });
+  async function agregarReferencia(bmp) {
+    if (refs.cantidad() >= 6) return aviso('Máximo 6 referencias por lienzo');
+    const blob = await recodificar(bmp);
+    if (!blob) return aviso('No se pudo preparar la referencia');
+    // PC: a la derecha, junto al panel de capas; teléfono: abajo a la derecha, sobre la mesa
+    const { width: ancho, height: alto } = raiz.getBoundingClientRect();   // medida fresca (no depende de medir())
+    const capasW = (!$('tlCapas').hidden && ancho > 700) ? $('tlCapas').getBoundingClientRect().width + 16 : 0;
+    const n = refs.cantidad();
+    const ratio = bmp.height / bmp.width;
+    // teléfono: pequeña, en la esquina de abajo, apoyada sobre el borde inferior
+    const w = ancho > 700 ? Math.min(0.24, 300 / ancho) : Math.min(0.36, 150 / ancho / Math.max(0.6, ratio));
+    const pos = ancho > 700
+      ? { x: (ancho - capasW - w * ancho - 16) / ancho, y: (raiz.querySelector('.tl-opciones').getBoundingClientRect().bottom + 12) / alto + n * 0.04, w }
+      : { x: 1 - w - 0.03 - n * 0.03, y: Math.max(0.3, 1 - (w * ancho * ratio + 36) / alto) - n * 0.03, w };
+    await refs.agregar(blob, pos);
+    if (ancho > 700) ajustar();
+  }
+  const refs = crearReferencias({
+    capa: $('tlRefs'),
+    herramienta: () => pref.herr,
+    alTomarColor: (hex) => ponerColor(hex, 0),
+    alCambiar: (forma) => { marcar(); if (forma && ajustada && ancho > 700) ajustar(); },
+    arriba: () => raiz.querySelector('.tl-opciones').getBoundingClientRect().bottom + 4,
+  });
 
   async function exportar() {
     if (!doc) return;
@@ -631,6 +912,9 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     if (!arrastrandoOp) { $('tlCapaOp').value = Math.round(c.opacidad * 100); $('tlCapaOpV').textContent = Math.round(c.opacidad * 100) + ' %'; }
     const lleno = !doc.puedeAgregar();
     $('tlCapaNueva').disabled = lleno;
+    $('tlCapaBoceto').disabled = lleno;
+    $('tlTinteCaja').hidden = c.tipo !== 'boceto';
+    if (c.tipo === 'boceto') $('tlTinte').value = c.tinte || '#000000';
     $('tlCapaDup').disabled = lleno;
     $('tlCapaComb').disabled = doc.activa === 0;
     $('tlCapaElim').disabled = doc.capas.length <= 1;
@@ -657,7 +941,14 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
       inp.addEventListener('blur', () => fin(true));
       nombre.append(inp);
       requestAnimationFrame(() => { inp.focus(); inp.select(); });
-    } else nombre.textContent = c.nombre;
+    } else {
+      nombre.textContent = c.nombre;
+      if (c.tipo === 'boceto') {
+        const sello = el('span', 'tl-sello-boceto', 'boceto');
+        sello.style.setProperty('--tinte', c.tinte || '#000');
+        nombre.append(sello);
+      }
+    }
     const candado = botonIc('i-candado', c.bloqueada ? 'Desbloquear capa' : 'Bloquear capa');
     candado.classList.add('tl-candado');
     if (!c.bloqueada) candado.classList.add('apagado');
@@ -750,6 +1041,12 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
   });
   const avisoLleno = () => aviso(doc.maxCapas < 10 ? `Este tamaño de lienzo admite ${doc.maxCapas} capas en este dispositivo` : 'Máximo 10 capas');
   $('tlCapaNueva').addEventListener('click', () => { if (doc && !doc.nuevaCapa()) avisoLleno(); });
+  $('tlCapaBoceto').addEventListener('click', () => {
+    if (!doc) return;
+    if (!doc.nuevaCapa('boceto')) return avisoLleno();
+    if (pref.herr !== 'pincel' && pref.herr !== 'goma') elegirHerr('pincel');
+  });
+  $('tlTinte').addEventListener('change', (e) => { if (doc) doc.tenirBoceto(doc.capa.id, e.target.value); });
   $('tlCapaDup').addEventListener('click', () => { if (doc && !doc.duplicarCapa()) avisoLleno(); });
   $('tlCapaComb').addEventListener('click', () => doc && doc.combinarAbajo());
   $('tlCapaElim').addEventListener('click', () => doc && doc.eliminarCapa());
@@ -758,7 +1055,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
   function moverCursor(x, y) {
     const h = pref.herr;
     if (!doc || espacio || (h !== 'pincel' && h !== 'goma')) return ocultarCursor();
-    const d = pref[h].tamano * vista.escala;
+    const d = ajustesPincel(h).tamano * vista.escala;
     if (d < 4) return ocultarCursor();
     cursor.hidden = false;
     cursor.style.width = cursor.style.height = d + 'px';
@@ -773,6 +1070,8 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
   let modo = null;        // 'trazo' | 'mano' | 'gesto' | 'gotero' | 'cubeta' | 'espera'
   let trazoId = null, trazoT = 0, trazoMovido = false;
   let mano = null, gesto = null, toque = null, inercia = 0;
+  let selTraza = null;
+  let mov = null;         // {d0, ancla, esq, id} mientras se arrastra con Mover    // {forma, modo, puntos:[x,y,...] en el documento, sx, sy}
   const presion = (e) => e.pointerType === 'pen' ? Math.max(0.02, e.pressure || 0.5) : 1;
   const local = (e) => ({ x: e.clientX, y: e.clientY });
 
@@ -865,6 +1164,8 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
           if (performance.now() - trazoT < 300 || !trazoMovido) doc.cancelarTrazo(); else doc.terminarTrazo();
           trazoId = null;
         }
+        if (modo === 'sel') { selTraza = null; pedir(); }
+        if (modo === 'mover') { doc.cancelarMover(); mov = null; }
         raiz.classList.remove('arrastrando');
         modo = 'gesto';
         empezarGesto();
@@ -878,10 +1179,35 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     if (e.button !== 0) return;
     const d = aDoc(e.clientX, e.clientY);
     const h = (alt && pref.herr === 'pincel') ? 'gotero' : pref.herr;
+    if (h === 'mover') {
+      const caja = cajaActual();
+      const r = doc.empezarMover();
+      if (r !== 'ok') { resultado(r); return; }
+      // desde una esquina se escala (proporcional, con la esquina opuesta fija); desde cualquier otro punto se mueve
+      let ancla = null, esq = null;
+      if (caja) {
+        const q = esquinas(caja);
+        const k = q.findIndex(p => Math.hypot(p.x - e.clientX, p.y - e.clientY) < 22);
+        if (k >= 0) {
+          const [x, y, w, hh] = caja;
+          const pts = [[x, y], [x + w, y], [x + w, y + hh], [x, y + hh]];
+          ancla = pts[(k + 2) % 4]; esq = pts[k];
+        }
+      }
+      mov = { d0: d, ancla, esq, id: e.pointerId };
+      modo = 'mover';
+      return;
+    }
+    if (h === 'seleccion') {
+      const m = e.shiftKey ? 'anadir' : e.altKey ? 'restar' : pref.sel.modo;
+      selTraza = { forma: pref.sel.forma, modo: m, puntos: [d.x, d.y], sx: e.clientX, sy: e.clientY, id: e.pointerId };
+      modo = 'sel';
+      return;
+    }
     if (h === 'pincel' || h === 'goma') {
       const r = doc.empezarTrazo(d.x, d.y, presion(e), opcionesTrazo(h));
       if (r !== 'ok') { aviso(r === 'oculta' ? 'La capa está oculta' : 'La capa está bloqueada'); return; }
-      modo = 'trazo'; trazoId = e.pointerId; trazoT = performance.now(); trazoMovido = false;
+      modo = 'trazo'; trazoId = e.pointerId; trazoT = performance.now(); trazoMovido = false; tAcum = trazoT;
       pedir();
     } else if (h === 'gotero') { modo = 'gotero'; tomarColor(e); }
     else if (h === 'cubeta') { modo = 'cubeta'; }
@@ -914,6 +1240,24 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
       pedir();
     } else if (modo === 'gesto') moverGesto();
     else if (modo === 'gotero') tomarColor(e);
+    else if (modo === 'mover' && mov && e.pointerId === mov.id) {
+      const d = aDoc(e.clientX, e.clientY);
+      if (mov.ancla) {
+        const [ax, ay] = mov.ancla, [ex, ey] = mov.esq;
+        const s = Math.max(Math.abs(d.x - ax) / Math.max(1, Math.abs(ex - ax)), Math.abs(d.y - ay) / Math.max(1, Math.abs(ey - ay)));
+        doc.moverA({ tx: 0, ty: 0, s, ax, ay });
+      } else doc.moverA({ tx: d.x - mov.d0.x, ty: d.y - mov.d0.y, s: 1 });
+    }
+    else if (modo === 'sel' && selTraza && e.pointerId === selTraza.id) {
+      const d = aDoc(e.clientX, e.clientY);
+      const pt = selTraza.puntos;
+      if (selTraza.forma === 'rect') { pt.length = 2; pt.push(d.x, d.y); }
+      else if (selTraza.forma === 'lazo') {
+        const q = aPantalla(pt[pt.length - 2], pt[pt.length - 1]);
+        if (Math.hypot(e.clientX - q.x, e.clientY - q.y) >= 3) pt.push(d.x, d.y);
+      }
+      pedir();
+    }
   });
 
   function soltar(e, cancelado) {
@@ -927,11 +1271,19 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     } else if (modo === 'gotero') {
       if (!cancelado) usarReciente(pref.colores[0]);
       modo = null;
+    } else if (modo === 'mover' && mov && e.pointerId === mov.id) {
+      mov = null; modo = null;
+      if (cancelado) doc.cancelarMover(); else doc.terminarMover();
+    } else if (modo === 'sel' && selTraza && e.pointerId === selTraza.id) {
+      const t = selTraza;
+      selTraza = null; modo = null;
+      if (!cancelado) terminarSeleccion(t, Math.hypot(p.x - t.sx, p.y - t.sy) < 6, p);
+      pedir();
     } else if (modo === 'cubeta') {
       modo = null;
       if (!cancelado && Math.hypot(p.x - p.x0, p.y - p.y0) < 10) {
         const d = aDoc(p.x, p.y);
-        const r = doc.rellenar(d.x, d.y, pref.colores[0], { tolerancia: pref.cubeta.tolerancia, todas: pref.cubeta.todas, opacidad: pref.cubeta.opacidad });
+        const r = doc.rellenar(d.x, d.y, colorPintura(), { tolerancia: pref.cubeta.tolerancia, todas: pref.cubeta.todas, opacidad: pref.cubeta.opacidad });
         if (r === 'oculta') aviso('La capa está oculta');
         else if (r === 'bloqueada') aviso('La capa está bloqueada');
         else if (r === 'ok') usarReciente(pref.colores[0]);
@@ -956,6 +1308,21 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
       }
       toque = null;
     }
+  }
+  function terminarSeleccion(t, toqueCorto, p) {
+    const opc = { modo: t.modo, calado: pref.sel.calado };
+    if (t.forma === 'varita') {
+      if (!toqueCorto) return;
+      const d = aDoc(p.x, p.y);
+      doc.seleccionar('varita', { x: d.x, y: d.y, tolerancia: pref.sel.tolerancia, todas: pref.sel.todas }, opc);
+      return;
+    }
+    // un toque sin arrastrar quita la selección, como en Photoshop
+    if (toqueCorto) { if (t.modo === 'nueva') doc.deseleccionar(); return; }
+    if (t.forma === 'rect') {
+      const [x0, y0, x1, y1] = [t.puntos[0], t.puntos[1], t.puntos[2], t.puntos[3]];
+      doc.seleccionar('rect', { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, opc);
+    } else doc.seleccionar('lazo', t.puntos, opc);
   }
   vistaC.addEventListener('pointerup', (e) => soltar(e, false));
   vistaC.addEventListener('pointercancel', (e) => soltar(e, true));
@@ -993,7 +1360,10 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
       else if (k === '=' || k === '+') { e.preventDefault(); zoomEn(1.25, null, true); }
       else if (k === '-') { e.preventDefault(); zoomEn(0.8, null, true); }
       else if (k === 'n' && e.shiftKey) { e.preventDefault(); if (!doc.nuevaCapa()) avisoLleno(); }
-      else if (k === 'j') { e.preventDefault(); if (!doc.duplicarCapa()) avisoLleno(); }
+      else if (k === 'j') { e.preventDefault(); if (doc.sel) resultado(doc.copiarSelACapa()); else if (!doc.duplicarCapa()) avisoLleno(); }
+      else if (k === 'd') { e.preventDefault(); doc.deseleccionar(); }
+      else if (k === 'a') { e.preventDefault(); doc.seleccionarTodo(); }
+      else if (k === 'i' && e.shiftKey) { e.preventDefault(); doc.invertirSel(); }
       else if (k === 'e') { e.preventDefault(); doc.combinarAbajo(); }
       else if (k === 's') { e.preventDefault(); guardar(); }
       return;
@@ -1001,6 +1371,8 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     if (e.key === 'Escape') {
       if (popAbierto()) { e.preventDefault(); cerrarPops(); }
       else if (doc.enTrazo()) { e.preventDefault(); doc.cancelarTrazo(); modo = null; trazoId = null; }
+      else if (selTraza) { e.preventDefault(); selTraza = null; modo = null; pedir(); }
+      else if (doc.enMovimiento()) { e.preventDefault(); doc.cancelarMover(); mov = null; modo = null; }
       return;
     }
     if (e.key === ' ') {
@@ -1010,7 +1382,10 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     }
     if (e.key === 'Tab') { e.preventDefault(); alternarLimpia(); return; }
     if (e.key === 'F7') { e.preventDefault(); mostrarCapas(panel.hidden); return; }
-    const mapa = { b: 'pincel', e: 'goma', g: 'cubeta', i: 'gotero', h: 'mano' };
+    if ((e.key === 'Delete' || e.key === 'Backspace') && doc.sel) { e.preventDefault(); resultado(doc.borrarSel()); return; }
+    const formas = { l: 'lazo', m: 'rect', w: 'varita' };
+    if (formas[k]) { pref.sel.forma = formas[k]; elegirHerr('seleccion'); return; }
+    const mapa = { b: 'pincel', e: 'goma', g: 'cubeta', i: 'gotero', h: 'mano', v: 'mover' };
     if (mapa[k]) { elegirHerr(mapa[k]); return; }
     if (k === 'x') { intercambiar(); return; }
     if (k === 'd') { pref.colores = ['#000000', '#ffffff']; pintarColores(); guardarPref(); return; }

@@ -400,6 +400,18 @@ no asumas que ya están cubiertos.
    - js/taller.js (interfaz del taller de pintura, gestos, atajos, selector de color, autoguardado) y
      js/motor.js (documento, capas, composición, pincel, goma, cubeta, cuentagotas, deshacer; Canvas 2D,
      sin DOM de interfaz). Pantalla #taller; base visual Photoshop (gris neutro, sin decoraciones ni Teo).
+   - Pinceles (añadido 2026-12-07): PINCELES en motor.js son constantes (flujo, espaciado, grano, dispersión,
+     acumulación del aerógrafo). El usuario solo ajusta tamaño, opacidad, dureza, suavizado y presión, guardados
+     por herramienta y pincel en «sinopia-taller».ajustes (leerPref valida claves «pincel|goma:id» conocidas).
+   - Selección: máscara del tamaño del lienzo en doc.sel (no se guarda entre sesiones). Pincel, goma, cubeta,
+     borrar, rellenar y «a capa» se recortan por esa máscara. Cada selección es inmutable y entra en deshacer.
+   - Bocetos (añadido 2026-12-07): capa con tipo «boceto» y «tinte» #rrggbb; el lápiz pinta con ese tinte y
+     exportarPNG los EXCLUYE (aplanar con sinBocetos). Recolorear rellena lo opaco con source-in y entra en deshacer.
+   - Mover (V): mueve/escala lo seleccionado o toda la capa; vista previa en _trabajo, un solo paso de deshacer
+     que también guarda la selección antes/después.
+   - Importar imagen: PNG/JPEG/WebP/GIF ≤ 25 MB, se decodifica con createImageBitmap y se dibuja en una capa
+     nueva (nunca se guarda el archivo original). Referencias: js/referencias.js, recuadros flotantes fuera de
+     la hoja (marco de caballete opcional, pref «refMarco»); la imagen se RECODIFICA a WebP/PNG ≤ 1600 px.
 12.2 Datos
    - IndexedDB «sinopia» v1, almacén «lienzos» (keyPath id). datos.js valida todo al crear/renombrar:
      nombre de 1 a 80 caracteres, ancho/alto enteros 16–8192, fondo solo #rrggbb. No saltes esas validaciones.
@@ -411,6 +423,9 @@ no asumas que ya están cubiertos.
    - leerPixeles/guardarPixeles validan: máx. MAX_CAPAS (10), opacidad 0–1, modo solo en la lista blanca MODOS
      (source-over, multiply, screen, overlay), nombre de capa 1–40 sin caracteres de control, png solo Blob
      image/png. Una capa inválida se descarta sola, no el lienzo. No saltes esas validaciones.
+   - Capas: tipo solo en TIPOS_CAPA (normal, boceto), tinte solo #rrggbb o null.
+   - refs (máx. MAX_REFS = 6): img solo Blob image/png|webp|jpeg ≤ 12 MB; x, y, w fracciones 0–1 (w ≥ 0,08).
+     Una referencia inválida se descarta sola. No saltes esas validaciones.
    - Límites: lienzos de más de 16,7 MP (AREA_MAXIMA) no se abren; el máximo de capas baja según memoria
      (capasPosibles), pero nunca por debajo de las capas ya guardadas. Deshacer: 40 pasos / ~150 MB, en memoria.
    - Preferencias del taller en localStorage «sinopia-taller» (leerPref valida cada clave).
