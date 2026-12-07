@@ -202,7 +202,7 @@ body.in-app:not(.board-full):not(.write-full):not(.read-full):not(.tl-open):not(
 .alm-spine svg{width:18px;height:18px;opacity:.85;flex:none}
 @media(hover:hover){.alm-spine:hover{transform:translateY(-3px)}}
 .alm-spine:focus-visible{transform:translateY(-3px)}
-@media(max-width:639px){.alm-spine{height:48px;width:min(200px,70%)}.alm-spine span{font-size:17px}}
+@media(max-width:639px){.alm-spine{height:48px;width:min(200px,56%);min-width:0;flex-shrink:1;margin-right:4px}.alm-spine span{font-size:17px}}
 #shelf .dim{opacity:.25;filter:grayscale(.7)}
 #shelf .out,.shelf-low .out{visibility:hidden}
 /* nota del estanque: papel clavado con una chincheta en la esquina superior derecha */
@@ -362,6 +362,9 @@ body.in-app:not(.board-full):not(.write-full):not(.read-full):not(.tl-open):not(
 .ch-mini button{padding:4px;border-radius:6px;color:var(--ink2)}
 .ch-mini button:hover{background:var(--surface);color:var(--ink)}
 .ch-mini svg{width:14px;height:14px}
+.ch-mini button{min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+.ch-item.renaming .ch-words,.ch-item.renaming .ch-mini{display:none}
+.ch-rename{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:600;padding:5px 7px;border:1px solid var(--verdin);border-radius:8px;background:var(--surface);color:var(--ink)}
 .ch-check{width:17px;height:17px;accent-color:var(--verdin);flex:none}
 #bulkBar{display:none;border-top:1px solid var(--line);padding:10px 12px;flex-direction:column;gap:8px;background:var(--surface2)}
 #bulkBar.on{display:flex}
@@ -1099,7 +1102,7 @@ body.write-full #topbar,body.write-full #dock,body.write-full #drawerScrim,body.
 body.read-full #topbar,body.read-full #dock,body.read-full #drawerScrim,body.read-full #chSidebar,body.read-full #sheetBar,body.read-full #reviewBar,body.read-full #customPanel,body.read-full #sheetPanel,body.read-full #galleryPanel,body.read-full #findBar{display:none!important}
 body.write-full #tab-write.on,body.read-full #tab-write.on{display:block;padding:0}
 body.write-full #editorWrap,body.read-full #editorWrap{position:fixed;inset:0;z-index:58;height:auto;min-height:0;border:none;border-radius:0;box-shadow:none}
-body.write-full #editor{padding:calc(56px + env(safe-area-inset-top)) max(22px,calc((100% - 46rem)/2),calc(env(safe-area-inset-right) + 14px)) 40vh max(22px,calc((100% - 46rem)/2),calc(env(safe-area-inset-left) + 14px))}
+body.write-full #editor{padding:calc(56px + env(safe-area-inset-top)) max(22px,calc((100% - 46rem)/2),calc(env(safe-area-inset-right) + 14px)) 30vh max(22px,calc((100% - 46rem)/2),calc(env(safe-area-inset-left) + 14px))}
 body.write-full #wfExit{display:inline-flex}
 body.write-full #wfBar{display:flex}
 #wfExit,#wfBar{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));gap:6px;align-items:center;opacity:.55;transition:opacity .15s}
@@ -1288,12 +1291,12 @@ body.board-full .bctl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 body.tl-open{overflow:hidden}
 /* ---- Práctica: cuaderno en la estantería + capa a pantalla completa (prefijo pr-, pensado para retocar) ---- */
 /* cuaderno de espiral acostado: tapa de cartón verde, hojas asomando, anillos metálicos, etiqueta de papel y elástico */
-.pr-book{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:clamp(112px,30%,160px);height:52px;margin:0 10px 16px 0;padding:0 14px 0 24px;border:0;border-radius:2px 5px 5px 2px;cursor:pointer;line-height:normal;transform:rotate(-1.5deg);transform-origin:bottom left;transition:transform .2s ease;
+.pr-book{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:clamp(112px,30%,160px);height:52px;margin:0 10px 18px 10px;padding:0 14px 0 24px;border:0;border-radius:2px 5px 5px 2px;cursor:pointer;line-height:normal;transform:rotate(-1.5deg);transform-origin:bottom left;transition:transform .2s ease;
   background:
    radial-gradient(circle at 30% 20%,rgba(255,255,255,.07) 0 1px,transparent 1.5px) 0 0/7px 7px,
    linear-gradient(to bottom,rgba(255,255,255,.14),rgba(255,255,255,0) 45%,rgba(0,0,0,.28)),
    #2f6650;
-  box-shadow:2px 3px 0 -1px #efe6d2,3px 5px 0 -1px #e2d6bd,4px 7px 0 -1px #d3c5a8,6px 10px 10px -3px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+  box-shadow:1px 2px 0 -1px #efe6d2,2px 3px 0 -1px #e2d6bd,3px 4px 0 -1px #d3c5a8,4px 5px 6px -3px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .pr-ring{position:absolute;left:-5px;top:5px;bottom:5px;width:14px;pointer-events:none;
   background:repeating-linear-gradient(to bottom,transparent 0 2px,#cfd3d6 2px 3px,#8e959b 3px 5px,#e9ecee 5px 6px,transparent 6px 8px)}
 .pr-ring::after{content:"";position:absolute;right:-1px;top:0;bottom:0;width:3px;background:radial-gradient(circle,#1d3b2f 1.2px,transparent 1.6px) 0 1px/3px 8px repeat-y}
@@ -1302,7 +1305,7 @@ body.tl-open{overflow:hidden}
 .pr-band{position:absolute;right:16px;top:-1px;bottom:-1px;width:5px;background:linear-gradient(90deg,#7a2430,#a53a47 50%,#6b1f2a);box-shadow:1px 0 1px rgba(0,0,0,.35);pointer-events:none}
 .pr-book:focus-visible{outline:2px solid var(--verdin);outline-offset:3px}
 @media(hover:hover){.pr-book:hover{transform:rotate(-1.5deg) translateY(-4px)}}
-@media(max-width:639px){.pr-book{height:46px}.pr-book-lbl{font-size:14px}}
+@media(max-width:639px){.pr-book{height:46px;width:clamp(96px,28%,160px);min-width:0;margin:0 4px 18px 8px;padding:0 10px 0 20px}.pr-book-lbl{font-size:14px}}
 #prOverlay{position:fixed;inset:0;z-index:57;display:none;flex-direction:column;background:var(--paper)}
 #prOverlay.on{display:flex;animation:prIn .28s ease-out}
 @keyframes prIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
@@ -2116,14 +2119,19 @@ const COMP_IDS=Object.keys(COMP_EMO);
 const DEF_SETTINGS={provider:'openrouter',baseUrl:'https://openrouter.ai/api/v1',model:'',models:[],maxChars:60000,tempAuto:true,temp:0.7,maxTokens:1024,threadKeep:3,sumsMode:'all',tone:'avanzado',persona:'lira',claraHard:false,theme:'system',lang:'es',editorFont:'literata',splash:true,tourSeen:false,chatIntroSeen:false,libSort:'recent',review:{win:40,rules:{rep:true,ini:true,sign:true,esp:true,coma:true,seg:true,amp:true,orto:true}},
  /* Práctica: listas de temas (objeto, lugar, conflicto), palabras propias que la ortografía no marca, muletillas y modo */
  practice:{themes:{
-  obj:['una llave oxidada','un paraguas olvidado','un reloj que se atrasa','una carta sin remitente','un cuaderno con las hojas arrancadas','una lámpara que parpadea','un abrigo ajeno','una fotografía quemada en una esquina','una brújula que no apunta al norte','un frasco de perfume vacío','un boleto de tren sin usar','una radio que capta voces antiguas'],
-  lugar:['un faro en la niebla','una estación de tren vacía','una biblioteca a medianoche','un mercado bajo la lluvia','un invernadero abandonado','una casa junto al mar','un pueblo sin mapa','un tejado en pleno verano','un hotel fuera de temporada','un bosque tras la tormenta','un tranvía que no se detiene','un patio con un limonero'],
-  conf:['alguien miente para proteger a otro','dos hermanos heredan un secreto','una promesa que ya no se puede cumplir','un regreso que nadie esperaba','una decisión que no admite marcha atrás','alguien descubre que lo observan','un malentendido que crece cada hora','una deuda que no es de dinero','un viaje que debe hacerse en silencio','alguien debe elegir qué recuerdo conservar','una visita que llega demasiado tarde','un favor que cambia el rumbo de dos vidas']},
+  obj:['una llave oxidada','un paraguas olvidado','un reloj que se atrasa','una carta sin remitente','un cuaderno con las hojas arrancadas','una lámpara que parpadea','un abrigo ajeno','una fotografía quemada en una esquina','una brújula que no apunta al norte','un frasco de perfume vacío','un boleto de tren sin usar','una radio que capta voces antiguas','una caja de música sin llave','un espejo con una grieta','un sombrero demasiado grande','una vela que nunca se gasta','un mapa con una isla tachada','una cuchara de plata grabada','un termo con té todavía tibio','una cinta de casete sin etiqueta','un par de guantes de lana','un telegrama sin fecha','una maleta con doble fondo','una campana sin badajo','un dado cargado','una llave inglesa envuelta en un pañuelo','un jarrón recién pegado','una pluma de ave desconocida','un sobre lleno de arena','un candado sin llave','una muñeca sin un ojo','un cuadro dado vuelta contra la pared'],
+  lugar:['un faro en la niebla','una estación de tren vacía','una biblioteca a medianoche','un mercado bajo la lluvia','un invernadero abandonado','una casa junto al mar','un pueblo sin mapa','un tejado en pleno verano','un hotel fuera de temporada','un bosque tras la tormenta','un tranvía que no se detiene','un patio con un limonero','un puente colgante en la bruma','una escuela cerrada en verano','un cine de pueblo en ruinas','una azotea con ropa tendida','un puerto al amanecer','una cabaña en lo alto de la montaña','un cementerio de barcos','una panadería antes del alba','un andén con el último tren','un museo sin visitantes','una playa fuera de temporada','un callejón con luces de neón','un sótano con olor a manzanas','un campo de girasoles marchitos','una plaza con una fuente seca','una cafetería abierta toda la noche','un ático lleno de baúles','un lago congelado','un teatro vacío tras la función','una carretera sin señales'],
+  conf:['alguien miente para proteger a otro','dos hermanos heredan un secreto','una promesa que ya no se puede cumplir','un regreso que nadie esperaba','una decisión que no admite marcha atrás','alguien descubre que lo observan','un malentendido que crece cada hora','una deuda que no es de dinero','un viaje que debe hacerse en silencio','alguien debe elegir qué recuerdo conservar','una visita que llega demasiado tarde','un favor que cambia el rumbo de dos vidas','alguien guarda un secreto que no es suyo','un reencuentro que nadie quiere','una apuesta que se salió de control','alguien debe perdonar lo imperdonable','un testigo que prefiere callar','una herencia que divide a la familia','un mensaje llega veinte años tarde','alguien finge ser quien no es','una fuga que no puede esperar al amanecer','dos rivales deben viajar juntos','un error que solo uno conoce','una puerta que no debió abrirse','alguien promete volver y no vuelve','un objeto perdido que alguien reclama','una mudanza que destapa un pasado','un amigo pide lo que no se puede dar','una noticia que debe darse en persona','alguien lleva años esperando una señal','una mentira piadosa se vuelve verdad','un cumpleaños que nadie recuerda']},
   ownWords:[],muletillas:['entonces','de repente','realmente','simplemente','básicamente','la verdad','como que','o sea','en fin','literalmente','prácticamente','muy'],mode:'nativo'}};
 /* Práctica: sanea la configuración (listas de textos cortos con tope; el modo, de lista blanca). Solo usa DEF_SETTINGS. */
+/* Práctica: listas de temas anteriores (12 por lista). Si el usuario conserva exactamente estas, se le cambian por las nuevas. */
+const PR_THEMES_OLD={obj:['una llave oxidada','un paraguas olvidado','un reloj que se atrasa','una carta sin remitente','un cuaderno con las hojas arrancadas','una lámpara que parpadea','un abrigo ajeno','una fotografía quemada en una esquina','una brújula que no apunta al norte','un frasco de perfume vacío','un boleto de tren sin usar','una radio que capta voces antiguas'],
+ lugar:['un faro en la niebla','una estación de tren vacía','una biblioteca a medianoche','un mercado bajo la lluvia','un invernadero abandonado','una casa junto al mar','un pueblo sin mapa','un tejado en pleno verano','un hotel fuera de temporada','un bosque tras la tormenta','un tranvía que no se detiene','un patio con un limonero'],
+ conf:['alguien miente para proteger a otro','dos hermanos heredan un secreto','una promesa que ya no se puede cumplir','un regreso que nadie esperaba','una decisión que no admite marcha atrás','alguien descubre que lo observan','un malentendido que crece cada hora','una deuda que no es de dinero','un viaje que debe hacerse en silencio','alguien debe elegir qué recuerdo conservar','una visita que llega demasiado tarde','un favor que cambia el rumbo de dos vidas']};
+function prSameList(a,b){return a.length===b.length&&a.every(x=>b.includes(x))}
 function prNormList(a){const out=[];if(!Array.isArray(a))return out;for(const v of a){if(typeof v!=='string')continue;const t=v.replace(/\s+/g,' ').trim().slice(0,80);if(t&&!out.includes(t))out.push(t);if(out.length>=60)break}return out}
 function prNormSettings(p){const D=DEF_SETTINGS.practice;p=(p&&typeof p==='object'&&!Array.isArray(p))?p:{};const th=(p.themes&&typeof p.themes==='object'&&!Array.isArray(p.themes))?p.themes:{};const T={};
- for(const k of ['obj','lugar','conf']){const l=prNormList(th[k]);T[k]=l.length?l:D.themes[k].slice()}
+ for(const k of ['obj','lugar','conf']){const l=prNormList(th[k]);T[k]=(l.length&&!prSameList(l,PR_THEMES_OLD[k]))?l:D.themes[k].slice()}
  return{themes:T,ownWords:prNormList(p.ownWords),muletillas:Array.isArray(p.muletillas)?prNormList(p.muletillas):D.muletillas.slice(),mode:['nativo','acompanado'].includes(p.mode)?p.mode:'nativo'}}
 function newChapter(title,text){return{id:'ch_'+uid(),title:title||'',text:text||'',sheet:null,align:'',updatedAt:Date.now()}}
 /* ---------- Pizarra: modelo de datos (lista blanca de tipos; ver MARGINALIA-NO-TOCAR.txt §9) ---------- */
@@ -2494,7 +2502,7 @@ function setStage(emo,line){
  setTimeout(finish,reduced?350:2650);
 })();
 /* ============ library ============ */
-function showLibrary(){setWriteFull(false);setReadFull(false);clHide();if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();renderLibrary();window.scrollTo(0,0)}
+function showLibrary(){setWriteFull(false);setReadFull(false);setCustomOpen(false);clHide();if(cur)persist();cur=null;document.body.classList.remove('in-app');closeDrawer();renderLibrary();window.scrollTo(0,0)}
 function openNovel(id){clHide();cur=state.novels.find(n=>n.id===id);if(!cur)return;curChId=cur.chapters[0].id;selMode=false;selSet.clear();chQuery='';$('#chSearch').value='';
  document.body.classList.add('in-app');$('#novelTitle').value=cur.title;
  setTab('write');setMode('write');loadChapter(curChId,true);renderSidebar();renderNotesBadge();persist();refreshCand();window.scrollTo(0,0)}
@@ -2787,7 +2795,7 @@ function renderSidebar(){
    ${selMode?`<input type="checkbox" class="ch-check" data-check ${selSet.has(c.id)?'checked':''}>`:`<span class="ch-grip">${icon('grip','width:13px;height:13px')}</span>`}
    <span class="ch-num">${i+1}</span><span class="ch-name">${esc(chTitle(c,i))}</span>
    <span class="ch-words">${fmt(wc(c.text))}</span>
-   ${!selMode&&on?`<span class="ch-mini"><button data-mv="-1" title="${tr('Subir','Move up')}">${icon('cup')}</button><button data-mv="1" title="${tr('Bajar','Move down')}">${icon('cdn')}</button><button data-del title="${tr('Borrar','Delete')}">${icon('trash')}</button></span>`:''}
+   ${!selMode&&on?`<span class="ch-mini"><button data-mv="-1" title="${tr('Subir','Move up')}">${icon('cup')}</button><button data-mv="1" title="${tr('Bajar','Move down')}">${icon('cdn')}</button><button data-ren title="${tr('Renombrar','Rename')}" aria-label="${tr('Renombrar capítulo','Rename chapter')}">${icon('pen')}</button><button data-del title="${tr('Borrar','Delete')}">${icon('trash')}</button></span>`:''}
   </li>`}).join('')||`<li class="hint" style="padding:14px">${tr('Sin coincidencias.','No matches.')}</li>`;
  $('#bulkBar').classList.toggle('on',selMode);
  $('#btnSelMode').textContent=selMode?tr('Listo','Done'):tr('Seleccionar','Select');
@@ -2797,9 +2805,11 @@ function renderSidebar(){
   li.onclick=e=>{
    if(e.target.closest('[data-mv]')){moveChapter(id,+e.target.closest('[data-mv]').dataset.mv);return}
    if(e.target.closest('[data-del]')){deleteChapters([id]);return}
+   if(e.target.closest('[data-ren]')){renameChapterInline(li,id);return}
    if(selMode){if(!e.target.closest('[data-check]')){selSet.has(id)?selSet.delete(id):selSet.add(id)}renderSidebar();return}
    loadChapter(id);closeDrawer();
   };
+  const nm=li.querySelector('.ch-name');if(nm)nm.addEventListener('dblclick',e=>{if(selMode)return;e.stopPropagation();renameChapterInline(li,id)});
   li.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',id);li.style.opacity=.4});
   li.addEventListener('dragend',()=>{li.style.opacity=1;ul.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'))});
   li.addEventListener('dragover',e=>{e.preventDefault();li.classList.add('dragover')});
@@ -2809,6 +2819,19 @@ function renderSidebar(){
    const[m]=cur.chapters.splice(a,1);cur.chapters.splice(b,0,m);touch();persist();renderSidebar()});
  });
 }
+/* Renombrar un capítulo directo desde la lista: el <input> se crea con createElement (sin innerHTML con datos) */
+function renameChapterInline(li,id){
+ const c=cur&&cur.chapters.find(x=>x.id===id);const nm=li.querySelector('.ch-name');if(!c||!nm||li.querySelector('.ch-rename'))return;
+ const inp=document.createElement('input');inp.type='text';inp.className='ch-rename';inp.value=c.title||'';inp.maxLength=120;
+ inp.placeholder=tr('Capítulo ','Chapter ')+(cur.chapters.indexOf(c)+1);inp.setAttribute('aria-label',tr('Título del capítulo','Chapter title'));
+ const wasDrag=li.draggable;li.draggable=false;let done=false;
+ const finish=save=>{if(done)return;done=true;li.draggable=wasDrag;
+  if(save){const v=inp.value.replace(/\s+/g,' ').trim().slice(0,120);if(v!==(c.title||'')){c.title=v;touch();persist();if(c.id===curChId)$('#chTitle').value=v}}
+  renderSidebar()};
+ ['click','dblclick','pointerdown','mousedown','touchstart'].forEach(ev=>inp.addEventListener(ev,e=>e.stopPropagation()));
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape'){e.preventDefault();finish(false)}});
+ inp.addEventListener('blur',()=>finish(true));
+ li.classList.add('renaming');nm.replaceWith(inp);inp.focus();inp.select()}
 function moveChapter(id,dir){const i=cur.chapters.findIndex(c=>c.id===id);const j=i+dir;if(i<0||j<0||j>=cur.chapters.length)return;
  const[c]=cur.chapters.splice(i,1);cur.chapters.splice(j,0,c);touch();persist();renderSidebar()}
 function loadChapter(id,skipFlush){if(!skipFlush)persist();curChId=id;sel={s:0,e:0};const c=curCh();if(!c)return;
@@ -2846,7 +2869,7 @@ function closeDrawer(){$('#chSidebar').classList.remove('open');$('#drawerScrim'
 $('#btnDrawer').onclick=()=>{$('#chSidebar').classList.add('open');$('#drawerScrim').classList.add('on')};
 $('#drawerScrim').onclick=closeDrawer;
 /* ============ tabs / modes ============ */
-function setTab(t){tab=t;clHide();if(t!=='write'){setWriteFull(false);setReadFull(false)}$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+function setTab(t){tab=t;clHide();if(t!=='write'){setWriteFull(false);setReadFull(false);setCustomOpen(false)}$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
  $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
  if(t==='history')renderHistory();if(t==='board')renderBoard();else bLeave();if(t==='companion'){buildPond();renderCompanionMeta();renderNotes();setStage('saludo',COMP[CFG().persona].say.idle());maybeStartChatIntro()}if(t==='settings')renderSettings();
  if(t==='write'){renderMode();paintSheet()}
@@ -2861,7 +2884,7 @@ document.addEventListener('keydown',e=>{
 /* la tira #sheetBar muestra sus botones según la clase mode-* del body (CSS) */
 function setMode(m){mode=m;if(m!=='read')setReadFull(false);['write','review','read'].forEach(k=>document.body.classList.toggle('mode-'+k,m===k));$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
  $('#reviewBar').classList.toggle('on',m==='review');
- if(m!=='review')setCustomOpen(false);
+ setCustomOpen(false);
  renderMode()}
 $$('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function renderMode(){const c=curCh();if(!c)return;
@@ -2917,14 +2940,21 @@ function setWriteFull(on){on=!!on;
  if(on){
   try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement){wfAskedFs=true;
    const r=document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{wfAskedFs=false})}}catch(_){wfAskedFs=false}
-  ed.focus({preventScroll:true});
+  wfVVOn(true);ed.focus({preventScroll:true});
  }else{
+  wfVVOn(false);
   try{if(wfAskedFs&&document.fullscreenElement&&document.exitFullscreen){const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}}catch(_){}
   wfAskedFs=false;
  }}
+/* Pantalla completa: #editorWrap sigue al visual viewport para que el teclado virtual no mueva la página */
+function wfFitVV(){const vv=window.visualViewport,w=$('#editorWrap');if(!vv||!w||!document.body.classList.contains('write-full'))return;
+ w.style.top=vv.offsetTop+'px';w.style.bottom='auto';w.style.height=vv.height+'px';
+ if(window.scrollX||window.scrollY)window.scrollTo(0,0)}
+function wfVVOn(on){const vv=window.visualViewport,w=$('#editorWrap');if(!vv||!w)return;
+ if(on){vv.addEventListener('resize',wfFitVV);vv.addEventListener('scroll',wfFitVV);window.addEventListener('scroll',wfFitVV,{passive:true});wfFitVV()}
+ else{vv.removeEventListener('resize',wfFitVV);vv.removeEventListener('scroll',wfFitVV);window.removeEventListener('scroll',wfFitVV);w.style.top='';w.style.bottom='';w.style.height=''}}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&wfAskedFs&&document.body.classList.contains('write-full')){wfAskedFs=false;setWriteFull(false)}});
 $('#btnWriteFull').onclick=()=>{if(mode!=='write')setMode('write');setWriteFull(true)};
-$('#modeSeg [data-mode=write]').addEventListener('click',()=>setWriteFull(true));
 $('#wfExit').onclick=()=>setWriteFull(false);
 $$('#wfExit,#wfBar button').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
 $('#wfBold').onclick=()=>applyInlineFormat('bold');
@@ -2977,7 +3007,10 @@ $$('#cpChap [data-align]').forEach(b=>b.onclick=()=>{applyAlign(b.dataset.align)
 $('#alignAll').onclick=()=>{alignAll=!alignAll;paintAlign()};
 /* Personalizar (Revisar): panel con la alineación del capítulo y el selector de párrafos.
    La alineación por párrafo es una marca al inicio del bloque ([[centro]]…), solo de la lista blanca PARA_ALIGNS. */
-function setCustomOpen(o){$('#customPanel').hidden=!o;$('#btnCustom').setAttribute('aria-expanded',String(o));if(!o&&paPick){paPick=false;paSel=new Set();if(mode==='review')renderReview()}}
+function setCustomOpen(o){$('#customPanel').hidden=!o;
+ if(!o){/* al cerrar Personalizar se cierran también la hoja y la galería, que se abren desde él */
+  sheetOpen=false;galleryOpen=false;$('#sheetPanel').classList.remove('on');$('#galleryPanel').classList.remove('on')}
+ $('#btnCustom').setAttribute('aria-expanded',String(o));if(!o&&paPick){paPick=false;paSel=new Set();if(mode==='review')renderReview()}}
 $('#btnCustom').onclick=()=>setCustomOpen($('#customPanel').hidden);
 function paSync(){const n=paSel.size;
  $('#cpPick').hidden=!paPick;$('#btnPickPara').setAttribute('aria-pressed',String(paPick));$('#btnPickPara').hidden=paPick;
