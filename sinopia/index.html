@@ -169,6 +169,7 @@
     <symbol id="i-lazo" viewBox="0 0 24 24"><path d="M8.5 17.6C5.2 16.7 3 14.4 3 11.6 3 7.4 7 4 12 4s9 3.4 9 7.6-4 7.6-9 7.6c-.9 0-1.7-.1-2.5-.3" stroke-dasharray="2.6 2.4"/><circle cx="8.6" cy="18" r="1.6"/><path d="M8.6 19.6c0 1.2-.8 2.2-2.2 2.6"/></symbol>
     <symbol id="i-invertir" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4.8 19.2L19.2 4.8"/><path d="M8 4l-4 4M12 4l-8 8M16 4L4 16M20 4L4 20" opacity=".45"/></symbol>
     <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+    <symbol id="i-importar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></symbol>
     <symbol id="i-mover" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
     <symbol id="i-boceto" viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L16.5 4.3a2 2 0 012.8 0l.4.4a2 2 0 010 2.8L8.4 18.8z"/><path d="M14.5 6.3l3.2 3.2"/><path d="M4 20l4.4-1.2"/></symbol>
   </defs>
@@ -260,7 +261,12 @@
     </div>
     <ul class="tl-lista" id="tlLista" aria-label="Lista de capas"></ul>
     <p class="tl-nota" id="tlCapasNota" hidden></p>
+    <div class="tl-importar" id="tlImportar" role="group" aria-label="Importar imagen" hidden>
+      <button type="button" data-importar="capa"><svg><use href="#i-nueva"/></svg>Como capa nueva</button>
+      <button type="button" data-importar="ref"><svg><use href="#i-importar"/></svg>Como referencia <small>fuera de la hoja</small></button>
+    </div>
     <div class="tl-capas-pie">
+      <button type="button" class="tl-ic" id="tlCapaImportar" aria-label="Importar imagen" aria-expanded="false" aria-controls="tlImportar" title="Importar imagen"><svg><use href="#i-importar"/></svg></button>
       <button type="button" class="tl-ic" id="tlCapaBoceto" aria-label="Nuevo boceto" title="Nueva capa de boceto (se excluye al exportar)"><svg><use href="#i-boceto"/></svg></button>
       <button type="button" class="tl-ic" id="tlCapaNueva" aria-label="Nueva capa" title="Nueva capa (Ctrl+Shift+N)"><svg><use href="#i-nueva"/></svg></button>
       <button type="button" class="tl-ic" id="tlCapaDup" aria-label="Duplicar capa" title="Duplicar (Ctrl+J)"><svg><use href="#i-duplicar"/></svg></button>

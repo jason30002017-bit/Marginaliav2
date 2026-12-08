@@ -1041,6 +1041,18 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
   });
   const avisoLleno = () => aviso(doc.maxCapas < 10 ? `Este tamaño de lienzo admite ${doc.maxCapas} capas en este dispositivo` : 'Máximo 10 capas');
   $('tlCapaNueva').addEventListener('click', () => { if (doc && !doc.nuevaCapa()) avisoLleno(); });
+  // Importar desde el panel de capas: se despliegan las dos opciones dentro del panel.
+  function mostrarImportar(si) {
+    $('tlImportar').hidden = !si;
+    $('tlCapaImportar').setAttribute('aria-expanded', String(si));
+  }
+  $('tlCapaImportar').addEventListener('click', () => mostrarImportar($('tlImportar').hidden));
+  $('tlImportar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-importar]');
+    if (!b) return;
+    mostrarImportar(false);
+    pedirArchivo(b.dataset.importar);
+  });
   $('tlCapaBoceto').addEventListener('click', () => {
     if (!doc) return;
     if (!doc.nuevaCapa('boceto')) return avisoLleno();
