@@ -1835,3 +1835,29 @@ body.mode-review #editorWrap,body.mode-read #editorWrap{border:0;border-radius:2
   body.mode-review #btnDrawer,body.mode-read #btnDrawer{padding:0 6px 0 4px;gap:4px}
   #btnToWrite{padding:0 9px}
 }
+/* ================= PIZARRA (fase 5) ================= */
+/* El tablero de nodos es el mismo corcho que el cartel, algo más claro para leer bien los nodos.
+   El código mueve la rejilla con background-size/position en línea (zoom y paneo): por eso el corcho va en ::before,
+   quieto, y los puntos en ::after, que hereda ese tamaño y esa posición. isolation deja las dos capas detrás de los nodos. */
+#boardWrap{isolation:isolate;border:0;background-color:#a97f50;background-image:none;background-size:24px 24px;
+  --pz-base:radial-gradient(circle at 30% 18%,#c39a69,#a87d4e 78%)}
+[data-theme="dark"] #boardWrap{background-color:#5a4127;--pz-base:radial-gradient(circle at 30% 18%,#6e5134,#4f3920 80%)}
+#boardWrap::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .02 .9 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") 0 0/1400px 1400px,
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .12 0 0 0 0 .04 0 0 0 1.6 -.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E") 0 0/180px 180px,
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.2 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E") 0 0/220px 220px,
+   var(--pz-base);
+  box-shadow:inset 0 0 0 4px #6e4a2a,inset 0 0 0 5px rgba(0,0,0,.25),inset 0 0 60px rgba(40,20,5,.32)}
+#boardWrap::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(60,32,10,.34) 1px,transparent 1.5px);background-size:inherit;background-position:inherit}
+[data-theme="dark"] #boardWrap::after{background-image:radial-gradient(circle,rgba(0,0,0,.45) 1px,transparent 1.5px)}
+body.board-full #boardWrap::before{box-shadow:inset 0 0 60px rgba(40,20,5,.32)}
+/* el nombre de las líneas de tiempo va directo sobre el corcho: un halo de papel lo hace legible */
+.bruler-name{text-shadow:0 0 2px var(--papel),0 0 5px var(--papel),0 0 9px var(--papel)}
+/* encabezado del tablero, más sobrio */
+.board-shell .panel-title{font-size:28px;margin-bottom:2px}
+.board-shell .panel-sub{font-family:var(--f-titulo);font-style:italic;font-size:14.5px;color:var(--tinta-3)}
+/* durante el paneo no debe aparecer barra horizontal */
+body.pz-pan #viewApp,body.pz-pan{overflow-x:clip}
+.pz-fantasma #boardHoja .hj-flyer{animation:none}
