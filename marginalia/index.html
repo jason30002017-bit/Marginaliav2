@@ -3685,7 +3685,8 @@ function applyLang(){
  if($('#sLang'))$('#sLang').value=L();
  const setTxt=(sel,t)=>{const el=$(sel);if(el)el.textContent=t};
  const setHtml=(sel,h)=>{const el=$(sel);if(el)el.innerHTML=h};
- const setBtn=(sel,t)=>{const el=$(sel);if(!el)return;const n=[...el.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(n)n.textContent=t;else el.appendChild(document.createTextNode(t))};
+ const setBtnEl=(el,t)=>{if(!el)return;const n=[...el.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(n)n.textContent=t;else el.appendChild(document.createTextNode(t))};
+const setBtn=(sel,t)=>setBtnEl($(sel),t);
  const setAttr=(sel,a,v)=>{const el=$(sel);if(el)el.setAttribute(a,v)};
  /* splash & topbar */
  setTxt('#splash .sp-skip',en?'tap to skip':'toca para saltar');
@@ -3812,11 +3813,9 @@ setAttr('#btnPluma','title',en?'Formatting, image and search':'Formato, imagen y
  setTxt('#tab-history .panel-sub',en?'This is what the companion knows about your world. It travels with every request so you don’t have to paste it each time.':'Esto es lo que el compañero sabe de tu mundo. Viaja con cada consulta, así no tienes que pegarlo cada vez.');
  const hCards=$$('#tab-history .card');
  if(hCards.length>=5){
-  setBtn('#tab-history .card:nth-of-type(1) h3',en?'Synopsis':'Sinopsis');
-  setBtn('#tab-history .card:nth-of-type(2) h3',en?'Characters':'Personajes');
-  setBtn('#tab-history .card:nth-of-type(3) h3',en?'World rules':'Reglas del mundo');
-  setBtn('#tab-history .card:nth-of-type(4) h3',en?'Tone & style':'Tono y estilo');
-  setBtn('#tab-history .card:nth-of-type(5) h3',en?'What happened so far, by chapter':'Lo que ya pasó, por capítulo');
+  /* por posición entre las tarjetas: nth-of-type contaba también los div del título y corría los nombres dos tarjetas (igual en Ajustes) */
+  const hT=en?['Synopsis','Characters','World rules','Tone & style','What happened so far, by chapter']:['Sinopsis','Personajes','Reglas del mundo','Tono y estilo','Lo que ya pasó, por capítulo'];
+  [...hCards].slice(0,5).forEach((c,i)=>setBtnEl(c.querySelector('h3'),hT[i]));
   const sumHint=hCards[4].querySelector('.hint');
   if(sumHint)sumHint.innerHTML=en?'Summaries of the <b>other</b> chapters travel with each request. The current chapter is sent in full only if you choose Chapter scope or “Contradictions”.':'Los resúmenes de los <b>otros</b> capítulos viajan con cada consulta. El capítulo en curso se envía como texto solo si eliges alcance Capítulo o «Contradicciones».';
  }
@@ -3853,7 +3852,7 @@ setAttr('#btnPluma','title',en?'Formatting, image and search':'Formato, imagen y
  setTxt('#tab-settings .panel-sub',en?'Your API key stays only on this device and is never included in backups.':'La key vive solo en este dispositivo y nunca va en el respaldo.');
  const sCards=$$('#tab-settings .card');
  if(sCards.length>=6){
-  setBtn('#tab-settings .card:nth-of-type(1) h3',en?'Provider':'Proveedor');
+  setBtnEl(sCards[0].querySelector('h3'),en?'Provider':'Proveedor');
   const pF=sCards[0].querySelectorAll('.field > label');
   if(pF.length>=3){pF[0].textContent=en?'Service':'Servicio';pF[1].textContent=en?'Base URL':'URL base';pF[2].textContent=en?'API key':'API key'}
   const pHint=sCards[0].querySelector('.field:nth-of-type(3) .hint');
@@ -3864,7 +3863,7 @@ setAttr('#btnPluma','title',en?'Formatting, image and search':'Formato, imagen y
   const pgSpan=$('#proxyGuideLink')&&$('#proxyGuideLink').nextElementSibling;if(pgSpan)pgSpan.textContent=en?'(link coming soon)':'(enlace próximamente)';
   setAttr('#btnKeyEye','aria-label',en?'Show key':'Ver key');
 
-  setBtn('#tab-settings .card:nth-of-type(2) h3',en?'Model':'Modelo');
+  setBtnEl(sCards[1].querySelector('h3'),en?'Model':'Modelo');
   const mF=sCards[1].querySelectorAll('.field > label');
   if(mF.length>=2){mF[0].textContent=en?'Model name':'Nombre del modelo';mF[1].textContent=en?'Provider models':'Modelos del proveedor'}
   setAttr('#sModel','placeholder',en?'e.g. anthropic/claude-sonnet-4.5':'p. ej. anthropic/claude-sonnet-4.5');
@@ -3872,7 +3871,7 @@ setAttr('#btnPluma','title',en?'Formatting, image and search':'Formato, imagen y
   setBtn('#btnLoadModels',en?'Load model list':'Cargar lista de modelos');
   setBtn('#btnTest',en?'Test connection':'Probar conexión');
 
-  setBtn('#tab-settings .card:nth-of-type(3) h3',en?'Requests':'Consulta');
+  setBtnEl(sCards[2].querySelector('h3'),en?'Requests':'Consulta');
   const qRows=sCards[2].querySelectorAll('.set-row .lbl');
   if(qRows.length>=6){
    qRows[0].querySelector('b').textContent=en?'Max chapter length sent':'Largo máximo del capítulo enviado';
@@ -3893,7 +3892,7 @@ setAttr('#btnPluma','title',en?'Formatting, image and search':'Formato, imagen y
   const toneOpts=$$('#sTone option');
   if(toneOpts.length>=2){toneOpts[0].textContent=en?'Advanced':'Avanzado';toneOpts[1].textContent=en?'Novice':'Novato'}
 
-  setBtn('#tab-settings .card:nth-of-type(4) h3',en?'Appearance & startup':'Apariencia e inicio');
+  setBtnEl(sCards[3].querySelector('h3'),en?'Appearance & startup':'Apariencia e inicio');
   const aRows=sCards[3].querySelectorAll('.set-row .lbl');
   if(aRows.length>=5){
    aRows[0].querySelector('b').textContent=en?'Language / Idioma':'Idioma / Language';
@@ -3912,11 +3911,11 @@ setAttr('#btnPluma','title',en?'Formatting, image and search':'Formato, imagen y
   if(sfOpts.length>=5){sfOpts[0].textContent=en?'Literata (Editorial)':'Literata (Editorial)';sfOpts[1].textContent=en?'Lora (Classic novel)':'Lora (Novela clásica)';sfOpts[2].textContent=en?'EB Garamond (Literary)':'EB Garamond (Literaria)';sfOpts[3].textContent=en?'Manrope (Clean sans)':'Manrope (Sans limpia)';sfOpts[4].textContent=en?'JetBrains Mono (Typewriter)':'JetBrains Mono (Máquina)'}
   setTxt('#btnReplayTour',en?'View guide':'Ver guía');
 
-  setBtn('#tab-settings .card:nth-of-type(5) h3',en?'Dictionary':'Diccionario');
+  setBtnEl(sCards[4].querySelector('h3'),en?'Dictionary':'Diccionario');
   setBtn('#btnDictIn',en?'Load dictionary':'Cargar diccionario');
   setTxt('#btnDictRm',en?'Remove':'Quitar');
 
-  setBtn('#tab-settings .card:nth-of-type(6) h3',en?'Backup':'Respaldo');
+  setBtnEl(sCards[5].querySelector('h3'),en?'Backup':'Respaldo');
   const bHint=sCards[5].querySelector('.hint');
   if(bHint)bHint.innerHTML=en?'Your novels, story notes, backgrounds, and images live in this browser. Export a backup now and then; it includes images and does <b>not</b> include your API key.':'Tus novelas, historias, fondos e imágenes viven en este navegador. Guarda un respaldo de vez en cuando; incluye las imágenes y <b>no</b> incluye tu key.';
   setBtn('#btnBackupOut',en?'Export backup':'Exportar respaldo');
