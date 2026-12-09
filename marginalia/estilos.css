@@ -1959,3 +1959,77 @@ body.pz-pan #viewApp,body.pz-pan{overflow-x:clip}
   .lib-head{margin-bottom:-20px}
   .pn-k{font-size:11px;letter-spacing:.04em}
 }
+/* ================= ÍNDICE: FILAS COMO ÍNDICE DE LIBRO (fase 7) ================= */
+#chList{padding:8px 8px 14px}
+.ch-item{position:relative;gap:8px;padding:9px 8px 9px 12px;border:0;border-radius:0;margin:0}
+.ch-item+.ch-item{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--filete) 50%,transparent)}
+.ch-item:hover{background:color-mix(in srgb,var(--tinta) 5%,transparent)}
+.ch-item.on{background:color-mix(in srgb,var(--lacre) 7%,transparent)}
+/* el capítulo abierto lleva la marca de la cinta roja */
+.ch-item.on::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 2px 2px 0;background:var(--lacre)}
+.ch-item.dragover{box-shadow:inset 0 2px 0 var(--lacre)}
+.ch-num{min-width:20px;padding:0;border-radius:0;background:none;text-align:right;font-family:var(--f-titulo);font-size:15px;font-weight:500;color:var(--tinta-3);font-variant-numeric:oldstyle-nums}
+.ch-item.on .ch-num{background:none;color:var(--lacre);font-weight:600}
+.ch-name{flex:0 1 auto;font-family:var(--f-titulo);font-size:16.5px;font-weight:500;line-height:1.25;color:var(--tinta)}
+.ch-item.on .ch-name{font-weight:600}
+/* puntos guía entre el título y las palabras, como en un índice impreso */
+.ch-words{flex:1 1 34px;display:flex;align-items:baseline;gap:6px;min-width:34px;font-family:var(--f-titulo);font-style:italic;font-size:13.5px;color:var(--tinta-3)}
+.ch-words::before{content:"";flex:1;min-width:12px;border-bottom:1px dotted color-mix(in srgb,var(--tinta-3) 70%,transparent);transform:translateY(-4px)}
+.ch-grip{color:var(--tinta-3);opacity:.45}
+.ch-item:hover .ch-grip{opacity:.9}
+.ch-mini button{border-radius:2px;color:var(--tinta-2)}
+.ch-mini button:hover{background:color-mix(in srgb,var(--tinta) 8%,transparent);color:var(--tinta)}
+.ch-rename{border-color:var(--lacre);border-radius:2px;font-family:var(--f-titulo);background:var(--papel)}
+.ch-check{accent-color:var(--lacre)}
+#bulkBar{background:var(--papel-2);border-top-color:color-mix(in srgb,var(--filete) 60%,transparent)}
+
+/* ================= CLARA: BIENVENIDA COMO PAPELETA DE CORRECCIÓN ================= */
+.ow-card{--ow-m:127px;border:1px solid var(--filete);border-radius:3px;padding:12px 16px 0 10px;
+  background:linear-gradient(90deg,transparent var(--ow-m),color-mix(in srgb,var(--lacre) 50%,transparent) var(--ow-m) calc(var(--ow-m) + 1px),transparent calc(var(--ow-m) + 1px)),
+    var(--tex-fibra-papel) 0 0/320px 320px,var(--papel);
+  box-shadow:var(--sombra-2)}
+.ow-copy{padding:0 0 15px 8px}
+.ow-tag{font-family:var(--f-titulo);font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:none;font-variant-caps:all-small-caps;color:var(--lacre);margin-bottom:3px}
+.ow-copy p{font-family:var(--f-texto);font-style:italic;font-weight:400;font-size:14.5px;line-height:1.45;color:var(--tinta)}
+.ow-hint{font-family:var(--f-titulo);font-style:italic;font-size:13.5px;color:var(--tinta-3);margin-top:6px}
+.ow-bar{height:2px;background:var(--lacre)}
+@media(max-width:640px){.ow-card{--ow-m:103px}}
+
+/* ================= HISTORIA: EL LIBRO ABIERTO SOBRE LA MESA ================= */
+/* Al tocar el libro de cuero del escritorio, se abre: una página de papel con el lomo a la izquierda,
+   cantos de hojas abajo a la derecha y la tapa de cuero con filete dorado asomando alrededor. */
+#tab-history.on{padding:34px 16px 64px;
+  --pg-1:color-mix(in srgb,var(--papel) 92%,#fff);--pg-2:color-mix(in srgb,var(--papel) 80%,#5a4020);
+  background:radial-gradient(ellipse 55% 38% at 50% 0%,rgba(255,222,160,.30),transparent 70%),
+    linear-gradient(90deg,rgba(15,8,3,.35),transparent 18%,transparent 82%,rgba(15,8,3,.35)),
+    var(--tex-madera) 0 0/900px 360px,#5d3a20}
+[data-theme="dark"] #tab-history.on{--pg-1:color-mix(in srgb,var(--papel) 90%,#fff);--pg-2:color-mix(in srgb,var(--papel) 70%,#000);
+  background:radial-gradient(ellipse 55% 38% at 50% 0%,rgba(255,196,120,.18),transparent 70%),
+    linear-gradient(90deg,rgba(0,0,0,.45),transparent 18%,transparent 82%,rgba(0,0,0,.45)),
+    var(--tex-madera) 0 0/900px 360px,#2e1d10}
+#tab-history .panel-wrap{--h-cuero:var(--cuero);position:relative;max-width:780px;margin:0 auto;padding:46px 58px 34px 68px;text-align:center;border-radius:2px 5px 5px 2px;
+  background:linear-gradient(90deg,rgba(70,40,12,.28),rgba(70,40,12,.08) 26px,transparent 72px),var(--tex-fibra-papel) 0 0/320px 320px,var(--papel);
+  box-shadow:1px 1px 0 var(--pg-1),2px 2px 0 var(--pg-2),3px 3px 0 var(--pg-1),4px 4px 0 var(--pg-2),5px 5px 0 var(--pg-1),6px 6px 0 var(--pg-2),
+    0 0 0 9px var(--h-cuero),0 0 0 10px rgba(214,180,104,.55),0 0 0 15px var(--h-cuero),0 0 0 16px rgba(20,8,4,.5),0 24px 40px 12px rgba(10,5,2,.5)}
+#tab-history .panel-title{font-size:36px;margin-bottom:6px}
+#tab-history .panel-sub{max-width:520px;margin:0 auto 14px;font-family:var(--f-titulo);font-size:16px}
+#tab-history .travel{background:none;border:1px solid color-mix(in srgb,var(--tinta-azul) 35%,transparent);border-radius:2px;padding:5px 12px;margin-bottom:0;
+  font-family:var(--f-titulo);font-style:italic;font-weight:500;font-size:14.5px;color:var(--tinta-azul)}
+/* las tarjetas pasan a ser apartados de la página, separados por un florón */
+#tab-history .card{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;text-align:left}
+#tab-history .card::before{content:"❦";display:block;text-align:center;font-family:var(--f-titulo);font-size:20px;line-height:1;color:var(--filete);margin:22px 0 18px}
+#tab-history .card h3{font-size:17px}
+#tab-history .char-row,#tab-history details.sum{border-radius:3px}
+@media(max-width:600px){
+  #tab-history.on{padding:18px 10px 44px}
+  #tab-history .panel-wrap{padding:30px 18px 24px 26px;
+    box-shadow:1px 1px 0 var(--pg-1),2px 2px 0 var(--pg-2),3px 3px 0 var(--pg-1),4px 4px 0 var(--pg-2),
+      0 0 0 5px var(--h-cuero),0 0 0 6px rgba(214,180,104,.55),0 0 0 8px var(--h-cuero),0 0 0 9px rgba(20,8,4,.5),0 16px 28px 6px rgba(10,5,2,.5)}
+  #tab-history .panel-title{font-size:30px}
+  #tab-history .panel-sub{font-size:15px}
+}
+/* de noche: fibra oscura (la clara se ve granulada), cuero más apagado y florón legible */
+[data-theme="dark"] #tab-history .panel-wrap{--h-cuero:color-mix(in srgb,var(--cuero) 62%,#000);
+  background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(0,0,0,.12) 26px,transparent 72px),var(--tex-fibra) 0 0/320px 320px,var(--papel)}
+[data-theme="dark"] #tab-history .card::before{color:var(--tinta-3)}
+[data-theme="dark"] .ow-card{background:linear-gradient(90deg,transparent var(--ow-m),color-mix(in srgb,var(--lacre) 50%,transparent) var(--ow-m) calc(var(--ow-m) + 1px),transparent calc(var(--ow-m) + 1px)),var(--tex-fibra) 0 0/320px 320px,var(--papel)}
