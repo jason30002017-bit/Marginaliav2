@@ -134,17 +134,10 @@ body.in-app #viewLibrary{display:none}
 /* ---------- library ---------- */
 .lib-wrap{max-width:1200px;margin:0 auto;padding:20px 18px 0;position:relative}
 @media(min-width:640px){.lib-wrap{padding:28px 26px 0}}
-.lib-glow{position:absolute;inset:-40px 0 auto;height:360px;pointer-events:none;background:radial-gradient(560px 240px at 12% 0%,color-mix(in srgb,var(--ambar) 16%,transparent),transparent 70%),radial-gradient(520px 260px at 92% 10%,color-mix(in srgb,var(--verdin) 15%,transparent),transparent 70%),radial-gradient(420px 220px at 55% 100%,color-mix(in srgb,var(--loto) 8%,transparent),transparent 70%)}
-.lib-pond-bg{position:absolute;pointer-events:none;color:var(--verdin);opacity:.085;z-index:0}
-[data-theme="dark"] .lib-pond-bg{opacity:.07}
-.lib-pond-tr{top:-6px;right:-14px;width:240px;height:240px}
-.lib-pond-bl{bottom:-24px;left:-22px;width:200px;height:200px;transform:rotate(140deg)}
-@media(max-width:639px){.lib-pond-tr{width:155px;height:155px;opacity:.06}.lib-pond-bl{display:none}}
 .lib-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
 .lib-head h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(26px,4.5vw,38px);line-height:1.1}
 .lib-head .sub{color:var(--ink2);font-size:13.5px;margin-top:5px}
-.lib-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:639px){.lib-actions{margin-left:auto}.lib-head h1{font-size:26px}.lib-tools{margin:14px 0 18px}}
+@media(max-width:639px){.lib-head h1{font-size:26px}.lib-tools{margin:14px 0 18px}}
 .lib-tools{display:flex;gap:10px;margin:18px 0 22px;position:relative;z-index:1;flex-wrap:wrap}
 .lib-search{position:relative;flex:1;min-width:180px;max-width:340px}
 .lib-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink2)}
@@ -1861,3 +1854,108 @@ body.board-full #boardWrap::before{box-shadow:inset 0 0 60px rgba(40,20,5,.32)}
 /* durante el paneo no debe aparecer barra horizontal */
 body.pz-pan #viewApp,body.pz-pan{overflow-x:clip}
 .pz-fantasma #boardHoja .hj-flyer{animation:none}
+/* ================= BIBLIOTECA: LA SALA (fase 6) =================
+   La estantería es la misma; alrededor, un cuarto: pared empapelada, lámpara de cuadro sobre una placa de latón
+   atornillada al remate, rodapié y suelo de tablas con la sombra del mueble. Pared y suelo son decorado (sin contenido).
+   #viewLibrary es el contexto de apilamiento: la luz y el suelo (z-index:-1) quedan sobre la pared y detrás del mueble. */
+#viewLibrary{
+  --l-pared:#a2a07a;--l-veta:rgba(44,46,18,.12);--l-luz:rgba(255,226,170,.6);--l-sombra:rgba(28,26,8,.32);
+  --l-suelo:#80532f;--l-suelo-2:#6a4224;--l-papel:#f4ead3;--l-tinta:#2a2018;--l-tinta-2:#6f5b40;--l-filete:rgba(90,62,30,.45);
+  padding-bottom:0;display:flex;flex-direction:column;isolation:isolate;
+  min-height:calc(100vh - var(--topbar));min-height:calc(100dvh - var(--topbar));
+  background:
+    radial-gradient(ellipse 130% 85% at 50% 12%,transparent 52%,var(--l-sombra)),
+    repeating-linear-gradient(90deg,transparent 0 46px,var(--l-veta) 46px 47px,transparent 47px 52px,var(--l-veta) 52px 53px,transparent 53px 98px),
+    var(--tex-manchas) 0 0/600px 600px,
+    var(--l-pared)}
+[data-theme="dark"] #viewLibrary{
+  --l-pared:#2d3023;--l-veta:rgba(0,0,0,.2);--l-luz:rgba(255,196,120,.26);--l-sombra:rgba(0,0,0,.42);
+  --l-suelo:#41291a;--l-suelo-2:#33200f;--l-papel:#d5c49f;--l-tinta:#21180f;--l-tinta-2:#55442f;--l-filete:rgba(40,26,10,.6)}
+.lib-wrap{flex:1 0 auto;display:flex;flex-direction:column;width:100%}
+/* búsqueda y orden: dos tiras de papel discretas sobre la pared */
+.lib-tools{margin:0 0 12px;justify-content:space-between;gap:10px}
+.lib-search{max-width:300px}
+.lib-search input,#libSort{height:36px;min-height:0;border-radius:2px;border:1px solid var(--l-filete);color:var(--l-tinta);
+  background:var(--l-papel) var(--tex-fibra-papel);background-size:320px 320px;font-family:var(--f-titulo);font-size:15px;
+  box-shadow:0 3px 7px -3px rgba(25,15,4,.55)}
+#libSort{min-width:150px;padding-right:30px;background:var(--tex-fibra-papel) 0 0/320px 320px,var(--l-papel);appearance:auto}
+.lib-search input::placeholder{font-style:italic;color:var(--l-tinta-2);opacity:1}
+.lib-search svg{color:var(--l-tinta-2);z-index:1}
+#shelfHint{color:var(--l-tinta);margin:0 4px 16px}
+[data-theme="dark"] #shelfHint{color:#e9dcc0}
+/* lámpara de cuadro y placa */
+.lib-head{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto -30px;position:relative;z-index:auto;width:100%}
+.lib-head::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;top:14px;width:min(820px,100vw);height:300px;transform:translateX(-50%);
+  background:radial-gradient(ellipse 46% 62% at 50% 0%,var(--l-luz),color-mix(in srgb,var(--l-luz) 30%,transparent) 48%,transparent 76%)}
+.lib-lampara{position:relative;z-index:2;display:block;width:150px;height:28px;margin-bottom:8px}
+/* brazo con su florón en la pared */
+.lib-lampara::before{content:"";position:absolute;left:50%;top:-2px;width:14px;height:20px;margin-left:-7px;
+  background:radial-gradient(circle at 50% 4px,#f6e3a6 0 2px,#b8903f 3px 5px,transparent 5.5px),linear-gradient(90deg,transparent 5px,#8a6424 5px,#ecd08a 6.5px,#8a6424 9px,transparent 9px) 0 6px/100% 14px no-repeat}
+/* pantalla: medio cilindro de latón con la boca encendida */
+.lib-lampara::after{content:"";position:absolute;left:0;right:0;top:12px;height:15px;border-radius:10px 10px 4px 4px/12px 12px 4px 4px;
+  background:linear-gradient(180deg,#f6e4a8,#d2ad5c 38%,#9a7230 74%,#fff0c2 74% 86%,#ffe3a0 86%);
+  box-shadow:inset 0 0 0 1px rgba(90,60,15,.55),0 3px 4px rgba(20,10,2,.4),0 6px 14px 2px rgba(255,214,140,.55)}
+[data-theme="dark"] .lib-lampara::after{box-shadow:inset 0 0 0 1px rgba(60,38,8,.6),0 3px 4px rgba(0,0,0,.5),0 6px 16px 3px rgba(255,190,110,.45)}
+.lib-placa{position:relative;z-index:2;padding:8px 46px 7px;text-align:center;border-radius:4px;color:#3d2a10;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,#f2dea2 0%,#dbb96a 36%,#bb8f40 64%,#d2ac5c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,251,228,.85),inset 0 -1px 0 rgba(95,62,15,.55),inset 0 0 0 1px rgba(125,85,25,.5),
+    0 0 0 1px rgba(70,45,12,.6),0 5px 9px rgba(28,14,3,.45),0 1px 1px rgba(0,0,0,.3)}
+[data-theme="dark"] .lib-placa{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,#dcc283 0%,#bf9a50 36%,#9a7230 64%,#b38d45 100%)}
+/* tornillos */
+.lib-placa::before,.lib-placa::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;
+  background:linear-gradient(40deg,transparent 43%,rgba(60,38,8,.8) 43% 59%,transparent 59%),radial-gradient(circle at 35% 30%,#fff4cc,#c99f4e 55%,#7a571b);
+  box-shadow:0 1px 0 rgba(255,246,215,.55),inset 0 0 0 .5px rgba(60,38,8,.5)}
+.lib-placa::before{left:17px}.lib-placa::after{right:17px;transform:rotate(70deg)}
+.lib-head .lib-placa h1{font-family:var(--f-titulo);font-style:normal;font-weight:600;font-size:clamp(19px,2.3vw,25px);letter-spacing:.17em;text-transform:uppercase;line-height:1.15;
+  color:#3a2709;text-shadow:0 1px 0 rgba(255,245,208,.75),0 -1px 0 rgba(80,52,10,.3)}
+.lib-head .lib-placa .sub{font-family:var(--f-titulo);font-style:normal;font-weight:500;font-size:13.5px;letter-spacing:.03em;margin-top:1px;color:#43300e;text-shadow:0 1px 0 rgba(255,245,208,.55)}
+/* luz de la lámpara sobre la primera balda (detrás de los libros: todos van posicionados) */
+#shelf::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--row);pointer-events:none;
+  background:radial-gradient(ellipse 38% 85% at 50% 0%,color-mix(in srgb,var(--l-luz) 45%,transparent),transparent 72%)}
+/* sombra que los libros dejan en el fondo del mueble (la luz viene de arriba a la izquierda) */
+.spine{box-shadow:2px 0 3px rgba(0,0,0,.35),-1px 0 0 rgba(0,0,0,.25),9px 4px 12px -4px rgba(0,0,0,.45)}
+/* el único «Nueva novela»: un libro en blanco, de tela cruda, en la estantería */
+.spine-new{position:relative;width:44px;border:0;border-radius:3px 2px 2px 3px;gap:9px;color:#6b5434;font-weight:600;
+  background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.38) 26%,rgba(255,255,255,0) 52%,rgba(0,0,0,.16)),var(--tex-fibra-papel) 0 0/320px 320px,#eee2c4;
+  box-shadow:2px 0 3px rgba(0,0,0,.35),-1px 0 0 rgba(0,0,0,.25),9px 4px 12px -4px rgba(0,0,0,.45);transition:transform .16s,color .15s}
+.spine-new::before{content:"";position:absolute;inset:8px 6px;border:1px dashed rgba(107,84,52,.5);border-radius:2px;pointer-events:none}
+.spine-new svg,.spine-new span{position:relative}
+.spine-new:hover{color:var(--lacre);background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.38) 26%,rgba(255,255,255,0) 52%,rgba(0,0,0,.16)),var(--tex-fibra-papel) 0 0/320px 320px,#f4ead0}
+@media(hover:hover){.spine-new:hover{transform:translateY(-7px)}}
+[data-theme="dark"] .spine-new{color:#4e3c22}
+/* nota del estanque: papel de la casa, renglones sepia */
+.pn-paper{color:#2a2018;background:linear-gradient(176deg,rgba(255,255,255,.35),transparent 40%),linear-gradient(to top left,rgba(0,0,0,.07),transparent 30%),var(--tex-fibra-papel) 0 0/320px 320px,#f4ead3}
+.pn-paper::before{background:repeating-linear-gradient(to bottom,transparent 0,transparent 21px,rgba(130,95,50,.16) 21px,rgba(130,95,50,.16) 22px)}
+.pn-k{font-family:var(--f-titulo);font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#3f6b3a}
+.pn-q{font-family:var(--f-texto)}
+.pn-meta{color:#6f5b40;font-family:var(--f-titulo);font-size:12.5px}
+.pn-tour{font-family:var(--f-titulo);font-size:13px;font-style:italic;font-weight:600;color:#3f6b3a}
+/* suelo de tablas, rodapié y sombra del mueble; el pie de página queda sobre el suelo */
+.lib-foot{flex:1 0 auto;z-index:auto;border-top:0;margin-top:58px;padding:22px 4px 64px;align-items:flex-start;align-content:flex-start;color:rgba(246,234,208,.85)}
+.lib-foot::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;width:100vw;transform:translateX(-50%);top:-44px;bottom:0;
+  background:
+    radial-gradient(ellipse 45% 26px at 50% 31px,rgba(10,5,0,.6),transparent 78%),
+    linear-gradient(180deg,rgba(0,0,0,.38),transparent 22px),
+    repeating-linear-gradient(180deg,transparent 0 27px,rgba(0,0,0,.3) 27px 28px,rgba(255,255,255,.07) 28px 29px),
+    var(--wood-tex),
+    linear-gradient(180deg,var(--l-suelo-2),var(--l-suelo) 30%,var(--l-suelo-2))}
+.lib-foot::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;width:100vw;transform:translateX(-50%);top:-58px;height:14px;
+  background:var(--wood-tex),linear-gradient(180deg,var(--wood-hi) 0 2px,var(--wood) 2px 10px,var(--wood-lo));box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.lib-foot-brand svg{color:#b5cf93}
+.lib-foot .btn-ghost{color:rgba(246,234,208,.92)}
+.lib-foot .btn-ghost:hover{background:rgba(255,240,210,.12);color:#fff7e6}
+@media(max-width:639px){
+  .lib-tools{margin:0 0 10px;flex-wrap:nowrap;gap:8px}
+  .lib-search{min-width:0}
+  #libSort{min-width:0;width:150px;font-size:14px}
+  .lib-search input{font-size:14px}
+  .lib-lampara{width:112px}
+  .lib-placa{padding:7px 36px 6px}
+  .lib-placa::before{left:13px}.lib-placa::after{right:13px}
+  .lib-head .lib-placa h1{font-size:18px;letter-spacing:.13em}
+  .lib-head .lib-placa .sub{font-size:12.5px}
+  .lib-head{margin-bottom:-20px}
+  .pn-k{font-size:11px;letter-spacing:.04em}
+}

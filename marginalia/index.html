@@ -100,15 +100,6 @@
 
 <main id="viewLibrary">
   <div class="lib-wrap">
-    <div class="lib-glow"></div>
-    <svg class="lib-pond-bg lib-pond-tr" aria-hidden="true"><use href="#i-lily"/></svg>
-    <svg class="lib-pond-bg lib-pond-bl" aria-hidden="true"><use href="#i-lily"/></svg>
-    <div class="lib-head">
-      <div><h1>Tu biblioteca</h1><div class="sub" id="libSub"></div></div>
-      <div class="lib-actions">
-        <button class="btn btn-accent" id="btnNewNovel"><svg class="ic"><use href="#i-plus"/></svg>Nueva novela</button>
-      </div>
-    </div>
     <div class="lib-tools">
       <div class="lib-search"><svg><use href="#i-search"/></svg><input id="libSearch" placeholder="Buscar novela…" aria-label="Buscar novela"></div>
       <select id="libSort" aria-label="Ordenar">
@@ -118,6 +109,11 @@
       </select>
     </div>
     <div class="hint" id="shelfHint"></div>
+    <!-- placa de latón atornillada al remate del mueble, bajo una lámpara de cuadro; el único «Nueva novela» es el hueco de la estantería -->
+    <div class="lib-head">
+      <i class="lib-lampara" aria-hidden="true"></i>
+      <div class="lib-placa"><h1>Tu biblioteca</h1><div class="sub" id="libSub"></div></div>
+    </div>
     <!-- el mueble: remate, laterales y zócalo de madera; dentro, #shelf con el fondo de tablas y las baldas -->
     <div class="bookcase"><div id="shelf"></div><div class="shelf-low" id="shelfLow"></div></div>
     <footer class="lib-foot" id="libFoot"></footer>
@@ -1173,7 +1169,7 @@ function renderLibrary(){
   if(hint)hint.textContent=(q&&!list.some(matches))?tr(`Ninguna novela coincide con «${libQuery.trim()}».`,`No novel matches “${libQuery.trim()}”.`):'';
  }else{
   html+=newSlot;
-  if(hint)hint.innerHTML=`${tr('Tu estantería está vacía: crea tu primera novela o importa un PDF con capítulos.','Your shelf is empty: create your first novel or import a PDF with chapters.')}<div class="row"><button class="btn btn-accent" data-new>${icon('plus')}${tr('Crear mi primera novela','Create my first novel')}</button><button class="btn" data-imp>${icon('file')}${tr('Importar PDF','Import PDF')}</button></div>`;
+  if(hint)hint.innerHTML=`${tr('Tu estantería está vacía: toca el libro en blanco del estante para empezar tu primera novela, o importa un PDF con capítulos.','Your shelf is empty: tap the blank book on the shelf to start your first novel, or import a PDF with chapters.')}<div class="row"><button class="btn" data-imp>${icon('file')}${tr('Importar PDF','Import PDF')}</button></div>`;
  }
  shelf.innerHTML=html;hydrateImgs(shelf);
  const prb=`<button type="button" class="pr-book" id="prBook" aria-label="${tr('Abrir Práctica: ejercicios de escritura con tema aleatorio','Open Practice: writing exercises with a random theme')}" title="${tr('Ejercicios de escritura con tema aleatorio','Writing exercises with a random theme')}"><i class="pr-ring" aria-hidden="true"></i><span class="pr-book-lbl">${tr('Práctica','Practice')}</span><i class="pr-band" aria-hidden="true"></i></button>`;
@@ -1356,7 +1352,6 @@ $('#shelfLow').addEventListener('click',e=>{if(e.target.closest('.alm-spine'))op
   e.preventDefault();const t=items[i+(e.key==='ArrowRight'?1:-1)];if(t)t.focus()})})();
 $('#libSearch').addEventListener('input',e=>{libQuery=e.target.value;renderLibrary()});
 $('#libSort').addEventListener('change',e=>{CFG().libSort=e.target.value;persist();renderLibrary()});
-$('#btnNewNovel').onclick=()=>newNovelModal();
 /* cover editor */
 function coverEditorNode(n,onChange){
  const wrap=document.createElement('div');wrap.className='cover-edit';
@@ -3711,7 +3706,6 @@ function applyLang(){
  setAttr('#btnLibBackupIn','aria-label',en?'Import backup':'Importar respaldo');
  setBtn('#btnImportPdf',en?'Import PDF':'Importar PDF');
  setBtn('#btnTimeline',en?'Timeline':'Cronología');
- setBtn('#btnNewNovel',en?'New novel':'Nueva novela');
  setBtn('#btnLibBackupOut',en?'Export backup':'Exportar respaldo');setBtn('#btnLibBackupIn',en?'Import backup':'Importar respaldo');
  setTxt('#almT',en?'Contents':'Índice');setTxt('#almFrontT',en?'Almanac':'Almanaque');setTxt('#almFrontS',en?'of the writing desk':'del escritorio');setTxt('#almSpineT',en?'Almanac':'Almanaque');
  setTxt('#almFoot',en?'Your novels live only in this browser: export a backup now and then.':'Tus novelas viven solo en este navegador: exporta un respaldo de vez en cuando.');
