@@ -120,6 +120,7 @@ function limpiarCapa(c, i) {
     opacidad: Number.isFinite(op) ? Math.min(1, Math.max(0, op)) : 1,
     visible: c.visible !== false,
     bloqueada: c.bloqueada === true,
+    alfa: c.alfa === true,
     modo: MODOS.includes(c.modo) ? c.modo : 'source-over',
     tipo: TIPOS_CAPA.includes(c.tipo) ? c.tipo : 'normal',
     tinte: esHexColor(c.tinte) ? c.tinte.toLowerCase() : null,
