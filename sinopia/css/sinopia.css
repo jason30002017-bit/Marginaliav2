@@ -511,6 +511,8 @@ html[data-pantalla="taller"] body::before,html[data-pantalla="taller"] body::aft
 .tl-desl{display:flex;align-items:center;gap:.5rem;flex:none}
 .tl-desl span{color:var(--tl-tenue)}
 .tl-desl output{min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--tl-texto)}
+/* cerrar huecos: solo 0–10, basta un deslizador corto */
+.taller #opHuecos,.taller #opSelHuecos{width:4.5rem}
 .tl-chk{display:flex;align-items:center;gap:.4rem;flex:none;color:var(--tl-texto);cursor:pointer}
 .tl-chk input{accent-color:var(--tl-acento);width:1rem;height:1rem;margin:0}
 .taller input[type="range"]{-webkit-appearance:none;appearance:none;width:7.5rem;height:1.6rem;margin:0;background:none;cursor:pointer;touch-action:pan-x}
@@ -559,7 +561,8 @@ html[data-pantalla="taller"] body::before,html[data-pantalla="taller"] body::aft
 .tl-mini canvas{display:block;width:100%;height:100%;object-fit:contain}
 .tl-fila-nombre{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-fila-nombre input{width:100%;padding:.15rem .3rem;border:1px solid var(--tl-acento);border-radius:4px;background:#1e1e1f;color:#fff;font:inherit}
-.tl-fila .tl-candado{color:var(--tl-tenue)}
+.tl-fila .tl-candado,.tl-fila .tl-alfa{color:var(--tl-tenue)}
+.tl-fila .tl-alfa:not(.apagado){color:var(--tl-acento)}
 .tl-fila.fondo .tl-fila-nombre{font-style:italic}
 .tl-nota{margin:0;padding:.35rem .85rem;color:var(--tl-tenue);font-size:.72rem}
 .tl-capas-pie{display:flex;justify-content:flex-end;gap:.1rem;padding:.3rem .45rem;border-top:1px solid var(--tl-borde)}

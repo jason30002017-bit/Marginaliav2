@@ -13,6 +13,7 @@ const FORMAS_SEL = { lazo: 'Lazo', rect: 'Rectángulo', varita: 'Varita' };
 const MODOS_SEL = { nueva: 'Nueva', anadir: 'Añadir', restar: 'Restar' };
 const HERRAMIENTAS = Object.keys(NOMBRES);
 const CLAVE = 'sinopia-taller';
+const MSJ_ALFA = 'La transparencia de la capa está bloqueada';
 const esHex = (s) => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -45,8 +46,8 @@ const PREF_DEF = {
   herr: 'pincel',
   pincelDe: { pincel: 'duro', goma: 'duro' },     // pincel elegido en cada herramienta
   ajustes: {},                                    // 'pincel:lapiz' → {tamano, opacidad, dureza, suavizado, presionTamano, presionOpacidad}
-  cubeta: { opacidad: 1, tolerancia: 32, todas: false },
-  sel: { forma: 'lazo', modo: 'nueva', calado: 0, tolerancia: 32, todas: false },
+  cubeta: { opacidad: 1, tolerancia: 32, todas: false, huecos: 0 },
+  sel: { forma: 'lazo', modo: 'nueva', calado: 0, tolerancia: 32, todas: false, huecos: 0 },
   colores: ['#1d1d1f', '#ffffff'],
   recientes: [],
   capasAbiertas: true,
@@ -80,12 +81,14 @@ function leerPref() {
     if (Number.isFinite(c.opacidad)) p.cubeta.opacidad = limitar(c.opacidad, 0.01, 1);
     if (Number.isFinite(c.tolerancia)) p.cubeta.tolerancia = limitar(Math.round(c.tolerancia), 0, 255);
     if (typeof c.todas === 'boolean') p.cubeta.todas = c.todas;
+    if (Number.isFinite(c.huecos)) p.cubeta.huecos = limitar(Math.round(c.huecos), 0, 10);
     const sl = o.sel || {};
     if (FORMAS_SEL[sl.forma]) p.sel.forma = sl.forma;
     if (MODOS_SEL[sl.modo]) p.sel.modo = sl.modo;
     if (Number.isFinite(sl.calado)) p.sel.calado = limitar(Math.round(sl.calado), 0, 100);
     if (Number.isFinite(sl.tolerancia)) p.sel.tolerancia = limitar(Math.round(sl.tolerancia), 0, 255);
     if (typeof sl.todas === 'boolean') p.sel.todas = sl.todas;
+    if (Number.isFinite(sl.huecos)) p.sel.huecos = limitar(Math.round(sl.huecos), 0, 10);
     if (Array.isArray(o.colores) && o.colores.length === 2 && o.colores.every(esHex)) p.colores = o.colores.map(s => s.toLowerCase());
     if (Array.isArray(o.recientes)) p.recientes = o.recientes.filter(esHex).slice(0, 10).map(s => s.toLowerCase());
     if (typeof o.capasAbiertas === 'boolean') p.capasAbiertas = o.capasAbiertas;
@@ -479,14 +482,16 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     if (o.presionOpacidad != null) $('opPresOp').checked = o.presionOpacidad;
     $('opTolerancia').value = pref.cubeta.tolerancia; $('opToleranciaV').textContent = pref.cubeta.tolerancia;
     $('opTodas').checked = pref.cubeta.todas;
+    $('opHuecos').value = pref.cubeta.huecos; $('opHuecosV').textContent = pref.cubeta.huecos + ' px';
     // selección
     raiz.querySelectorAll('[data-forma]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.forma === pref.sel.forma)));
     raiz.querySelectorAll('[data-modo-sel]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modoSel === pref.sel.modo)));
     $('opCalado').value = pref.sel.calado; $('opCaladoV').textContent = pref.sel.calado + ' px';
     $('opSelTol').value = pref.sel.tolerancia; $('opSelTolV').textContent = pref.sel.tolerancia;
     $('opSelTodas').checked = pref.sel.todas;
+    $('opSelHuecos').value = pref.sel.huecos; $('opSelHuecosV').textContent = pref.sel.huecos + ' px';
     const varita = pref.herr === 'seleccion' && pref.sel.forma === 'varita';
-    $('opSelTolCaja').hidden = !varita; $('opSelTodasCaja').hidden = !varita;
+    $('opSelTolCaja').hidden = !varita; $('opSelTodasCaja').hidden = !varita; $('opSelHuecosCaja').hidden = !varita;
     if (pref.herr === 'pincel' || pref.herr === 'goma') {
       const boceto = enBoceto() && pref.herr === 'pincel';
       const def = boceto ? pincelPorId('lapiz') : pincelPorId(pref.pincelDe[pref.herr]);
@@ -505,9 +510,18 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
   $('opPresOp').addEventListener('change', (e) => cambiarOp('presionOpacidad', e.target.checked));
   $('opTolerancia').addEventListener('input', (e) => { pref.cubeta.tolerancia = +e.target.value; pintarOpciones(); guardarPref(); });
   $('opTodas').addEventListener('change', (e) => { pref.cubeta.todas = e.target.checked; guardarPref(); });
+  // la barra de opciones se desplaza de lado si no cabe: con mouse, la rueda vertical también la mueve
+  raiz.querySelector('.tl-opciones').addEventListener('wheel', (e) => {
+    const b = e.currentTarget;
+    if (b.scrollWidth <= b.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    b.scrollLeft += e.deltaY;
+  }, { passive: false });
+  $('opHuecos').addEventListener('input', (e) => { pref.cubeta.huecos = +e.target.value; pintarOpciones(); guardarPref(); });
   $('opCalado').addEventListener('input', (e) => { pref.sel.calado = +e.target.value; pintarOpciones(); guardarPref(); });
   $('opSelTol').addEventListener('input', (e) => { pref.sel.tolerancia = +e.target.value; pintarOpciones(); guardarPref(); });
   $('opSelTodas').addEventListener('change', (e) => { pref.sel.todas = e.target.checked; guardarPref(); });
+  $('opSelHuecos').addEventListener('input', (e) => { pref.sel.huecos = +e.target.value; pintarOpciones(); guardarPref(); });
   raiz.querySelectorAll('[data-forma]').forEach(b => b.addEventListener('click', () => { pref.sel.forma = b.dataset.forma; pintarOpciones(); guardarPref(); }));
   raiz.querySelectorAll('[data-modo-sel]').forEach(b => b.addEventListener('click', () => { pref.sel.modo = b.dataset.modoSel; pintarOpciones(); guardarPref(); }));
 
@@ -546,7 +560,9 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     if (!caja.hidden) return cerrarPops();
     cerrarPops();
     const h = pref.herr;
-    const filas = PINCELES.map(def => {
+    // los pinceles de mezcla (óleo) no tienen sentido como goma
+    const lista = PINCELES.filter(def => h !== 'goma' || !def.mezcla);
+    const filas = lista.map(def => {
       const b = el('button', 'tl-pincel-fila');
       b.type = 'button';
       b.setAttribute('role', 'option');
@@ -567,7 +583,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     caja.style.left = Math.max(8, Math.min(r.left, ancho - caja.offsetWidth - 8)) + 'px';
     caja.style.top = (r.bottom + 8) + 'px';
     filas.forEach((b, i) => {
-      const def = PINCELES[i];
+      const def = lista[i];
       const k = `${h}:${def.id}`;
       dibujarMuestra(b.querySelector('canvas'), def, pref.ajustes[k] || ajustesDe(def), h);
     });
@@ -584,7 +600,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     else if (!si) b.hidden = true;
   }
   function resultado(r) {
-    const msj = { oculta: 'La capa está oculta', bloqueada: 'La capa está bloqueada', lleno: 'No caben más capas',
+    const msj = { oculta: 'La capa está oculta', bloqueada: 'La capa está bloqueada', alfa: MSJ_ALFA, lleno: 'No caben más capas',
       'sin-sel': 'No hay nada seleccionado', 'fuera-sel': 'Ese punto está fuera de la selección',
       vacia: 'No hay nada que mover en esta capa' };
     if (msj[r]) aviso(msj[r]);
@@ -949,12 +965,17 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
         nombre.append(sello);
       }
     }
+    const alfa = botonIc('i-alfa', c.alfa ? 'Desbloquear transparencia' : 'Bloquear transparencia');
+    alfa.classList.add('tl-alfa');
+    if (!c.alfa) alfa.classList.add('apagado');
+    alfa.setAttribute('aria-pressed', String(!!c.alfa));
+    alfa.addEventListener('click', (e) => { e.stopPropagation(); doc.propiedad(c.id, 'alfa', !c.alfa); });
     const candado = botonIc('i-candado', c.bloqueada ? 'Desbloquear capa' : 'Bloquear capa');
     candado.classList.add('tl-candado');
     if (!c.bloqueada) candado.classList.add('apagado');
     candado.setAttribute('aria-pressed', String(c.bloqueada));
     candado.addEventListener('click', (e) => { e.stopPropagation(); doc.propiedad(c.id, 'bloqueada', !c.bloqueada); });
-    li.append(ojo, mini, nombre, candado);
+    li.append(ojo, mini, nombre, alfa, candado);
     li.addEventListener('click', () => doc.elegir(doc.indiceDe(c.id)));
     li.addEventListener('dblclick', (e) => { if (e.target.closest('button')) return; editando = c.id; pintarCapas(); });
     li.addEventListener('pointerdown', (e) => iniciarReordenar(e, li, i));
@@ -1218,7 +1239,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     }
     if (h === 'pincel' || h === 'goma') {
       const r = doc.empezarTrazo(d.x, d.y, presion(e), opcionesTrazo(h));
-      if (r !== 'ok') { aviso(r === 'oculta' ? 'La capa está oculta' : 'La capa está bloqueada'); return; }
+      if (r !== 'ok') { resultado(r); return; }
       modo = 'trazo'; trazoId = e.pointerId; trazoT = performance.now(); trazoMovido = false; tAcum = trazoT;
       pedir();
     } else if (h === 'gotero') { modo = 'gotero'; tomarColor(e); }
@@ -1295,7 +1316,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
       modo = null;
       if (!cancelado && Math.hypot(p.x - p.x0, p.y - p.y0) < 10) {
         const d = aDoc(p.x, p.y);
-        const r = doc.rellenar(d.x, d.y, colorPintura(), { tolerancia: pref.cubeta.tolerancia, todas: pref.cubeta.todas, opacidad: pref.cubeta.opacidad });
+        const r = doc.rellenar(d.x, d.y, colorPintura(), { tolerancia: pref.cubeta.tolerancia, todas: pref.cubeta.todas, opacidad: pref.cubeta.opacidad, huecos: pref.cubeta.huecos });
         if (r === 'oculta') aviso('La capa está oculta');
         else if (r === 'bloqueada') aviso('La capa está bloqueada');
         else if (r === 'ok') usarReciente(pref.colores[0]);
@@ -1326,7 +1347,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     if (t.forma === 'varita') {
       if (!toqueCorto) return;
       const d = aDoc(p.x, p.y);
-      doc.seleccionar('varita', { x: d.x, y: d.y, tolerancia: pref.sel.tolerancia, todas: pref.sel.todas }, opc);
+      doc.seleccionar('varita', { x: d.x, y: d.y, tolerancia: pref.sel.tolerancia, todas: pref.sel.todas, huecos: pref.sel.huecos }, opc);
       return;
     }
     // un toque sin arrastrar quita la selección, como en Photoshop
@@ -1400,6 +1421,7 @@ export function iniciarTaller({ aviso, reducido, alSalir }) {
     const mapa = { b: 'pincel', e: 'goma', g: 'cubeta', i: 'gotero', h: 'mano', v: 'mover' };
     if (mapa[k]) { elegirHerr(mapa[k]); return; }
     if (k === 'x') { intercambiar(); return; }
+    if (k === '/') { e.preventDefault(); doc.propiedad(doc.capa.id, 'alfa', !doc.capa.alfa); aviso(doc.capa.alfa ? 'Transparencia bloqueada' : 'Transparencia desbloqueada'); return; }
     if (k === 'd') { pref.colores = ['#000000', '#ffffff']; pintarColores(); guardarPref(); return; }
     const o = opActual();
     if ((k === '[' || k === ']') && o.tamano != null) {
